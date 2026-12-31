@@ -1,0 +1,21 @@
+name: test
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: start local Supabase
+        run: |
+          mkdir local && cd local
+          supabase init > /dev/null
+          supabase start > /dev/null
+          supabase status -o env | grep -E '^(API_URL|ANON_KEY)=' | tr -d '"' >> "$GITHUB_ENV"
+      - name: run tests
+        run: node test.mjs
