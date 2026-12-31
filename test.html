@@ -1028,7 +1028,7 @@ for(const x of S.bucket)if(x.v&&inQ(x.d)&&(x.w===i||joint(x)))any.add(x.d);
 for(const e of S.ev)if(!e.pv&&e.done&&e.who.includes(i)&&inQ(e.d))any.add(e.d);
 for(const h of S.hist)if(h.w===i&&inQ(day(new Date(h.at))))any.add(day(new Date(h.at)));
 const ch=S.ch.filter(c=>c.who.includes(i)&&inQ(c.e)&&c.e<T&&chRate(c,i)>=.8).length+(S.past||[]).filter(p=>p.k==='ch'&&!S.ch.some(c=>c.id===p.t)&&(p.by[i]||[]).some(([c,d])=>c==='ch80'&&inQ(d))).length;
-const end=monthStats(i,ms[2],true,add(b,-13)),cheer=typeof cheerCount==='function'?cheerCount(i,ms):0;
+const end=monthStats(i,ms[2],true,add(b,-13)),cheer=typeof cheerCount==='function'?cheerCount(i,ms,true):0;
 return{need,rate:need?got/need:0,first:month(plans[0]),lastM:month(plans[2]),back,fresh,end:end.need>=8?end.rate:0,ch,days:done.size,cheer,active:any.size}}
 function qaPick(x){const pc=v=>Math.floor(v*100+1e-9),why={
 back:x.back&&`${x.back}일 만에 돌아와 7번 연속 해냈어요`,
@@ -1042,9 +1042,10 @@ cheer:x.cheer>=30&&`친구 기록 ${x.cheer}개에 응원했어요`,
 together:(x.active||x.cheer)&&(x.active?`${x.active}일의 기록을 함께 남겼어요`:`친구 기록 ${x.cheer}개에 응원했어요`)};
 const hit=QA.find(([k])=>why[k]);return hit?{key:hit[0],why:why[hit[0]]}:null}
 /* each member's own result is written once, the first time their app is open after the day, and never again */
-function publishQA(){if(!S||typeof ready!=='undefined'&&!ready||typeof pulledOnce!=='undefined'&&!pulledOnce)return;let add_=null;for(const q of qaOpened()){if(S.qa?.[0]?.[q])continue;const r=qaPick(qaStats(0,q));if(r)add_={...add_,[q]:r}}if(add_){S.qa={...S.qa,0:{...S.qa?.[0],...add_}};save()}}
-const qaOf=(i,q)=>S.qa?.[i]?.[q]||(i?qaPick(qaStats(i,q)):null);
-function qaCard(i,q){const r=qaOf(i,q),t=r&&QA.find(a=>a[0]===r.key);if(!t)return'';return`<div class="card qa">${av(i,'s')} ${nm(i)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${t[2]}"/></svg><b>${t[1]}</b><span class="sub">${r.why}</span>${rxView('aw:'+q+':'+uidOf(i),i!==0)}</div>`}
+function publishQA(){if(!S||typeof ready!=='undefined'&&!ready||typeof pulledOnce!=='undefined'&&!pulledOnce)return;let add_=null;for(const q of qaOpened()){if(S.qa?.[0]?.[q])continue;add_={...add_,[q]:qaPick(qaStats(0,q))||{key:''}}}if(add_){S.qa={...S.qa,0:{...S.qa?.[0],...add_}};save()}}
+/* only a saved result counts. With sync, saved means the server has it */
+const qaOf=(i,q)=>typeof qaSaved==='function'?qaSaved(i,q):S.qa?.[i]?.[q];
+function qaCard(i,q){const r=qaOf(i,q);if(!r)return`<div class="card qa">${av(i,'s')} ${nm(i)}<b class="sub">아직 확정 전</b><span class="sub">${i?'앱을 열면 정해져요':'서버에 저장되면 정해져요'}</span></div>`;const t=QA.find(a=>a[0]===r.key);if(!t)return'';return`<div class="card qa">${av(i,'s')} ${nm(i)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${t[2]}"/></svg><b>${t[1]}</b><span class="sub">${r.why}</span>${rxView('aw:'+q+':'+uidOf(i),i!==0)}</div>`}
 const arCeremony=y=>{if(+y<QA_FIRST)return`<h2>분기 시상식</h2><div class="sub">첫 시상식은 ${QA_FIRST}년 4월 1일에 열려요</div>`;
 return'<h2>분기 시상식</h2>'+[1,2,3,4].map(n=>{const q=y+'Q'+n,r=qaRange(q),open=T>=r.open,cards=open?S.p.map((_,i)=>qaCard(i,q)).join(''):'';return`<div class="glabel">${n}분기 · ${n*3-2}~${n*3}월</div>${!open?`<div class="sub">${r.open.slice(0,4)!==y?r.open.slice(0,4)+'년 ':''}${+r.open.slice(5,7)}월 1일에 열려요</div>`:cards?`<div class="qag">${cards}</div>`:'<div class="sub">이 분기에는 활동 기록이 없어요</div>'}`}).join('')};
 /* one quiet line on the home screen, only on the day itself */
@@ -1275,7 +1276,7 @@ function optSheet(note=''){sheet('상태 편집',`<div class="grp">${S.opts.map(
 <form class="row" data-f="opt"><input name="n" placeholder="옵션 추가 (예: 🏃 운동 중)" required><button class="ib" aria-label="옵션 추가"><svg viewBox="0 0 24 24"><path d="${IC.plus}"/></svg></button></form><div class="sub" aria-live="polite">${note}</div><button type="button" class="wide" data-a="optdone">완료</button>`)}
 function statusSheet(){sheet('지금 내 상태',`<div class="opthd"><button type="button" class="addopt" data-a="optedit">편집</button></div><div class="chips">${S.opts.map((o,i)=>`<button data-a="opt" data-i="${i}" class="${o===draft.st?'on':''}">${esc(o)}</button>`).join('')}</div>
 <form data-f="status"><label class="f">현재 위치<select name="loc" id="loc">${['',...new Set(['집','회사','카페','헬스장','기타',...(draft.loc?[draft.loc]:[])])].map(o=>`<option value="${esc(o)}" ${o===(draft.loc||'')?'selected':''}>${esc(o)||'표시 안 함'}</option>`).join('')}</select></label>${inp('지금 드는 생각','th',draft.th,'text','maxlength="60" id="th"')}<button class="pri wide">저장</button></form>`)}
-function profSheet(){const p=S.p[0];sheet('프로필',`<div class="row">${av(0)}<input data-name="0" value="${esc(p.n)}" aria-label="내 이름" maxlength="10"><label class="btn" style="flex:none">사진<input type="file" accept="image/*" data-up="face" data-i="0"></label></div>${swatch('col0',p.c,'data-color="0"')}${S.p.slice(1).map((q,i)=>`<div class="row">${av(i+1)}<span>${esc(q.n)}</span></div>`).join('')}<button type="button" class="wide" id="acct">계정 · 비밀번호</button><button class="wide" data-a="logout">로그아웃</button><div class="sub">버전 d266e9</div>`)}
+function profSheet(){const p=S.p[0];sheet('프로필',`<div class="row">${av(0)}<input data-name="0" value="${esc(p.n)}" aria-label="내 이름" maxlength="10"><label class="btn" style="flex:none">사진<input type="file" accept="image/*" data-up="face" data-i="0"></label></div>${swatch('col0',p.c,'data-color="0"')}${S.p.slice(1).map((q,i)=>`<div class="row">${av(i+1)}<span>${esc(q.n)}</span></div>`).join('')}<button type="button" class="wide" id="acct">계정 · 비밀번호</button><button class="wide" data-a="logout">로그아웃</button><div class="sub">버전 890f0b</div>`)}
 function catSheet(note=''){sheet('카테고리',`<div class="grp">${S.cats.map((c,i)=>`<button type="button" class="li" data-a="cedit" data-i="${i}" aria-label="${esc(c)} 수정"><span class="grow">${esc(c)}</span><span class="sub">${penI()}</span></button>`).join('')}</div><button type="button" class="grp li" data-a="cedit" data-i="-1">＋ 새 항목 추가</button><div class="sub" aria-live="polite">${note||'삭제해도 남긴 기록은 지워지지 않아요.'}</div>`)}
 let timer;
 const live=()=>S.stories.filter(s=>Date.now()-s.at<864e5),of=i=>live().filter(s=>s.w===i).sort((a,b)=>a.at-b.at);
@@ -1501,7 +1502,7 @@ if(up==='proof'){const c=S.ch.find(c=>c.id===i.dataset.id),old=c.log[0]?.[day()]
 document.addEventListener('click',e=>{const i=e.target;if(i.matches?.('input[type=file][data-up]')){clearTimeout(timer);i.onchange=()=>{if(!i.isConnected)handleUpload(i)}}},true);
 {const lock=()=>document.documentElement.classList.toggle('lock',!$('sh').hidden||!$('pop').hidden);new MutationObserver(lock).observe($('sh'),{attributes:true});new MutationObserver(lock).observe($('pop'),{attributes:true})}
 /* ===== server sync ===== */
-const VER='d266e9';
+const VER='890f0b';
 const URL_='https://fake.invalid',PK='test';
 let pulledOnce=false,ses=null,R={},PH={},IDS=[],cursor='',ready=false,pushing=false,again=false,lastFull=0,pushT,pend0={};
 const kv=(mode,k,v)=>new Promise(res=>{if(!db)return res();try{const t=db.transaction('kv',mode==='get'?'readonly':'readwrite'),o=t.objectStore('kv'),q=mode==='get'?o.get(k):mode==='del'?o.delete(k):o.put(v,k);t.oncomplete=()=>res(q.result);t.onerror=t.onabort=()=>res()}catch(e){res()}});
@@ -1539,7 +1540,7 @@ Object.entries(S.rx).forEach(([key,r])=>{if(!r[0])return;const m=key.match(/^(st
 (S.past||[]).filter(p=>p.w===0).forEach(({w,t,by,...p})=>put('past:'+t,'past',{t,...p,...(by?{by:Object.fromEntries(Object.entries(by).map(([i,l])=>[u(+i),l]))}:{})},{private:p.pv}));
 (S.keep||[]).filter(p=>p.w===0).forEach(({w,t,by,...p})=>{const x=S[p.k==='goal'?'goals':p.k==='todo'?'todos':'ch'].find(q=>q.id===t);put(`keep:${t}:${me}`,'keep',{t,...p,by:Object.fromEntries(Object.entries(by).map(([i,l])=>[u(+i),l]))},{private:x?(p.k==='ch'?false:privOf(p.k,x)):p.pv})});
 if(S.q3?.[0]?.length)put('q3:'+me,'q3',{l:S.q3[0]});
-if(Object.keys(S.qa?.[0]||{}).length)put('qa:'+me,'qa',{r:S.qa[0]});
+for(const[q,r]of Object.entries(S.qa?.[0]||{}))put(`qa:${me}:${q}`,'qa',{q,r});
 for(const[box,o]of[['gd',{private:true}],['gp',{}]])for(const[m,r]of Object.entries(S[box]?.[0]||{}))put(`${box}:${me}:${m}`,box,r,o);
 (S.chg||[]).filter(c=>c.w===0).forEach(({id,w,...c})=>{const x=S[chgList[c.k]].find(q=>q.id===c.t);put(id,'chg',c,{private:c.pv||(x?privOf(c.k,x):R[id]?.private)})});
 if(S.seen)put('seen:'+me,'seen',S.seen,{private:true});
@@ -1563,7 +1564,7 @@ if(r.kind==='alr'&&idx(d.o)>=0)S.alr.push({w,o:idx(d.o),at:d.at,v:[...(d.v||[])]
 if(r.kind==='past')S.past.push({...JSON.parse(JSON.stringify(d)),w,...(d.by?{by:Object.fromEntries(Object.entries(d.by).map(([k,l])=>[idx(k),l]).filter(([i])=>i>=0))}:{})});
 if(r.kind==='keep')S.keep.push({...JSON.parse(JSON.stringify(d)),w,by:Object.fromEntries(Object.entries(d.by||{}).map(([k,l])=>[idx(k),l]).filter(([i])=>i>=0))});
 if(r.kind==='q3')S.q3[w]=[...(d.l||[])];
-if(r.kind==='qa')S.qa[w]=JSON.parse(JSON.stringify(d.r||{}));
+if(r.kind==='qa'&&d.q)S.qa[w]={...S.qa[w],[d.q]:{...d.r}};
 if((r.kind==='gd'&&w===0||r.kind==='gp')&&d.m)(S[r.kind][w]=S[r.kind][w]||{})[d.m]=JSON.parse(JSON.stringify(d));
 if(r.kind==='chg')S.chg.push({...JSON.parse(JSON.stringify(d)),id:r.id,w});
 if(r.kind==='hist')S.hist.push({w,at:d.at,st:d.st,th:d.th});
@@ -1571,9 +1572,9 @@ if(r.kind==='proof'){const c=S.ch.find(c=>c.id===d.c);if(c)(c.log[w]=c.log[w]||{
 if(r.kind==='rx'){const m=d.k.match(/^(st|ac|tr):([^:]+):(.*)$/),key=m?`${m[1]}:${idx(m[2])}:${m[3]}`:d.k;(S.rx[key]=S.rx[key]||{})[w]=d.e}}
 return S}
 /* distinct things of other people a member reacted to in a month */
-function cheerCount(i,m){const uid_=IDS[i],set=new Set;for(const r of Object.values(R)){if(r.deleted||r.kind!=='rx'||r.owner!==uid_)continue;const at=new Date(Date.parse(r.created_at));if(isNaN(at)||![].concat(m).includes(day(at).slice(0,7)))continue;
+function cheerCount(i,m,once){const uid_=IDS[i],set=new Set;for(const r of Object.values(R)){if(r.deleted||r.kind!=='rx'||r.owner!==uid_)continue;const at=new Date(Date.parse(r.created_at));if(isNaN(at)||![].concat(m).includes(day(at).slice(0,7)))continue;
 const[t,raw,...rest]=r.data.k.split(':'),id=['g','v','td'].includes(t)?raw.split('@')[0]:raw;if(t==='aw')continue;
-const owner=['st','ac','tr','gdn'].includes(t)?id:R[id]?.owner;if(owner&&owner!==uid_)set.add(r.data.k)}return set.size}
+const owner=['st','ac','tr','gdn'].includes(t)?id:R[id]?.owner;if(owner&&owner!==uid_)set.add(once&&['g','v','td'].includes(t)?t+':'+id:r.data.k)}return set.size}
 /* notification box: only things that involve me, made by someone else */
 function feedRemote(){const me=ses?.uid,out=[];if(!me)return out;const l=Object.values(R).filter(r=>!r.deleted),mine=new Set(l.filter(r=>r.kind==='cm'&&r.owner===me).map(r=>r.data.k));
 for(const r of l){const w=IDS.indexOf(r.owner),d=r.data;if(r.owner===me||w<0)continue;let text='',tab_='홈';
@@ -1596,7 +1597,9 @@ if(text)out.push({w,cat:['cm','rx','alr'].includes(r.kind)?'r':'a',text,tab:tab_
 function diff(){const L=toRecords(S),B=toRecords(build(R)),ops={},sig=r=>canon([r.data,r.private]);
 for(const id in L)if(!B[id]||sig(L[id])!==sig(B[id])||(id==='p:'+ses.uid&&!R[id]))ops[id]=L[id];
 for(const id in B)if(!L[id]&&R[id]&&(B[id].shared||R[id].owner===ses.uid))ops[id]={...R[id],deleted:true};
+for(const id in ops)if(ops[id].kind==='qa'&&R[id])delete ops[id];/* a result the server has is final */
 return ops}
+const qaSaved=(i,q)=>R[`qa:${IDS[i]}:${q}`]?.data.r;
 const note=m=>{const e=document.getElementById('net');e.textContent=m;e.hidden=!m};
 let lastStore=Promise.resolve(false);
 const store=()=>lastStore=kv('put','live',{uid:ses.uid,IDS,R,pend:ready?diff():{}}).then(ok=>kv('put','ph',PH).then(()=>ok!==undefined));
@@ -1606,10 +1609,12 @@ const persist=()=>{store();clearTimeout(pushT);pushT=setTimeout(push,400)};
 const uploaded=new Set();
 async function upload(op){for(const r of JSON.stringify(op.data).match(/ph:ph_[0-9a-z]+/g)||[]){const id=r.slice(3);if(uploaded.has(id)||!PH[id])continue;await api('photos?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify({id,data:PH[id]})});uploaded.add(id)}}
 async function push(){if(!ready)return;if(pushing){again=true;return}pushing=true;let rejected=false;
-const refused=new Set;
+const refused=new Set;let decided=false;
 try{for(const op of Object.values(diff())){try{if(!op.deleted)await upload(op);
 const row={id:op.id,kind:op.kind,owner:op.owner,shared:op.shared,private:op.private,data:op.data,deleted:!!op.deleted};
-await api('items?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(row)});
+await api('items?on_conflict=id',{method:'POST',headers:{Prefer:`resolution=${op.kind==='qa'?'ignore':'merge'}-duplicates,return=minimal`},body:JSON.stringify(row)});
+/* first device wins: read back what the server really holds */
+if(op.kind==='qa'){const[x]=await api('items?select=*&id=eq.'+encodeURIComponent(op.id));if(x){const{updated_at,...kept}=x;R[op.id]=kept;decided=true}continue}
 if(op.deleted)delete R[op.id];else R[op.id]=op}catch(e){if(e.status===403||e.status===400||e.status===409){rejected=true;refused.add(op.id);console.warn(op.id,e.message)}else throw e}}
 note('')}catch(e){note('연결이 불안정해요. 연결되면 다시 올릴게요.')}
 pushing=false;
@@ -1617,6 +1622,7 @@ if(rejected){/* whatever was written or changed stays on this device and is sent
 const wait=diff(),undo=Object.values(wait).filter(o=>o.deleted&&refused.has(o.id)),held=Object.values(wait).some(o=>!o.deleted&&refused.has(o.id));
 if(undo.length){const m={...R};for(const o of Object.values(wait))if(!undo.includes(o))o.deleted?delete m[o.id]:m[o.id]=o;S=build(m);draw()}
 note(held?'서버에 저장하지 못한 내용이 있어요. 이 기기에 남겨두고 다시 시도해요.':'일부 삭제는 할 수 없어 되돌렸어요.')}
+if(decided){const m={...R};for(const o of Object.values(diff()))o.deleted?delete m[o.id]:m[o.id]=o;S=build(m);if(!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))draw()}
 store();if(again){again=false;push()}}
 async function photosFor(recs){const need=[...new Set((JSON.stringify(recs.map(r=>r.data)).match(/ph:ph_[0-9a-z]+/g)||[]).map(x=>x.slice(3)))].filter(id=>!PH[id]);
 for(let i=0;i<need.length;i+=5)(await api(`photos?select=id,data&id=in.(${need.slice(i,i+5).join(',')})`)).forEach(p=>{PH[p.id]=p.data;uploaded.add(p.id)})}
@@ -1631,7 +1637,7 @@ if(pushing){pulling=false;return}
 const pend=ready?diff():pend0,before=canon([IDS,R]);IDS=ids;if(full){R={};lastFull=Date.now()}
 for(const r of rows){const{updated_at,...x}=r;if(!cursor||updated_at>cursor)cursor=updated_at;if(x.deleted)delete R[x.id];else R[x.id]=x}
 const changed=before!==canon([IDS,R]);
-if(!ready||changed){const m={...R};for(const[id,o]of Object.entries(pend))o.deleted?delete m[id]:m[id]=o;
+if(!ready||changed){const m={...R};for(const[id,o]of Object.entries(pend)){if(o.kind==='qa'&&R[id])continue;o.deleted?delete m[id]:m[id]=o}
 S=build(m);const first=!ready;ready=true;pend0={};
 if(first||!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))draw();store()}
 note('');if(!pulledOnce){pulledOnce=true;if(!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))draw()}if(Object.keys(pend).length)setTimeout(push,0)}
