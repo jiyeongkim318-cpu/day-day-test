@@ -221,6 +221,7 @@ details.yr{margin:8px 0}details.yr>summary{font-weight:700;font-size:15px;paddin
 #sh{--pill-bg:#e5e5ea}@media (prefers-color-scheme:dark){#sh{--pill-bg:#38383a}}
 #sh .tnews{border:0;border-radius:14px;background:var(--white)}
 .tnews .cl .ti{display:inline-flex}.tnews .cl .ti svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6}
+.ggrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gcell{display:flex;flex-direction:column;gap:3px;align-items:stretch;text-align:center;padding:0}.gdgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.gdex{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:12px;padding:8px 2px;border-radius:12px;background:var(--bg,#fff)}.gdex.off svg{filter:grayscale(1);opacity:.25}
 #sh .pills{display:flex;gap:4px;margin:8px 0}#sh .pills button{background:none;border:0;border-radius:999px;padding:8px 18px;font-size:14px;color:var(--pill-off);width:auto;flex:none;box-shadow:none}#sh .pills button.on{background:var(--pill-bg);color:var(--pill-on)}
 #net{text-align:center;padding:6px 12px;background:var(--soft)}nav[hidden]{display:none}body{padding-top:env(safe-area-inset-top)}
 </style></head><body>
@@ -408,8 +409,10 @@ const daily=l.filter(t=>t.r==='daily').sort((a,b)=>(tmOf(a)||'99').localeCompare
 const rest=l.filter(t=>t.r!=='daily'&&!(t.r==='once'&&(t.log.length&&t.log[0]<T||t.mv&&t.mvOn<T))).sort((a,b)=>(a.d||'9999').localeCompare(b.d||'9999')).sort(byOrd).sort(byUrg);
 return box('루틴',daily,'daily',due.length?`<div class="stars"><span>${MOON.repeat(n)}${'✶'.repeat(all_-n)}</span><b>${Math.round(n/all_*100)}%</b></div>`:'')+box('할 일',rest,'once','')}
 let trm=T.slice(0,7);
+/* how many checklist items there were on day d, if the list was edited later; null = the current list */
+function subsThen(x,d){let first;for(const c of S.chg||[])if(c.t===x.id&&c.from&&'subs'in c.from&&c.d>d&&(!first||c.at<first.at))first=c;return first?first.from.subs.length:null}
 function dayScore(k,x,d){if(k==='goal'){if(x.k==='num')return Math.min(1,(x.vals?.[d]||0)/x.tar);return x.log.includes(d)?1:0}
-if(x.log.includes(d))return 1;const n=x.subs?.length;return n?(x.slog?.[d]||[]).filter(i=>x.subs.some(s=>s.id===i)).length/n:0}
+if(x.log.includes(d))return 1;const old=subsThen(x,d);if(old!==null)return old?Math.min(1,(x.slog?.[d]||[]).length/old):0;const n=x.subs?.length;return n?(x.slog?.[d]||[]).filter(i=>x.subs.some(s=>s.id===i)).length/n:0}
 let trd='';
 /* a day nothing is owed on: skipped, not a chosen weekday, or the week's count is already met */
 function restDay(k,x,d){if(dayScore(k,x,d)>=1)return false;const dow=dt(d).getDay();
@@ -461,7 +464,7 @@ const ti=k=>`<span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path 
 const privOf=(k,x)=>!!(x.pv||k==='goal'&&S.vows.find(v=>v.id===x.p)?.pv);
 /* a challenge is shared, so one record keeps every member's trophies */
 function keepCh(id){const c=S.ch.find(q=>q.id===id);if(!c)return;const by={};c.who.forEach(i=>{const tr=feats(i).filter(f=>f.sid===id).map(f=>[f.code,f.d]);if(c.e<T&&chRate(c,i)>=.8)tr.push(['ch80',c.e]);if(tr.length)by[i]=tr});trStat=[];
-if(Object.keys(by).length)S.past=[...(S.past||[]).filter(p=>p.t!==id),{t:id,w:0,k:'ch',at:T,pv:0,item:{n:c.n},by}]}
+const dog=dogOk(c)?c.e:'';if(Object.keys(by).length||dog)S.past=[...(S.past||[]).filter(p=>p.t!==id),{t:id,w:0,k:'ch',at:T,pv:0,item:{n:c.n,...(dog?{dog}:{})},by}]}
 function keepPast(list,id){if(list==='ch')return keepCh(id);const k={goals:'goal',todos:'todo'}[list],x=k&&S[list].find(q=>q.id===id);if(!x||x.w!==0||k==='todo'&&x.r!=='daily')return;
 const tr=feats(0).filter(f=>f.sid===id).map(f=>[f.code,f.d]);if(k==='goal'&&x.k==='total'&&!tr.length)return;
 const{id:_,w,...item}=x;if(S.born?.[id])item.born=S.born[id];S.past=[...(S.past||[]).filter(p=>p.t!==id),{t:id,w:0,k,at:T,pv:privOf(k,x)?1:0,item:JSON.parse(JSON.stringify(item)),tr}]}
@@ -490,23 +493,24 @@ return`<div class="tstat">${line('최고 연속 '+st.best+'일','누적 '+st.tot
 /* ---- one shared calculation for trophies, ceremony and (later) the garden ---- */
 const itemStart=(k,x)=>k==='goal'?x.s:x.d;
 /* each scheduled-or-not day of a routine, judged by the settings in force on that day */
-function itemDays(k,x,a,b,fn){const hist=(S.chg||[]).filter(c=>c.t===x.id).sort((p,q)=>q.at-p.at),first=[itemStart(k,x),...hist.map(h=>h.from[k==='goal'?'s':'d'])].filter(Boolean).sort()[0];if(!first)return;
-let d=a&&a>first?a:first;const last=[b,T,x.until].filter(Boolean).sort()[0];
+function itemDays(k,x,a,b,fn,fwd){const hist=(S.chg||[]).filter(c=>c.t===x.id).sort((p,q)=>q.at-p.at),first=[itemStart(k,x),...hist.map(h=>h.from[k==='goal'?'s':'d'])].filter(Boolean).sort()[0];if(!first)return;
+let d=a&&a>first?a:first;const last=[b,fwd?'9999':T,x.until].filter(Boolean).sort()[0];
 for(let n=0;d<=last&&n<2000;n++,d=add(d,1)){let c=x;const later=hist.filter(h=>h.d>d);if(later.length){c={...x};later.forEach(h=>{for(const f in h.from)if(f!=='subs'&&f!=='pv')c[f]=h.from[f]})}
 if(d<itemStart(k,c)||c.e&&d>c.e)continue;fn(d,c)}}
 /* a weekday that was not chosen: doing it anyway is welcome, but it is not a scheduled day */
 const offDay=(k,c,d)=>(k==='todo'?!!c.days?.length:c.k==='days')&&!c.days.includes(dt(d).getDay());
 /* every routine and practice of one member, deleted ones included up to the day before deletion. pub = shared records only */
+const doneUntil=(k,x,d)=>dayScore(k,x,d)>=1?d:add(d,-1);
 function myItems(i,pub){const live=[...S.goals.filter(g=>g.w===i&&g.k!=='total'&&!(pub&&privOf('goal',g))).map(x=>['goal',x]),...S.todos.filter(t=>t.w===i&&t.r==='daily'&&!(pub&&t.pv)).map(x=>['todo',x])]
-.map(([k,x])=>[k,x.arch&&x.archAt?{...x,until:add(x.archAt,-1)}:x,S.born?.[x.id]]);
+.map(([k,x])=>[k,x.arch&&x.archAt?{...x,until:doneUntil(k,x,x.archAt)}:x,S.born?.[x.id]]);
 const gone=(S.past||[]).filter(p=>p.k!=='ch'&&p.w===i&&!(pub&&p.pv)&&!(p.item.k==='total')&&!S[p.k==='goal'?'goals':'todos'].some(x=>x.id===p.t))
-.map(p=>[p.k,{...p.item,id:p.t,w:i,until:add(p.at,-1)},p.item.born]);return[...live,...gone]}
+.map(p=>{const x={...p.item,id:p.t,w:i};x.until=doneUntil(p.k,x,p.at);return[p.k,x,p.item.born]});return[...live,...gone]}
 const monthEnd=m=>add(add(m+'-28',4).slice(0,7)+'-01',-1),prevMonth=m=>add(m+'-01',-1).slice(0,7);
 /* score / scheduled for one month, unrounded. "N times a week" asks N per week and belongs to the month its Sunday is in.
    A routine counts from the day it was added, so adding one never changes an earlier month. */
-function monthStats(i,m,pub,from){const a=from&&from>m+'-01'?from:m+'-01',b=monthEnd(m);let got=0,need=0;const days=new Set;
+function monthStats(i,m,pub,from,since){const a=from&&from>m+'-01'?from:m+'-01',b=monthEnd(m);let got=0,need=0;const days=new Set;
 for(const[k,x,born]of myItems(i,pub)){const lo=born&&born>a?born:a,weeks={};
-itemDays(k,x,monday(lo),b,(d,c)=>{if(born&&d<born)return;if(k==='goal'&&c.k==='week'){const mo=monday(d);if(passed(c,d))return;const w=weeks[mo]=weeks[mo]||{m:+c.m,all:[],done:[]};w.all.push(d);if(c.log.includes(d))w.done.push(d);return}
+itemDays(k,x,monday(lo),b,(d,c)=>{if(born&&d<born||since&&d<since)return;if(k==='goal'&&c.k==='week'){const mo=monday(d);if(passed(c,d))return;const w=weeks[mo]=weeks[mo]||{m:+c.m,all:[],done:[]};w.all.push(d);if(c.log.includes(d))w.done.push(d);return}
 if(d<a||offDay(k,c,d)||restDay(k,c,d))return;const v=dayScore(k,c,d);if(d===T&&v<1)return;got+=v;need++;days.add(d)});
 for(const mo in weeks){const sun=add(mo,6),w=weeks[mo];if(sun<a||sun>b||sun>=T)continue;const n=Math.min(w.m,w.all.length),done=w.done.slice(0,n);got+=done.length;need+=n;
 [...done,...w.all.filter(d=>!done.includes(d)).reverse()].slice(0,n).forEach(d=>days.add(d))}}
@@ -514,7 +518,7 @@ return{got,need,days:days.size,rate:need?got/need:null,ok:need>=20&&days.size>=1
 /* "three steady months": months never overlap between two awards */
 function q3List(i){const starts=myItems(i).map(([k,x])=>itemStart(k,x)).filter(Boolean).sort();if(!starts.length)return[];
 let m=(TR_SINCE>starts[0]?TR_SINCE:starts[0]).slice(0,7),run=0;const out=[];
-for(let n=0;m<T.slice(0,7)&&n<120;n++,m=add(m+'-28',7).slice(0,7)){const s=monthStats(i,m,false,TR_SINCE);if(s.ok&&s.rate>=.9-1e-9){if(++run===3){out.push(monthEnd(m));run=0}}else run=0}
+for(let n=0;m<T.slice(0,7)&&n<120;n++,m=add(m+'-28',7).slice(0,7)){const s=monthStats(i,m,false,TR_SINCE,TR_SINCE);if(s.ok&&s.rate>=.9-1e-9){if(++run===3){out.push(monthEnd(m));run=0}}else run=0}
 return out}
 const chRate=(c,i)=>{const x=cstat(c,i,{a:c.s,b:c.e});return x.need?Math.min(1,x.got/x.need):0};
 function feats(i){const out=[];trStat=[];if(!S)return out;
@@ -585,12 +589,117 @@ if(!awM||awM>last)awM=last;const l=awards(awM);
 return`<div class="tnav"><button type="button" data-a="awm" data-d="-1" aria-label="이전 달" ${awM<=AW_FROM?'disabled':''}>‹</button><b>${awM.slice(0,4)}년 ${+awM.slice(5)}월</b><button type="button" data-a="awm" data-d="1" aria-label="다음 달" ${awM>=last?'disabled':''}>›</button></div>`+
 (l.length?l.map(x=>{const key=`aw:${awM}:${x.key}`,r=S.rx[key]||{},mine=r[0]==='❤️';return`<div class="tnews"><span class="grow"><span><b>${x.name}</b> ${x.who.map(nm).join(' · ')}<br><span class="sub">${x.desc} · ${x.v}${x.unit}${Object.keys(r).length?' · 축하 '+Object.keys(r).map(w=>esc(S.p[w].n)).join(', '):''}</span></span></span><button type="button" class="cl ${mine?'on':''}" data-a="awclap" data-key="${key}" aria-label="축하하기" aria-pressed="${mine}">${ti('heart')}</button></div>`}).join(''):'<div class="sub">이 달은 받은 사람이 없어요</div>')+'<div class="sub">나만 보기 기록은 빼고 계산해요</div>'}
 const cupSeg=()=>`<div class="pills">${[['t','트로피'],['aw','시상식']].map(([k,n])=>`<button type="button" data-a="cupt" data-v="${k}" class="${cupT===k?'on':''}">${n}</button>`).join('')}</div>`;
+/* ---- garden (stage 3): flowers from the month's completion, cats and dogs for special achievements ---- */
+const GD_FIRST='2026-12',gdSince=()=>TR_SINCE||TR_NEW;
+const GRASS=['#E9EFF2','#E9EFF2','#BDD99C','#BDD99C','#BDD99C','#8FBE78','#64A05B','#64A05B','#8FBE78','#BDD99C','#E9EFF2','#E9EFF2'];
+const PINK='#e592b0',RED='#d4545f',YEL='#f2cc52',PUR='#a586d1',BLUE='#7fa9dd',WHT='#fff3d0',ORG='#ee9a4d';
+/* id, name, grade(0 common 1 rare 2 special), colours, pixels (p petal, d petal shade, c centre) */
+const FLOWERS=[
+['tulip','튤립',0,[PINK,RED,YEL,PUR,WHT],['.......','.p.p.p.','.ppppp.','.pdpdp.','..ppp..']],
+['daisy','데이지',0,[WHT,PINK,YEL],['..ppp..','.p.p.p.','.ppcpp.','.p.p.p.','..ppp..']],
+['lavender','라벤더',0,[PUR,BLUE,PINK],['...p...','..pdp..','...p...','..pdp..','..dpd..']],
+['sunflower','해바라기',0,[YEL,ORG],['.p.p.p.','ppdddpp','.pdcdp.','ppdddpp','.p.p.p.']],
+['cosmos','코스모스',0,[PINK,RED,WHT,ORG],['.pp.pp.','.pp.pp.','...c...','.pp.pp.','.pp.pp.']],
+['pansy','팬지',0,[PUR,YEL,BLUE,WHT],['.pp.pp.','.pppp..','ppdcdpp','.pdddp.','..ppp..']],
+['carnation','카네이션',0,[RED,PINK,WHT],['.p.p.p.','ppdpdpp','.ppppp.','..ddd..','...d...']],
+['forgetme','물망초',0,[BLUE,PINK],['.p.....','pcp.p..','.p.pcp.','....p..','..pcp..']],
+['rose','장미',1,[RED,PINK,WHT,YEL,ORG],['..ppp..','.pdddp.','ppdppdp','.ppddp.','..ppp..']],
+['hydrangea','수국',1,[BLUE,PUR,PINK,WHT],['.pdppd.','pdppdpp','ppdppdp','dppdppd','.pdppd.']],
+['hyacinth','히아신스',1,[PUR,BLUE,PINK,WHT],['..pdp..','.pdpdp.','.dpdpd.','.pdpdp.','..dpd..']],
+['muscari','무스카리',1,[BLUE,PUR],['...p...','..pdp..','..dpd..','.pdpdp.','..pdp..']],
+['daffodil','수선화',1,[YEL,WHT],['...p...','.ppppp.','ppcccpp','.ppccp.','..p.p..']],
+['poppy','양귀비',1,[RED,ORG],['.pp.pp.','ppppppp','pppcppp','.ppppp.','..ddd..']],
+['lily','은방울꽃',2,[WHT,PINK],['...ddd.','..pp.d.','.pppp.d','...pp..','..pppp.']],
+['camellia','동백꽃',2,[RED,PINK,WHT],['.ppppp.','ppdcdpp','ppcccpp','ppdcdpp','.ppppp.']]];
+const GRADE=['일반','희귀','특별'];
+/* side view facing left. a body, b marks, w white, k eye */
+const PETS={
+cheese:['cat','치즈 고양이',{a:'#dda45c',b:'#aa6d3e',w:'#fdf3e3',k:'#2c2420'},['a..a..........','aaaab.......aa','akaaa.......a.','wwaaaaaaaaaaa.','wwaaabaabaab..','..aaaaaaaaaa..','...a.....a....','...w.....w....']],
+tuxedo:['cat','턱시도 고양이',{a:'#34343a',w:'#fbfbf7',k:'#f2cc52'},['a..a..........','aaaaa.......ww','akaaa.......a.','wwaaaaaaaaaaa.','wwwaaaaaaaaa..','..wwaaaaaaaa..','...a.....a....','...w.....w....']],
+calico:['cat','삼색 고양이',{a:'#fbf7ee',b:'#d98b45',c:'#4a4040',k:'#2c2420'},['b..c..........','bbacc.......cc','bkaac.......b.','aaaaabbaaccab.','aaaaabbaaccb..','..aaaaacaaaa..','...a.....a....','...a.....a....']],
+dachs:['dog','닥스훈트',{a:'#a5744f',b:'#5d4130',k:'#2c2420'},['..aaa.........','..abba........','aakbba......a.','baabbaaaaaaaa.','.aabbabbbbaa..','..aaaaaaaaaa..','...a.....a....','...a.....a....']],
+shihtzu:['dog','시츄',{a:'#c9955f',w:'#fbf7ee',k:'#2c2420'},['..aaaa........','.aawwaa.....ww','aakwkaa....ww.','a.wwwaaaaaaww.','aawwwwaaaaaa..','..wwwwwaaaaa..','..ww....ww....','..ww....ww....']],
+maltese:['dog','말티즈',{a:'#fbfaf5',b:'#d9d5ca',k:'#2c2420'},['..aaa.........','.aaaaa......a.','akaakba....aa.','kaaabbaaaaaa..','.aaabbaaaaaa..','..baaaaaaaab..','..aa....aa....','..ab....ab....']]};
+const CATS_=['cheese','tuxedo','calico'],DOGS_=['dachs','shihtzu','maltese'];
+const seedOf=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const rng=s=>{let a=seedOf(s);return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const uidOf=i=>typeof IDS!=='undefined'&&IDS[i]||'m'+i;
+/* kind and colour depend only on member, month and order, so nothing can be re-rolled */
+function flowerAt(u,m,n){const r=rng(`${u}|${m}|f${n}`),g=r(),grade=g<.8?0:g<.98?1:2,l=FLOWERS.filter(f=>f[2]===grade),f=l[r()*l.length|0];return{f,color:f[3][r()*f[3].length|0]}}
+const petAt=(u,m,key,list)=>{const r=rng(`${u}|${m}|${key}`);return{id:list[r()*list.length|0],flip:r()<.5}};
+/* done / planned for every routine of a month. growth: against the whole month, rate: against what was due so far */
+function gardenPlan(i,m,pub){const a=m+'-01',b=monthEnd(m),items={};
+for(const[k,x,born]of myItems(i,pub)){const lo=born&&born>a?born:a,weeks={};let q=0,p=0,sq=0,s=0;
+itemDays(k,x,monday(lo),b,(d,c)=>{if(born&&d<born)return;if(k==='goal'&&c.k==='week'){const mo=monday(d);if(passed(c,d))return;const w=weeks[mo]=weeks[mo]||{m:+c.m,all:0,done:0};w.all++;if(c.log.includes(d))w.done++;return}
+if(d<a||offDay(k,c,d)||restDay(k,c,d))return;const v=d>T?0:dayScore(k,c,d);p++;q+=v;if(d<T||d===T&&v>=1){s++;sq+=v}},true);
+for(const mo in weeks){const sun=add(mo,6),w=weeks[mo];if(sun<a||sun>b)continue;const n=Math.min(w.m,w.all),done=Math.min(n,w.done);p+=n;q+=done;if(sun<T){s+=n;sq+=done}else{s+=done;sq+=done}}
+if(p)items[x.id]={q,p,s,sq}}
+const l=Object.values(items),avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+return{items,growth:avg(l.map(o=>Math.min(1,o.q/o.p))),rate:avg(l.filter(o=>o.s).map(o=>Math.min(1,o.sq/o.s)))}}
+/* flowers already given stay when the plan grows; only undoing recorded work takes them back */
+function flowerCount(cur,prev){const now=Math.floor(cur.growth*20+1e-9);if(!prev?.n||now>=prev.n)return now;
+const ids=Object.keys(prev.plan||{}),just=ids.length?Math.floor(ids.reduce((t,id)=>t+Math.min(1,(cur.items[id]?.q||0)/prev.plan[id]),0)/ids.length*20+1e-9):0;return Math.max(now,Math.min(prev.n,just))}
+function gardenRec(i,m,pub,prev){const g=gardenPlan(i,m,pub),n=Math.min(20,flowerCount(g,prev)),cur=Math.floor(g.growth*20+1e-9);
+const plan=cur>=n?Object.fromEntries(Object.entries(g.items).map(([id,o])=>[id,o.p])):prev.plan;
+const d=(prev?.d||[]).slice(0,n);while(d.length<n)d.push(T<m+'-01'?m+'-01':T>monthEnd(m)?monthEnd(m):T);
+return{m,n,d,plan}}
+/* cats: a finished month at 100%, and a routine beating its own best run of 14 or more (one a month) */
+function catsOf(i){const since=gdSince(),out=[],best={};
+for(let m=GD_FIRST,n=0;m<T.slice(0,7)&&n<120;m=add(m+'-28',7).slice(0,7),n++){const s=monthStats(i,m,false,since,since);if(s.ok&&s.rate>=1-1e-9)out.push({m,key:'full',why:'월간 달성률 100%'})}
+for(const[k,x]of myItems(i)){let n=0,top=0,given=false;itemDays(k,x,since,T,(d,c)=>{if(restDay(k,c,d)||offDay(k,c,d))return;
+if(dayScore(k,c,d)>=1){n++;if(!given&&top>=14&&n===top+1){given=true;const m=d.slice(0,7);if(!best[m]||d<best[m].d)best[m]={m,d,key:'best',why:'개인 최고 연속 기록'}}}else if(d<T){top=Math.max(top,n);n=0;given=false}})}
+return out.concat(Object.values(best))}
+/* dogs: a joint challenge whose members averaged 90% or more */
+const dogOk=c=>c.who.length>1&&c.e<T&&c.s>=gdSince()&&total(c.s,c.e)>=7&&c.who.reduce((t,i)=>t+chRate(c,i),0)/c.who.length>=.9-1e-9&&c.who.every(i=>cstat(c,i,{a:c.s,b:c.e}).need>=7);
+const dogsIn=m=>[...S.ch.filter(dogOk).map(c=>({id:c.id,n:c.n,d:c.e})),...(S.past||[]).filter(p=>p.k==='ch'&&p.item.dog&&!S.ch.some(c=>c.id===p.t)).map(p=>({id:p.t,n:p.item.n,d:p.item.dog}))].filter(x=>x.d.slice(0,7)===m).sort((a,b)=>a.d.localeCompare(b.d)||a.id.localeCompare(b.id));
+const gdMonths=()=>{const out=[];for(let m=GD_FIRST,n=0;m<=T.slice(0,7)&&n<120;m=add(m+'-28',7).slice(0,7),n++)out.push(m);return out};
+/* what one member's garden shows. Your own counts private routines; a friend's is what their app published */
+function gardenOf(i,m){const live=gardenPlan(i,m,!!i),rec=i?S.gp?.[i]?.[m]:S.gd?.[0]?.[m],r=i?{n:rec?rec.n:Math.floor(live.growth*20+1e-9),d:rec?.d||[]}:gardenRec(0,m,false,rec);
+const cats=i?S.gp?.[i]?.[m]?.cats||[]:catsOf(0).filter(c=>c.m===m).map(c=>c.key);
+return{n:r.n,d:r.d,cats,growth:live.growth,rate:live.rate,has:Object.keys(live.items).length>0}}
+/* each app keeps its own record: the private one with everything, and the shared one built from public routines only */
+function publishGarden(){if(!S||typeof ready!=='undefined'&&!ready)return;let dirty=false;const cats=catsOf(0),now=T.slice(0,7);
+for(const m of gdMonths().filter(m=>m>=prevMonth(now)))for(const[box,pub]of[['gd',false],['gp',true]]){const old=S[box]?.[0]?.[m],r=gardenRec(0,m,pub,old);if(pub)r.cats=cats.filter(c=>c.m===m).map(c=>c.key);
+if(!old&&!r.n&&!r.cats?.length)continue;const same=old&&old.n===r.n&&JSON.stringify(old.d)===JSON.stringify(r.d)&&JSON.stringify(old.plan)===JSON.stringify(r.plan)&&JSON.stringify(old.cats)===JSON.stringify(r.cats);
+if(!same){S[box]={...S[box],0:{...S[box]?.[0],[m]:r}};dirty=true}}
+if(dirty)save()}
+/* ---- drawing ---- */
+const pix=(rows,colors,x,y,flip,w)=>rows.map((l,r)=>[...l].map((ch,c)=>colors[ch]?`<rect x="${x+(flip?w-1-c:c)}" y="${y+r}" width="1.05" height="1.05" fill="${colors[ch]}"/>`:'').join('')).join('');
+const shade=c=>'#'+[1,3,5].map(k=>Math.round(parseInt(c.slice(k,k+2),16)*.68).toString(16).padStart(2,'0')).join('');
+const flowerArt=(f,color,x,y)=>pix(['...s...','...s...','.ll s..','..lsll.','...s...'].map(l=>l.replace(' ','.')),{s:'#4f7a45',l:'#4f7a45'},x,y+5,false,7)+pix(f[4],{p:color,d:shade(color),c:color===YEL?'#8a5a2b':'#f2c14e'},x,y,false,7)+(f[2]===2?pix(['.x.','xxx','.x.'],{x:'#d9a520'},x-2,y-1,false,3):'');
+const petArt=(id,x,y,flip)=>pix(PETS[id][3],PETS[id][2],x,y,flip,14);
+/* flowers sit in 6 x 4 shuffled cells, pets in rows below, so nothing overlaps and nothing moves */
+function gardenSvg(u,m,g,pick){const W=96,pets=g.cats.map((key,k)=>({...petAt(u,m,'cat'+key+k,CATS_),k})),H=68+Math.ceil(pets.length/5)*13,bg=GRASS[+m.slice(5)-1],snow=bg===GRASS[0],r=rng(u+'|'+m+'|lawn');
+let out=`<rect width="${W}" height="${H}" fill="${bg}"/>`;
+for(let k=0;k<26;k++){const x=r()*(W-4)|0,y=r()*(H-3)|0;out+=pix(['.x.','xxx'],{x:snow?'#d3e1ea':'rgba(0,0,0,.11)'},x,y,false,3);if(snow&&k%3===0)out+=`<rect x="${(x+11)%W}" y="${(y+7)%H}" width="1.4" height="1.4" fill="#fff"/>`}
+const cells=[...Array(24).keys()],o=rng(u+'|'+m+'|cells');for(let k=23;k>0;k--){const j=o()*(k+1)|0;[cells[k],cells[j]]=[cells[j],cells[k]]}
+for(let n=0;n<g.n;n++){const c=cells[n],j=rng(`${u}|${m}|p${n}`),x=c%6*16+3+(j()*6|0),y=(c/6|0)*17+1+(j()*5|0),{f,color}=flowerAt(u,m,n);out+=pick?`<g data-a="gflower" data-n="${n}" role="button" aria-label="${f[1]}"><rect x="${x-2}" y="${y-1}" width="11" height="12" fill="transparent"/>${flowerArt(f,color,x,y)}</g>`:flowerArt(f,color,x,y)}
+pets.forEach((p,k)=>out+=petArt(p.id,4+k%5*18,68+(k/5|0)*13,p.flip));
+return`<svg viewBox="0 0 ${W} ${H}" width="100%" shape-rendering="crispEdges" role="img" aria-label="${+m.slice(5)}월 정원, 꽃 ${g.n}송이" style="display:block;border-radius:10px">${out}</svg>`}
+function dogLawn(m){const l=dogsIn(m);if(!l.length)return'';const W=96,H=Math.ceil(l.length/5)*13+3;
+return`<svg viewBox="0 0 ${W} ${H}" width="100%" shape-rendering="crispEdges" role="img" aria-label="함께 정원 강아지 ${l.length}마리" style="display:block;border-radius:10px;margin-top:6px"><rect width="${W}" height="${H}" fill="${GRASS[+m.slice(5)-1]}"/>${l.map((c,k)=>{const p=petAt(c.id,m,'dog',DOGS_);return petArt(p.id,4+k%5*18,2+(k/5|0)*13,p.flip)}).join('')}</svg>`}
+function gardenHome(){const m=T.slice(0,7);let sum=0;
+const cells=S.p.map((p,i)=>{const g=gardenOf(i,m);sum+=g.n;return`<button type="button" class="plain gcell" data-a="garden" data-i="${i}">${gardenSvg(uidOf(i),m,g)}<span class="sub">${nm(i)} ${pct(g.rate,1)}%</span></button>`}).join('');
+return`${hd('우리의 정원')}<div class="ggrid">${cells}</div>${dogLawn(m)}<div class="sub">${+m.slice(5)}월에 함께 피운 꽃 ${sum}송이</div>`}
+let gdT='g',gdW=0,gdM='';
+function gardenSheet(i){gdW=i;const m=gdM||T.slice(0,7),u=uidOf(i),now=T.slice(0,7);
+const tabs=`<div class="pills">${[['g','정원'],['b','정원 도감'],['p','지난 정원']].map(([k,n])=>`<button type="button" data-a="gpick" data-v="${k}" class="${gdT===k?'on':''}">${n}</button>`).join('')}</div>`;
+let body='';
+if(gdT==='g'){const g=gardenOf(i,m),line=(a,b)=>`<div class="row"><span class="grow sub">${a}</span><span>${b}</span></div>`,left=g.n<20?Math.max(0,(g.n+1)*5-g.growth*100):0;
+body=`<b>${m.slice(0,4)}년 ${+m.slice(5)}월</b>${gardenSvg(u,m,g,true)}${dogLawn(m)}${m===now?line('지금까지 달성률',pct(g.rate,1)+'%'):''}${line('이 달 전체 완료율',pct(g.growth,1)+'%')}${line('꽃',g.n+' / 20송이')}${g.cats.length?line('고양이',g.cats.length+'마리'):''}<div class="sub">${!g.has?'루틴이나 실천을 하면 꽃이 피어요':m===now&&g.n<20?`다음 꽃까지 ${Math.ceil(left*10)/10}%p`:''}</div>`}
+else if(gdT==='b'){const got={},pets={};gdMonths().forEach(mm=>{const g=gardenOf(i,mm);for(let n=0;n<g.n;n++){const id=flowerAt(u,mm,n).f[0];got[id]=(got[id]||0)+1}g.cats.forEach((key,k)=>{const id=petAt(u,mm,'cat'+key+k,CATS_).id;pets[id]=(pets[id]||0)+1});dogsIn(mm).filter(c=>S.ch.find(q=>q.id===c.id)?.who.includes(i)??true).forEach(c=>{const id=petAt(c.id,mm,'dog',DOGS_).id;pets[id]=(pets[id]||0)+1})});
+const card=(art,name,n,sub,view)=>`<div class="gdex ${n?'':'off'}"><svg viewBox="${view}" width="44" height="44" shape-rendering="crispEdges" aria-hidden="true">${art}</svg><div>${name}</div><div class="sub">${n?'×'+n:sub}</div></div>`;
+body=`<div class="sub">꽃 ${Object.keys(got).length}/${FLOWERS.length}종 · 동물 ${Object.keys(pets).length}/6종</div><div class="gdgrid">${FLOWERS.map(f=>card(flowerArt(f,f[3][0],3,2),f[1],got[f[0]],GRADE[f[2]],'0 0 13 13')).join('')}${[...CATS_,...DOGS_].map(id=>card(petArt(id,1,4,false),PETS[id][1],pets[id],PETS[id][0]==='cat'?'개인 정원':'함께 정원','0 0 16 16')).join('')}</div>`}
+else body=`<div class="ggrid">${gdMonths().filter(mm=>mm<now).reverse().map(mm=>{const g=gardenOf(i,mm);return`<button type="button" class="plain gcell" data-a="gmonth" data-v="${mm}">${gardenSvg(u,mm,g)}<span class="sub">${mm.slice(0,4)}년 ${+mm.slice(5)}월 · ${g.n}송이</span></button>`}).join('')}</div>${gdMonths().length>1?'':'<div class="sub">이번 달이 끝나면 여기에 남아요</div>'}`;
+sheet(`${esc(S.p[i].n)}의 정원`,tabs+body)}
+function flowerPop(n){const m=gdM||T.slice(0,7),{f,color}=flowerAt(uidOf(gdW),m,n),d=gardenOf(gdW,m).d[n];
+pop(f[1],`<div style="text-align:center"><svg viewBox="0 0 13 13" width="88" height="88" shape-rendering="crispEdges" aria-hidden="true">${flowerArt(f,color,3,2)}</svg></div><div class="sub">${GRADE[f[2]]} 꽃${d?' · '+md_(d)+'에 피었어요':''}<br>월 완료율 ${(n+1)*5}% 달성</div>`)}
 function cupSheet(i){cwho=i;const l=feats(i),p=trP,cur=l.filter(f=>inPer(f,p)),open=TROPHY,got=new Set(cur.map(f=>f.code));
 const unit=p.t==='y'?4:7,now=T.slice(0,unit),first=(l.at(-1)?.d||T).slice(0,unit);
 const nav=`<div class="pills">${[['all','전체'],['y','연도별'],['m','월별']].map(([k,n])=>`<button type="button" data-a="tper" data-v="${k}" class="${p.t===k?'on':''}">${n}</button>`).join('')}</div>`+
 (p.t==='all'?'':`<div class="tnav"><button type="button" data-a="tmove" data-d="-1" aria-label="이전" ${p.v<=first?'disabled':''}>‹</button><b>${p.v.slice(0,4)}년${p.t==='m'?' '+ +p.v.slice(5)+'월':''}</b><button type="button" data-a="tmove" data-d="1" aria-label="다음" ${p.v>=now?'disabled':''}>›</button></div>`);
 const head=p.t==='all'?`<div class="sub">${got.size}/${open.length} 수집 · 총 ${cur.length}번 획득</div><div class="tbar"><i style="width:${got.size/open.length*100}%"></i></div>`:cur.length?`<div class="sub">${got.size}종류 · ${cur.length}번 획득</div>`:'';
-sheet(`${esc(S.p[i].n)}의 트로피`,cupSeg()+(cupT==='aw'?awView():nav+head+trGrid(l,p)));
+sheet(`${esc(S.p[i].n)}의 트로피`,nav+head+trGrid(l,p));
 if(i&&cupT==='t'){const k=l.filter(freshTr).map(f=>f.key);if(k.length){S.seen={...S.seen,tr:[...seenTr(),...k].slice(-500)};done()}}}
 const trMove=d=>{if(trP.t==='y')trP.v=String(+trP.v+d);else{const x=new Date(Date.UTC(+trP.v.slice(0,4),+trP.v.slice(5)-1+d,1));trP.v=x.toISOString().slice(0,7)}};
 function trophyInfo(code){const t=trInfo(code),i=cwho,all=feats(i).filter(f=>f.code===code),l=all.filter(f=>inPer(f,trP));
@@ -697,7 +806,7 @@ try{localStorage.setItem('odt-trat',JSON.stringify(next))}catch(e){}return l}
 const V={
 홈(){const st=S.stories.filter(s=>Date.now()-s.at<864e5),today=sortEv(S.ev.filter(e=>e.d===T&&visible(e)&&evIn(e,hf)));
 return`<div class="people"><label class="camtile" aria-label="스토리 올리기"><span class="av l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC.cam}"/></svg></span><br>올리기<input type="file" accept="image/*" capture="environment" data-up="story"></label>${S.p.map((p,i)=>{const has=st.some(s=>s.w===i);const ring=has?(of(i).every(isSeen)?'old':'new'):'';return`<button data-a="story" data-i="${i}" class="${ring?'has':''}"><span class="ring ${ring}">${av(i,'l')}</span><br>${nm(i)}</button>`}).join('')}</div>
-${hd('지금 뭐해',ib('plus','내 상태 추가','data-a="status"'))}${S.p.map(nowRow).join('')}${trNews()}
+${hd('지금 뭐해',ib('plus','내 상태 추가','data-a="status"'))}${S.p.map(nowRow).join('')}${trNews()}${gardenHome()}
 ${hd('오늘의 일정',ib('plus','일정 추가',`data-a="ev" data-d="${T}"`))}${togBar('hf',hf)}${today.map(evRow).join('')||'<div class="sub">아직 일정이 없어요</div>'}
 ${hd('오늘 할 일',ib('plus','할 일 추가','data-a="todo" data-r="once"'))}${people('tf',i=>i===tf).replace('class="people"','class="people mini"')}${todayList()}`},
 일정(){const l=S.ev.filter(e=>visible(e)&&evIn(e,see)),f=dt(mon+'-01'),n=new Date(f.getFullYear(),f.getMonth()+1,0).getDate(),off=(f.getDay()+6)%7;
@@ -765,7 +874,7 @@ const opt_=(a,attr,label,c='')=>`<button type="button" class="${c}" data-a="${a}
 const keepBtn=(list,x)=>opt_('keepx',`data-list="${list}" data-id="${x.id}"`,x.arch?'아카이브에서 꺼내기':'아카이브하기');
 const myView=()=>{akind='';hf=0;see=0;cf=0;gw=0;aw=0;tf=0;sv=0;arcv=0;cat='전체'};
 function publishQ3(){if(!S||typeof ready!=='undefined'&&!ready)return;const l=q3List(0);if(JSON.stringify(l)!==JSON.stringify(S.q3?.[0]||[])){S.q3={...S.q3,0:l};save()}}
-function draw(){if(dragging)return;publishQ3();try{sessionStorage.setItem('odt-tab',tab)}catch(e){}$('m').innerHTML=`<header class="bar_"><h1 class="grow"><button class="plain" data-a="brand" style="font:inherit" aria-label="앱 이름과 이모티콘 수정">${esc(S.title??'our days')} ${esc(S.icon??'☁️')}</button></h1>${ib('save','이 달 사진 저장',`data-a="export" data-k="${tab==='기록'?0:2}"`)}${ib('bell','알림함','data-a="feed"',unread()?'dot':'')}${ib('gear','프로필','data-a="prof"')}</header>`+(msg?`<div class="card" role="alert">${msg}</div>`:'')+V[tab]();msg='';$('n').innerHTML=Object.keys(V).map((k,i)=>`<button data-a="tab" data-k="${k}" class="${k===tab?'on':''}">${`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${['M4 11l8-7 8 7v9H4z','M4 6h16v14H4zM4 10h16M8 3v5M16 3v5','M8 4h8v5a4 4 0 01-8 0zM8 6H4c0 3 2 5 4 5M16 6h4c0 3-2 5-4 5M12 13v4M8 20h8','M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z','M5 4h13v16H5zM9 4v16'][i]}"/></svg>`}${k}</button>`).join('')}
+function draw(){if(dragging)return;publishQ3();publishGarden();try{sessionStorage.setItem('odt-tab',tab)}catch(e){}$('m').innerHTML=`<header class="bar_"><h1 class="grow"><button class="plain" data-a="brand" style="font:inherit" aria-label="앱 이름과 이모티콘 수정">${esc(S.title??'our days')} ${esc(S.icon??'☁️')}</button></h1>${ib('save','이 달 사진 저장',`data-a="export" data-k="${tab==='기록'?0:2}"`)}${ib('bell','알림함','data-a="feed"',unread()?'dot':'')}${ib('gear','프로필','data-a="prof"')}</header>`+(msg?`<div class="card" role="alert">${msg}</div>`:'')+V[tab]();msg='';$('n').innerHTML=Object.keys(V).map((k,i)=>`<button data-a="tab" data-k="${k}" class="${k===tab?'on':''}">${`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${['M4 11l8-7 8 7v9H4z','M4 6h16v14H4zM4 10h16M8 3v5M16 3v5','M8 4h8v5a4 4 0 01-8 0zM8 6H4c0 3 2 5 4 5M16 6h4c0 3-2 5-4 5M12 13v4M8 20h8','M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z','M5 4h13v16H5zM9 4v16'][i]}"/></svg>`}${k}</button>`).join('')}
 const done=()=>{save();draw()};
 const sheet=(title,body,extra='')=>{$('sh').innerHTML=`<div><div class="sh-h"><button type="button" class="pill" data-a="close" aria-label="닫기">닫기</button><b>${title}</b><span class="sh-a">${extra}</span></div>${body}</div>`;$('sh').hidden=false;enhance($('sh'))};
 /* move the save button into the header and swap native date fields for our own calendar */
@@ -800,7 +909,7 @@ function statusSheet(){sheet('지금 내 상태',`<div class="chips">${S.opts.ma
 <form class="row" data-f="opt"><input name="n" placeholder="옵션 추가 (예: 🏃 운동 중)" required><button class="ib" aria-label="옵션 추가"><svg viewBox="0 0 24 24"><path d="${IC.plus}"/></svg></button></form>
 <button class="sub" data-a="delopt">선택한 옵션 삭제</button>
 <form data-f="status"><label class="f">현재 위치<select name="loc" id="loc">${['',...new Set(['집','회사','카페','헬스장','기타',...(draft.loc?[draft.loc]:[])])].map(o=>`<option value="${esc(o)}" ${o===(draft.loc||'')?'selected':''}>${esc(o)||'표시 안 함'}</option>`).join('')}</select></label>${inp('지금 드는 생각','th',draft.th,'text','maxlength="60" id="th"')}<button class="pri wide">저장</button></form>`)}
-function profSheet(){const p=S.p[0];sheet('프로필',`<div class="row">${av(0)}<input data-name="0" value="${esc(p.n)}" aria-label="내 이름" maxlength="10"><label class="btn" style="flex:none">사진<input type="file" accept="image/*" data-up="face" data-i="0"></label></div>${swatch('col0',p.c,'data-color="0"')}${S.p.slice(1).map((q,i)=>`<div class="row">${av(i+1)}<span>${esc(q.n)}</span></div>`).join('')}<button class="wide" data-a="logout">로그아웃</button><div class="sub">버전 437757</div>`)}
+function profSheet(){const p=S.p[0];sheet('프로필',`<div class="row">${av(0)}<input data-name="0" value="${esc(p.n)}" aria-label="내 이름" maxlength="10"><label class="btn" style="flex:none">사진<input type="file" accept="image/*" data-up="face" data-i="0"></label></div>${swatch('col0',p.c,'data-color="0"')}${S.p.slice(1).map((q,i)=>`<div class="row">${av(i+1)}<span>${esc(q.n)}</span></div>`).join('')}<button class="wide" data-a="logout">로그아웃</button><div class="sub">버전 35c908</div>`)}
 function catSheet(note=''){sheet('카테고리',`<div class="grp">${S.cats.map((c,i)=>`<button type="button" class="li" data-a="cedit" data-i="${i}" aria-label="${esc(c)} 수정"><span class="grow">${esc(c)}</span><span class="sub">${penI()}</span></button>`).join('')}</div><button type="button" class="grp li" data-a="cedit" data-i="-1">＋ 새 항목 추가</button><div class="sub" aria-live="polite">${note||'삭제해도 남긴 기록은 지워지지 않아요.'}</div>`)}
 let timer;
 const live=()=>S.stories.filter(s=>Date.now()-s.at<864e5),of=i=>live().filter(s=>s.w===i).sort((a,b)=>a.at-b.at);
@@ -914,6 +1023,7 @@ amenu:d=>{const x=S[d.list].find(x=>x.id===d.id);pop(esc(x.n),`<div class="opts"
 keepx:d=>{const x=S[d.list].find(x=>x.id===d.id);x.arch=x.arch?0:1;x.archAt=x.arch?T:'';const k=akind,editing=!!$('sh').querySelector('form[data-f]');if(editing)close();else pclose();done();if(k&&!editing&&!$('sh').hidden)arcSheet(k)},
 arcsave:async()=>{cv=await arcPaint(akind);fname='ourdays-archive';savePop(false)},
 tpass:d=>{const t=S.todos.find(t=>t.id===d.id),m={...t.skip};if(m[T]===1)delete m[T];else m[T]=1;t.skip=m;pclose();done()},
+garden:d=>{gdT='g';gdM='';gardenSheet(+d.i)},gpick:d=>{gdT=d.v;if(d.v==='g')gdM='';gardenSheet(gdW)},gmonth:d=>{gdM=d.v;gdT='g';gardenSheet(gdW)},gflower:d=>flowerPop(+d.n),
 cup:d=>{trP={t:'all',v:''};cupT='t';awM='';cupSheet(+d.i)},sos:d=>sosSheet(+d.i),
 addopt:(d,b)=>{const box=$('popts'),n=box.children.length+1;box.insertAdjacentHTML('beforeend',optIn(n));box.lastElementChild.focus();if(n>=10)b.hidden=true},
 vote:d=>{const a=alertOf(+d.i);if(!a)return close();const r=replyTo(a),k=+d.k;r.v=r.v.includes(k)?r.v.filter(x=>x!==k):a.multi?[...r.v,k]:[k];done();sosSheet(+d.i)},
@@ -1018,7 +1128,7 @@ if(up==='proof'){const c=S.ch.find(c=>c.id===i.dataset.id),old=c.log[0]?.[day()]
 document.addEventListener('click',e=>{const i=e.target;if(i.matches?.('input[type=file][data-up]')){clearTimeout(timer);i.onchange=()=>{if(!i.isConnected)handleUpload(i)}}},true);
 {const lock=()=>document.documentElement.classList.toggle('lock',!$('sh').hidden||!$('pop').hidden);new MutationObserver(lock).observe($('sh'),{attributes:true});new MutationObserver(lock).observe($('pop'),{attributes:true})}
 /* ===== server sync ===== */
-const VER='437757';
+const VER='35c908';
 const URL_='https://fake.invalid',PK='test';
 let ses=null,R={},PH={},IDS=[],cursor='',ready=false,pushing=false,again=false,lastFull=0,pushT,pend0={};
 const kv=(mode,k,v)=>new Promise(res=>{if(!db)return res();try{const t=db.transaction('kv',mode==='get'?'readonly':'readwrite'),o=t.objectStore('kv'),q=mode==='get'?o.get(k):mode==='del'?o.delete(k):o.put(v,k);t.oncomplete=()=>res(q.result);t.onerror=t.onabort=()=>res()}catch(e){res()}});
@@ -1056,6 +1166,7 @@ Object.entries(S.rx).forEach(([key,r])=>{if(!r[0])return;const m=key.match(/^(st
 (S.past||[]).filter(p=>p.w===0).forEach(({w,t,by,...p})=>put('past:'+t,'past',{t,...p,...(by?{by:Object.fromEntries(Object.entries(by).map(([i,l])=>[u(+i),l]))}:{})},{private:p.pv}));
 (S.keep||[]).filter(p=>p.w===0).forEach(({w,t,by,...p})=>{const x=S[p.k==='goal'?'goals':p.k==='todo'?'todos':'ch'].find(q=>q.id===t);put(`keep:${t}:${me}`,'keep',{t,...p,by:Object.fromEntries(Object.entries(by).map(([i,l])=>[u(+i),l]))},{private:x?(p.k==='ch'?false:privOf(p.k,x)):p.pv})});
 if(S.q3?.[0]?.length)put('q3:'+me,'q3',{l:S.q3[0]});
+for(const[box,o]of[['gd',{private:true}],['gp',{}]])for(const[m,r]of Object.entries(S[box]?.[0]||{}))put(`${box}:${me}:${m}`,box,r,o);
 (S.chg||[]).filter(c=>c.w===0).forEach(({id,w,...c})=>{const x=S[chgList[c.k]].find(q=>q.id===c.t);put(id,'chg',c,{private:c.pv||(x?privOf(c.k,x):R[id]?.private)})});
 if(S.seen)put('seen:'+me,'seen',S.seen,{private:true});
 return out}
@@ -1064,7 +1175,7 @@ const S={v:2,joined:1,title:conf.title??'our days',icon:conf.icon??'☁️',cats
 p:IDS.map((id,i)=>{const d=recs['p:'+id]?.data||{};return{n:d.n||'친구',c:d.c||COL[i],img:unref(d.img),emo:[...(d.emo||[])],st:d.st||'🏠 집',loc:d.loc||'',th:d.th||'',at:d.at||0}}),
 ev:of('ev').map(r=>({...r.data,...(r.data.src?{src:unref(r.data.src)}:{}),id:r.id,who:known(r.data.who),o:Math.max(0,idx(r.owner))})).filter(e=>e.who.length),
 ch:of('ch').map(r=>({...r.data,id:r.id,who:known(r.data.who),log:{}})),
-vows:[],goals:[],bucket:of('bucket').map(({data:{u:o,...d},id})=>({...d,id,w:o?idx(o):-1})),todos:[],arc:[],stories:[],faces:[],hist:[],cm:[],rx:{},al:[],alr:[],past:[],keep:[],chg:[],q3:{},born:Object.fromEntries(l.filter(r=>(r.kind==='goal'||r.kind==='todo')&&r.created_at).map(r=>[r.id,day(new Date(r.created_at))])),...(recs['seen:'+ses?.uid]&&!recs['seen:'+ses.uid].deleted?{seen:JSON.parse(JSON.stringify(recs['seen:'+ses.uid].data))}:{})};
+vows:[],goals:[],bucket:of('bucket').map(({data:{u:o,...d},id})=>({...d,id,w:o?idx(o):-1})),todos:[],arc:[],stories:[],faces:[],hist:[],cm:[],rx:{},al:[],alr:[],past:[],keep:[],chg:[],q3:{},gd:{},gp:{},born:Object.fromEntries(l.filter(r=>(r.kind==='goal'||r.kind==='todo')&&r.created_at).map(r=>[r.id,day(new Date(r.created_at))])),...(recs['seen:'+ses?.uid]&&!recs['seen:'+ses.uid].deleted?{seen:JSON.parse(JSON.stringify(recs['seen:'+ses.uid].data))}:{})};
 for(const r of l){const w=idx(r.owner),d=r.data;if(w<0)continue;
 if(r.kind==='vow')S.vows.push({...d,id:r.id,w});
 if(r.kind==='todo')S.todos.push({...JSON.parse(JSON.stringify(d)),id:r.id,w,log:[...(d.log||[])]});
@@ -1078,6 +1189,7 @@ if(r.kind==='alr'&&idx(d.o)>=0)S.alr.push({w,o:idx(d.o),at:d.at,v:[...(d.v||[])]
 if(r.kind==='past')S.past.push({...JSON.parse(JSON.stringify(d)),w,...(d.by?{by:Object.fromEntries(Object.entries(d.by).map(([k,l])=>[idx(k),l]).filter(([i])=>i>=0))}:{})});
 if(r.kind==='keep')S.keep.push({...JSON.parse(JSON.stringify(d)),w,by:Object.fromEntries(Object.entries(d.by||{}).map(([k,l])=>[idx(k),l]).filter(([i])=>i>=0))});
 if(r.kind==='q3')S.q3[w]=[...(d.l||[])];
+if((r.kind==='gd'&&w===0||r.kind==='gp')&&d.m)(S[r.kind][w]=S[r.kind][w]||{})[d.m]=JSON.parse(JSON.stringify(d));
 if(r.kind==='chg')S.chg.push({...JSON.parse(JSON.stringify(d)),id:r.id,w});
 if(r.kind==='hist')S.hist.push({w,at:d.at,st:d.st,th:d.th});
 if(r.kind==='proof'){const c=S.ch.find(c=>c.id===d.c);if(c)(c.log[w]=c.log[w]||{})[d.d]={t:d.t,ok:d.ok,src:unref(d.src)}}
