@@ -1,0 +1,18 @@
+/* the meaning model, in a room of its own: it gets sentences, gives back numbers, and is thrown away whole when the diary locks.
+   It fetches only the model's own files from the same place as the app; nothing is ever sent. */
+const CN='ddm',here=new URL('./',self.location.href).href,say=(t,x={},m)=>postMessage({t,...x},m||[]);let ses=null,vocab=null,ort_;
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function part(c,id,p,tick){const key=here+p.f+'?'+p.h.slice(0,16),ok=async b=>b.byteLength===p.n&&hex(await crypto.subtle.digest('SHA-256',b))===p.h;
+if(c){const h=await c.match(key);if(h){const b=await h.arrayBuffer();if(await ok(b)){tick(p.n);return[b,1]}await c.delete(key)}}
+const r=await fetch(key,{credentials:'omit',cache:'no-store'});if(!r.ok)throw new Error(p.f+' '+r.status);const b=await r.arrayBuffer();if(!await ok(b))throw new Error(p.f+' 손상');let kept=0;if(c)try{await c.put(key,new Response(b));kept=1}catch(e){say('warn',{m:e.name})}tick(p.n);return[b,0,kept]}
+async function load(){let c=null,man;try{c=await caches.open(CN)}catch(e){}
+const mk=here+'ddm.json';try{const r=await fetch(mk,{credentials:'omit',cache:'no-cache'});if(!r.ok)throw new Error('ddm.json '+r.status);man=await r.clone().json();try{await c?.put(mk,r)}catch(e){}}catch(e){const h=await c?.match(mk);if(!h)throw e;man=await h.json()}
+let n=0,old=0;const all=man.size+man.vocab.n+man.runSize,tick=x=>say('got',{n:n+=x,all}),t0=performance.now(),whole=new Uint8Array(man.size);let at=0;
+for(const p of man.parts){const[b,o]=await part(c,man.id,p,tick);whole.set(new Uint8Array(b),at);at+=p.n;old+=o}const wasm=new Uint8Array(man.runSize);let wa=0;for(const p of man.run){const[b]=await part(c,man.id,p,tick);wasm.set(new Uint8Array(b),wa);wa+=p.n}const[vb]=await part(c,man.id,man.vocab,tick);vocab=JSON.parse(new TextDecoder().decode(vb));
+const t1=performance.now();say('making');if(!self.ort)importScripts(here+'ort.wasm.min.js');ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths=here;ort.env.wasm.wasmBinary=wasm.buffer;ses=await ort.InferenceSession.create(whole.buffer,{executionProviders:['wasm']});say('ready',{get:t1-t0,make:performance.now()-t1,cached:old===man.parts.length,bytes:all,id:man.id})}
+const punct=c=>/[!-\/:-@[-`{-~]|\p{P}/u.test(c),cjk=c=>/[\u4e00-\u9fff\u3400-\u4dbf\uf900-\ufaff]/.test(c);
+function tok(s){let t='';for(const c of s){if(c==='\ufffd'||/[\p{Cc}\p{Cf}]/u.test(c)&&!/[\t\n\r]/.test(c))continue;t+=/\s/.test(c)?' ':cjk(c)||punct(c)?` ${c} `:c}const out=[0];
+for(const w of t.split(' ').filter(Boolean)){const ch=[...w],ids=[];let a=0,bad=ch.length>100;while(a<ch.length&&!bad){let z=ch.length,id;for(;z>a;z--){id=vocab[(a?'##':'')+ch.slice(a,z).join('')];if(id!==undefined)break}if(z===a)bad=true;else{ids.push(id);a=z}}out.push(...(bad?[vocab['[UNK]']]:ids))}return[...out.slice(0,127),2]}
+async function emb(s){const ids=tok(s),n=ids.length,T=a=>new ort.Tensor('int64',BigInt64Array.from(a,BigInt),[1,n]),f={input_ids:T(ids),attention_mask:T(ids.map(()=>1)),token_type_ids:T(ids.map(()=>0))};for(const k in f)if(!ses.inputNames.includes(k))delete f[k];
+const r=await ses.run(f),o=r[ses.outputNames[0]],w=o.dims[2],d=o.data,v=new Float32Array(w);for(let i=0;i<n;i++)for(let j=0;j<w;j++)v[j]+=d[i*w+j];let l=0;for(const x of v)l+=x*x;l=Math.sqrt(l);for(let j=0;j<w;j++)v[j]/=l;o.dispose?.();return v}
+let q=Promise.resolve();onmessage=({data:m})=>{q=q.then(async()=>{try{if(m.t==='load')await load();if(m.t==='emb'){const v=await emb(m.s);say('emb',{i:m.i,v},[v.buffer])}if(m.t==='tok')say('tok',{i:m.i,v:tok(m.s)})}catch(e){say('fail',{i:m.i,m:e.message||e.name})}})};

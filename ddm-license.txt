@@ -1,0 +1,6 @@
+의미 분석 모델
+원본: jhgan/ko-sroberta-multitask-mrl (https://huggingface.co/jhgan/ko-sroberta-multitask-mrl)
+라이선스: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+바꾼 점: ONNX 형식으로 옮기고 INT8로 압축한 뒤 여러 파일로 나눔. ddm-*.bin과 ddm-vocab.json에도 같은 라이선스(CC BY-SA 4.0)를 적용함.
+
+실행 도구: ONNX Runtime Web 1.31.1 (https://github.com/microsoft/onnxruntime), MIT License, Copyright (c) Microsoft Corporation
