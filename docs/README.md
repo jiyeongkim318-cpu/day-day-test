@@ -17,7 +17,8 @@ ChatGPT, Claude, 사람이 모두 이 폴더를 기준으로 삼습니다.
 7. [TESTING.md](TESTING.md): 시험하고 보고할 때
 8. [DECISIONS.md](DECISIONS.md): 왜 이렇게 정했는지 확인할 때
 9. [BACKLOG.md](BACKLOG.md): 아직 정하지 않은 것
-10. [RECOVERY_AUDIT.md](RECOVERY_AUDIT.md): 기존 대화·원문·공동 대화방 대조 기록과 미확인 범위
+10. [BULK_FORM.md](BULK_FORM.md): 친구에게 줄 일괄 입력 양식 (실제 등록 시험을 거친 문법만)
+11. [RECOVERY_AUDIT.md](RECOVERY_AUDIT.md): 기존 대화·원문·공동 대화방 대조 기록과 미확인 범위
 
 교차검증을 할 때는 STATUS, TESTING, 해당 기능의 FEATURES 순서로 읽으면 됩니다.
 

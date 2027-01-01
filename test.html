@@ -287,14 +287,16 @@ html.kbd #sh:not(:has(>.st))::after{content:'';position:absolute;top:100%;left:5
 /* month and week arrows, and the months they turn */
 :is(.tnav,.dp-m,#m .head,#pop .head)>button[data-a],.dp-m>button{font-size:24px!important;min-width:44px;min-height:44px;padding:0;border:0;background:none;line-height:1}:is(.tnav,.dp-m,#pop .head)>b{font-size:var(--t-h)}
 #sh>div:not(.st) form .gc div.f:has(>.btn){position:relative}#sh .gc div.f>.btn{float:right;border:0;background:none;padding:0;min-height:0;color:var(--sub)}
-/* 생각 지도: always night, whatever the phone's colours are */
+/* 생각 우주: always night, whatever the phone's colours are */
 #m .skc{position:relative;display:block;width:100%;height:150px;margin:12px 0 4px;padding:0;border:0;border-radius:var(--r-b);overflow:hidden;background:#0d1233}.skc canvas{display:block;width:100%;height:100%}.skc span{position:absolute;left:14px;bottom:10px;color:#eef2ff;font-size:var(--t-note)}
 #sky{position:fixed;inset:0;z-index:1;background:#0d1233;color:#eef2ff;overflow:hidden;overscroll-behavior:none}#sky canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none}
 #sky button{border:0;background:none;color:inherit;font:inherit;padding:0;min-height:44px;text-align:left}.sky-h{position:absolute;inset:0 0 auto;padding:calc(env(safe-area-inset-top) + 4px) var(--gut) 0;display:flex;align-items:center;justify-content:space-between;pointer-events:none}.sky-h button{pointer-events:auto;font-size:var(--t-b)!important;min-width:64px}.sky-h button:last-child{text-align:right!important}.sky-h b{font-size:var(--t-h)}
 .sky-f{position:absolute;inset:auto 0 0;padding:0 var(--gut) calc(env(safe-area-inset-bottom) + 12px);pointer-events:none}#skyi{pointer-events:auto}#skyi:not(:empty){background:#0a0e29e0;border-radius:var(--r-b);padding:6px 14px 2px;margin-bottom:8px}#skyi .plain{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;width:100%;min-height:0;padding:6px 0 0;font-size:15px;line-height:1.5;overflow-wrap:anywhere}.sky-r{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:var(--t-note);color:#aab4dc}#sky .sky-r button{color:#eef2ff;flex:none}
 .sky-k{display:flex;justify-content:flex-end;align-items:center;gap:5px;font-size:var(--t-key);color:#aab4dc}.sky-k i{width:5px;height:5px;background:currentColor;margin-left:8px}
-body.held{position:fixed;left:0;right:0;width:100%}
+body.held{position:fixed;left:0;right:0;width:100%;top:var(--py)}html.kbd body.held{top:calc(var(--py) + var(--kt,0px))}
 #mdnow:not(:empty){padding:8px 0}
+.dym{grid-area:1/1;min-width:0;box-sizing:border-box;font-size:16px;line-height:1.45;white-space:pre-wrap;overflow-wrap:break-word;border:1px solid transparent;padding:8px 12px;pointer-events:none;z-index:1}.dym u{text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:#b9b9c0;text-underline-offset:3px}.dyb.mk>.dyta:not(:focus){color:transparent}.dyb.mk>.dyta:focus~.dym{visibility:hidden}
+.skc.mdw{position:relative;height:130px;border-radius:var(--r-b);overflow:hidden;background:#0d1233;margin:4px 0 12px}#mdpw .txt{border:0;background:none;padding:0;color:var(--sub);text-decoration:underline}#m .mdpick{margin:8px 0}
 #net{text-align:center;padding:6px 12px;background:var(--soft)}nav[hidden]{display:none}body{padding-top:env(safe-area-inset-top)}
 </style></head><body>
 <div id="net" class="sub" role="status" hidden></div><main id="m"></main><nav id="n"></nav><div id="sh" hidden role="dialog" aria-modal="true"></div><div id="pop" hidden role="dialog" aria-modal="true"></div>
@@ -371,12 +373,12 @@ return t||can?`<button class="rx" data-a="rxlog" data-key="${base}" data-can="${
 const pop=(title,body)=>{$('pop').innerHTML=`<div><div class="sh-h"><button type="button" class="pill" data-a="pclose" aria-label="닫기">닫기</button><b>${title}</b><span class="sh-a"></span></div>${body}</div>`;$('pop').querySelector('[data-a=pclose]').onclick=e=>{e.stopPropagation();pclose()};$('pop').hidden=false;pageHold()};
 const pclose=()=>{$('pop').hidden=true;$('pop').innerHTML='';pageFree()};
 /* while a window is open the page behind stands still, the keyboard cannot push it either; closed, it is where it was left */
-let pageAt=null,pageBack=null;
-function pageHold(){if(pageAt!==null||$('sh').querySelector('.st'))return;pageAt=scrollY;document.body.style.top=-pageAt+'px';document.body.classList.add('held')}
-function pageFree(){if(pageAt===null||!$('sh').hidden||!$('pop').hidden)return;const y=pageAt;pageAt=null;document.body.classList.remove('held');document.body.style.top='';scrollTo(0,y);const b=pageBack={y,t:Date.now()};/* whoever closed it may have sent the page elsewhere in the same breath */setTimeout(()=>b.y=scrollY)}
+let pageAt=null,pageBack=null,pageLast=null;
+function pageHold(){if(pageAt!==null||$('sh').querySelector('.st'))return;pageAt=scrollY;document.body.style.setProperty('--py',-pageAt+'px');document.body.classList.add('held')}
+function pageFree(){if(pageAt===null||!$('sh').hidden||!$('pop').hidden)return;const y=pageAt;pageAt=null;document.body.classList.remove('held');document.body.style.removeProperty('--py');scrollTo(0,y);const b=pageBack={y,t:Date.now()};/* whoever closed it may have sent the page elsewhere in the same breath */setTimeout(()=>b.y=scrollY)}
 /* a phone may still shift the page while its keyboard goes down after the window did */
-function pageSettle(){const b=pageBack;pageBack=null;if(b&&pageAt===null&&Date.now()-b.t<1500&&Math.abs(scrollY-b.y)>1)scrollTo(0,b.y)}
-addEventListener('touchstart',()=>{pageBack=null},{passive:true});addEventListener('wheel',()=>{pageBack=null},{passive:true});
+function pageSettle(){const b=pageBack;pageBack=null;if(!b)return;for(const t of[0,90,220,450])setTimeout(()=>{if(pageAt===null&&!b.off&&Math.abs(scrollY-b.y)>1)scrollTo(0,b.y)},t);pageLast=b}
+addEventListener('touchstart',()=>{pageBack=null;if(pageLast)pageLast.off=1},{passive:true});addEventListener('wheel',()=>{pageBack=null;if(pageLast)pageLast.off=1},{passive:true});
 const nm=i=>`<span class="hl" style="--c:${S.p[i].c}">${esc(S.p[i].n)}</span>`;
 const faces=w=>w.map(i=>av(i,'s')).join('');
 const bar=r=>`<div class="bar"><i style="width:${r}%"></i></div>`;
@@ -1242,6 +1244,7 @@ document.addEventListener('input',e=>{if(e.target.matches?.('#sh>div:not(.st) te
 /* ===== on-screen keyboard, one place for the whole app =====
    On a phone the keyboard is taken to be up for as long as a text box has the cursor; moving between boxes never counts as closing.
    It counts as closed when the cursor leaves every box, or when the visible area grew back and stayed so. */
+let calmFocus=t=>t?.focus();
 let kbView=()=>({top:window.visualViewport?.offsetTop||0,h:window.visualViewport?.height||innerHeight});
 (()=>{const v=window.visualViewport,root=document.documentElement;if(!v)return;
 /* held: iOS can bring the keyboard back after another app while still reporting the full height. Until it reports again (or the
@@ -1262,6 +1265,11 @@ const fit=look=>{if(document.hidden)return;const w=root.clientWidth,h=v.height*v
 const small=base-h>120,was=last;if(small){held=ahead=0;clearTimeout(aheadT);if(v.scale===1)learn(v.height);kept=v.height;keptAt=Date.now();low=Math.min(low,h);grew=0;gone=false}else if(low<Infinity&&h-low>120){grew=grew||Date.now();if(Date.now()-grew>450){gone=true;low=Infinity;grew=0}}
 set(!gone&&(phone()||small));if(look||last!==was)reveal()};
 const watch=()=>{lost=0;if(!poll)poll=setInterval(()=>{if(document.hidden)return;if(here()){lost=0;fit()}else if(!off&&++lost>1){clearInterval(poll);poll=0;gone=false;low=Infinity;kept=0;left=false;set(false)}},250)};
+/* an iPhone slides everything up when a box gets the cursor, to bring it into sight - even one that is in sight. Lifted out of the top for that one moment,
+   there is nothing to bring; it is back before anything is drawn. The same way the story screen does it */
+calmFocus=(t,end)=>{if(!t||document.activeElement===t)return;if(!phone()||!t.closest('#sh>div:not(.st),#pop'))return t.focus();const o=t.style.transform;t.style.transform='translateY(-2000px)';t.focus({preventScroll:true});if(end&&t.setSelectionRange)try{t.setSelectionRange(t.value.length,t.value.length)}catch(e){}requestAnimationFrame(()=>{t.style.transform=o})};
+let tx=0,ty=0,tt=0;document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;tt=Date.now()},{passive:true,capture:true});
+document.addEventListener('touchend',e=>{const t=e.target;if(!field(t)||document.activeElement===t||!t.closest('#sh>div:not(.st),#pop')||Date.now()-tt>450||Math.hypot(e.changedTouches[0].clientX-tx,e.changedTouches[0].clientY-ty)>10)return;e.preventDefault();calmFocus(t,1)},{passive:false});
 /* the window moved under the finger that is still down: the end of that touch is not a touch beside it */
 let moved=0;document.addEventListener('click',e=>{if(moved&&Date.now()-moved<600&&(e.target.id==='sh'||e.target.id==='pop')){e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('focusin',e=>{if(!field(e.target))return;clearTimeout(off);off=0;if(!up){gone=false;if(phone()&&e.target.closest('#sh>div:not(.st),#pop')){ahead=guess();moved=Date.now();clearTimeout(aheadT);aheadT=setTimeout(()=>{ahead=0;fit(1)},900)}}watch();fit();setTimeout(()=>fit(1),60)});
@@ -1331,17 +1339,24 @@ while((m=tok.exec(n))){const c=m[2];if(['금일','수일','일일'].includes(c))
 if(edge&&o.every((x,i)=>!i||x>o[i-1]))return{n:cut(m),days:nums(c)};return{n,doubt:`'${c}'이 요일인지 확실하지 않아요`}}
 if((m=n.match(/주\s*\d+\s*[회번]|격일|이틀에|격주|매주|매달|월\s*\d+\s*[회번]/)))return{n,doubt:`'${m[0]}' 반복은 루틴에서 지원하지 않아요`};
 return{n}}
+/* words that turn a number round or tie it to something else. Said by name, never made into the nearest type: '주 3회 이하' is not '주 3회 이상' */
+function bulkOdd(n,goal){const N='\\d+(?:\\.\\d+)?',q=s=>new RegExp(s).test(n),no=msg=>({n,doubt:msg,chips:[['skip','등록 제외'],['','그래도 매일 실천으로 저장']]});
+if(goal){if(q(N+'\\s*[^\\s\\d]{0,3}\\s*(?:이하|미만|이내|까지만|넘지|안\\s?넘|넘기지)')||/최대(?!한)|많아야|무지출/.test(n))return no('줄이는 목표(이하·최대·무지출)는 아직 세지 못해요');
+if(q(N+'\\s*(?:시간|분|일|주|개월|달)\\s*(?:뒤|후|이후|지나|지난|동안\\s?(?:안|참)|숙고|고민|기다)')||/때마다|[을를할한]\s?때(?=\s|$)|(?<![라화장수측가표])면(?=\s)|소진|다\s?쓴\s?(?:뒤|후|다음)/.test(n)&&!/(^|\s)(매일|날마다)(\s|$)/.test(n))return no('조건이 붙은 실천은 아직 세지 못해요')}
+const m=n.match(/분기|반기|연간|월급날|(?:^|\s)연\s*\d+\s*[회번]|\d+\s*[일주달년]에\s*(?:한|두|세|\d+)\s*번/);return m?no(`'${m[0].trim()}' 반복은 아직 세지 못해요`):null}
 /* 실천: only the types the app already has; anything else is asked about, not invented */
 function bulkGoal(n){const it={n};let m;
 if((m=n.match(/^한\s*번\s*[:：]\s*/)))return{n:n.slice(m[0].length)||n,g:{k:'total',m:1}};
-if((m=recRead(n)))return{n,g:m};
+const odd=bulkOdd(n,1);if(odd)return odd;if((m=recRead(n)))return{n,g:m};
 if(/누적|^약속\s*[:：]|월\s*\d+\s*[회번]|격일|격주|이틀에|매달/.test(n))return{n,doubt:'아직 없는 방식이라 확인해주세요'};
-if((m=n.match(/주\s*(\d)\s*[회번]/)))return{n,g:{k:'week',m:+m[1]}};
+if((m=n.match(/(?:^|\s)(?:매주|주|일주일에)\s*(\d+)\s*[회번일](?![~\-])/)))return+m[1]>=1&&+m[1]<=7?{n,g:{k:'week',m:+m[1]}}:{n,doubt:`'${m[0].trim()}'은 일주일에 7번까지만 정할 수 있어요`};
 if((m=n.match(/총\s*(\d+)\s*[회번]/)))return{n,g:{k:'total',m:+m[1]}};
 const num=n.match(/(\d+(?:\.\d+)?)\s*(시간|분|km|키로|kg|L|리터|잔|페이지|쪽|보|걸음)/i),r=bulkDays(n);
+if(num&&num[2]==='시간'&&+num[1]>24)return{n,doubt:`하루는 24시간이라 '${num[0]}'은 확인해주세요`};
 if(num&&+num[1]>0){if(r.days&&r.days.length)return{n:r.n,g:{k:'days',days:r.days},doubt:'요일과 수치 중 하나만 정할 수 있어요'};return{n:r.days?r.n:n,g:{k:'num',tar:+num[1],unit:num[2]}}}
 if(r.days)return{n:r.n,g:r.days.length?{k:'days',days:r.days}:{k:'daily'}};
-return r.doubt?{n,doubt:r.doubt}:it}
+if(r.doubt)return{n,doubt:r.doubt};/* a count nobody understood is asked about, not quietly left at 매일 */
+if((m=n.match(/\d+\s*(?:[~\-]\s*\d+\s*)?(?:회|번|일|주|개월|원|만\s?원|%)(?![가-힣]*[을를]?\s?챌린지)/)))return{n,doubt:`'${m[0]}'을 어떻게 셀지 확인해주세요`};return it}
 function bulkParse(text,kind,today,common){const items=[],seen={};
 for(const line of String(text).split('\n')){const raw=line.replace(/^\s*(?:[-•*·]|\d{1,2}[.)])\s+/,'').trim();if(!raw)continue;
 seen[raw]=(seen[raw]||0)+1;let n=raw;const it={key:raw+'#'+seen[raw],raw,issues:[]};
@@ -1349,8 +1364,8 @@ if(kind==='todo'||kind==='ev'){const m=n.match(new RegExp('^'+BK_D+'(?:\\s*[:：
 if(m){const d=bulkDate(m[1],today);if(d)it.d=d;else it.issues.push({f:'d',msg:`'${m[1]}'은 없는 날짜예요`});n=n.slice(m[0].length)}
 else if(/^(다음\s?주|이번\s?주|다음\s?달|[월화수목금토일]요일|\d{1,2}일(?=\s))/.test(n))it.issues.push({f:'d',msg:'날짜를 확실히 알 수 없어요'})}
 if(kind==='arc')n=findParse(n,it,today,common);if(kind==='pay')n=payParse(n,it,today);
-if(kind==='goal'){const r=bulkGoal(n);n=r.n;if(r.g)it.g=r.g;if(r.doubt)it.issues.push({f:'k',msg:r.doubt})}
-if(kind==='routine'){const r=bulkDays(n);n=r.n;if(r.days)it.days=r.days;if(r.doubt)it.issues.push({f:'days',msg:r.doubt})}
+if(kind==='goal'){const r=bulkGoal(n);n=r.n;if(r.g)it.g=r.g;if(r.doubt)it.issues.push({f:'k',msg:r.doubt,...(r.chips?{chips:r.chips}:{})})}
+if(kind==='routine'){const r=bulkOdd(n)||bulkDays(n);n=r.n;if(r.days)it.days=r.days;if(r.doubt)it.issues.push({f:'days',msg:r.doubt})}
 if(kind==='ev'||kind==='routine'){const m=n.match(new RegExp('^'+BK_T+'(?:에)?(?=\\s|$)'))||n.match(new RegExp('(?<=\\s)'+BK_T+'(?:에)?$'));
 if(m){const r=bulkTime(m[1],m[2],m[3],m[4],m[5]),word=m[0].trim();if(r.t!==undefined)it.t=r.t;else it.issues.push(r.pick?{f:'t',msg:`'${word}'는 오전인지 오후인지 골라주세요`,pick:r.pick}:{f:'t',msg:`'${word}'은 없는 시간이에요`});n=(n.slice(0,m.index)+' '+n.slice(m.index+m[0].length)).trim()}}
 if(!it.whole)n=n.replace(/\s+/g,' ').trim();it.n=n||raw;
@@ -1404,7 +1419,7 @@ return[...a,(+x.pv||0)===pv?'':+x.pv?'나만 보기':'친구들과 공유'].filt
 /* 1st window: only the titles. Everything the ordinary form would have offered stays at its ordinary default and can be set per item later */
 function bpForm(k,body){const t=document.createElement('div');t.innerHTML=form(k,'',body);const full=t.querySelector('form'),base=bpVals(full);delete base.n;
 t.innerHTML=form(k,'',full.querySelector('textarea[name=n]').closest('label').outerHTML);const f=t.querySelector('form');f._base=base;return f}
-function bpFirst(title,k,body){const made=bpForm(k,body);sheet(title,made.outerHTML);const p=$('sh').firstElementChild,f=p.querySelector('form');p.classList.add('bpfirst');f._base=made._base;p.querySelector('.sh-a button').textContent='다음';f.elements.n.focus()}
+function bpFirst(title,k,body){const made=bpForm(k,body);sheet(title,made.outerHTML);const p=$('sh').firstElementChild,f=p.querySelector('form');p.classList.add('bpfirst');f._base=made._base;p.querySelector('.sh-a button').textContent='다음';calmFocus(f.elements.n)}
 /* what each kind is called, which form it is, and its starting values. To open one with the titles alone: bpNew(kind), nothing else */
 const BPK={todo:['새 할 일','todo',o=>todoBody({},{n:'',d:T,pv:0,...o},false)],routine:['새 루틴','todo',o=>todoBody({},{n:'',d:T,pv:0,...o},true)],goal:['새 실천','goal',o=>goalBody({},{n:'',k:'daily',m:3,days:[1,3,5],s:T,e:'',pv:0,p:'',...o})],ev:['새 일정','ev',o=>evBody({},{n:'',d:T,t:'',who:[0],pv:0,o:0,...o})],bucket:['새 버킷리스트','bedit',o=>bucketBody({},{n:'',m:'',w:0,...o})]};
 const bpNew=(kind,o)=>bpFirst(BPK[kind][0],BPK[kind][1],BPK[kind][2](o)),bpHold=(kind,o)=>bpForm(BPK[kind][1],BPK[kind][2](o));
@@ -1418,7 +1433,7 @@ el.querySelector('.bp').innerHTML=`<div class="bp-h"><span>${live.length}개</sp
 el.querySelector('[data-bp=save]').disabled=!live.length;if(!live.length)say('저장할 항목이 없어요')};
 el.addEventListener('change',e=>{if(e.target.matches('[data-bpv]')){bpCommon(f,e.target.value);list()}if(e.target.matches('[data-bpc]')){f._base.c=e.target.value;list()}});
 el.addEventListener('click',e=>{const r=e.target.closest('.bp-r'),b=e.target.closest('[data-bp]');if(r)return bpOpen(f,+r.dataset.i,list);if(!b)return;const a=b.dataset.bp;
-if(a==='cancel'){host.replaceChildren(main);main.scrollTop=top;if(f._base)f.elements.n?.focus();return}
+if(a==='cancel'){host.replaceChildren(main);main.scrollTop=top;if(f._base)calmFocus(f.elements.n,1);return}
 if(a==='undo'){bulkRows(f).rows.forEach(r=>r.o.x=false);return list()}
 if(a==='save')bpCommit(f,c,say,i=>el.querySelector(`.bp-r[data-i="${i}"]`)?.scrollIntoView({block:'center'}))});
 list();host.replaceChildren(el);fitSheet();el.scrollTop=0}
@@ -1765,7 +1780,7 @@ function schBit(t,ws){for(const line of t.split('\n')){const low=schKey(line),i=
 function schFind(q){const ws=[...new Set(schKey(q).split(/\s+/).filter(Boolean))];return ws.length?{ws,l:schAll().filter(x=>{const h=schKey(x.n+'\n'+x.t+'\n'+x.side);return ws.every(w=>h.includes(w))}).sort((a,b)=>(b.d||'0').localeCompare(a.d||'0'))}:{ws,l:[]}}
 function schShow(){const box=$('schr');if(!box)return;const{ws,l}=schFind(schQ),kinds=new Map;l.forEach(x=>kinds.set(x.g,(kinds.get(x.g)||0)+1));if(schK&&!kinds.has(schK))schK='';const on=l.filter(x=>!schK||x.g===schK),lock=typeof VK!=='undefined'&&!VK&&ses&&R[vkId()];
 box.innerHTML=!ws.length?'':`${l.length?`<div class="fbar">${fsel('data-schk','종류',[['',`모두 ${l.length}`],...[...kinds].map(([k,n])=>[k,`${k} ${n}`])],schK)}</div>`:'<div class="sub ln-no">찾은 것이 없어요</div>'}${on.slice(0,schN).map(x=>{const inName=ws.every(w=>schKey(x.n).includes(w)),bit=inName?'':schBit(x.t,ws);return lnRow(x.at,x.n?schMark(x.n,ws):bit,[x.g,x.d?bulkWhen(x.d):'',esc(x.side)].filter(Boolean).join(' · ')+(x.n&&bit?`<br>${bit}`:''))}).join('')}${on.length>schN?'<button type="button" class="wide" data-a="schmore">더 보기</button>':''}${lock?'<button type="button" class="txt schl" data-a="schlock">잠긴 일기와 회고는 빠져 있어요 · 열기</button>':''}`}
-function schSheet(){sheet('검색',`<input class="schq" type="search" enterkeyhint="search" autocomplete="off" placeholder="제목, 메모, 사람, 일기" aria-label="검색어" value="${esc(schQ)}"><div id="schr" aria-live="polite"></div>`);const p=$('sh').firstElementChild;p.classList.remove('half');p.classList.add('full');schShow();p.querySelector('.schq').focus()}
+function schSheet(){sheet('검색',`<input class="schq" type="search" enterkeyhint="search" autocomplete="off" placeholder="제목, 메모, 사람, 일기" aria-label="검색어" value="${esc(schQ)}"><div id="schr" aria-live="polite"></div>`);const p=$('sh').firstElementChild;p.classList.remove('half');p.classList.add('full');schShow();calmFocus(p.querySelector('.schq'))}
 document.addEventListener('input',e=>{if(!e.target.matches?.('.schq'))return;schQ=e.target.value;schN=60;clearTimeout(schT);schT=setTimeout(schShow,150)});
 document.addEventListener('change',e=>{if(e.target.dataset?.schk!==undefined){schK=e.target.value;schN=60;schShow()}});
 const schActs={sch:()=>schSheet(),schmore:()=>{schN+=60;schShow()},schlock:()=>dyGate(schSheet),
@@ -1816,7 +1831,7 @@ function optSheet(note=''){sheet('상태 편집',`<div class="grp">${S.opts.map(
 <form class="row" data-f="opt"><input name="n" placeholder="옵션 추가 (예: 🏃 운동 중)" required><button class="ib" aria-label="옵션 추가"><svg viewBox="0 0 24 24"><path d="${IC.plus}"/></svg></button></form><div class="sub" aria-live="polite">${note}</div><button type="button" class="wide" data-a="optdone">완료</button>`)}
 function statusSheet(){sheet('지금 내 상태',`<div class="opthd"><button type="button" class="addopt" data-a="optedit">편집</button></div><div class="chips">${S.opts.map((o,i)=>`<button data-a="opt" data-i="${i}" class="${o===draft.st?'on':''}">${esc(o)}</button>`).join('')}</div>
 <form data-f="status"><label class="f">현재 위치<select name="loc" id="loc">${['',...new Set(['집','회사','카페','헬스장','기타',...(draft.loc?[draft.loc]:[])])].map(o=>`<option value="${esc(o)}" ${o===(draft.loc||'')?'selected':''}>${esc(o)||'표시 안 함'}</option>`).join('')}</select></label>${inp('지금 드는 생각','th',draft.th,'text','maxlength="60" id="th"')}<button class="pri wide">저장</button></form>`)}
-function profSheet(){const p=S.p[0];sheet('프로필',`<div class="row">${av(0)}<input data-name="0" value="${esc(p.n)}" aria-label="내 이름" maxlength="10"><label class="btn" style="flex:none">사진<input type="file" accept="image/*" data-up="face" data-i="0"></label></div>${swatch('col0',p.c,'data-color="0"')}${S.p.slice(1).map((q,i)=>`<div class="row">${av(i+1)}<span>${esc(q.n)}</span></div>`).join('')}<button type="button" class="wide" data-a="dyset">다이어리 설정</button><button type="button" class="wide" id="acct">계정 · 비밀번호</button><button class="wide" data-a="logout">로그아웃</button><div class="sub">버전 45c627</div>`)}
+function profSheet(){const p=S.p[0];sheet('프로필',`<div class="row">${av(0)}<input data-name="0" value="${esc(p.n)}" aria-label="내 이름" maxlength="10"><label class="btn" style="flex:none">사진<input type="file" accept="image/*" data-up="face" data-i="0"></label></div>${swatch('col0',p.c,'data-color="0"')}${S.p.slice(1).map((q,i)=>`<div class="row">${av(i+1)}<span>${esc(q.n)}</span></div>`).join('')}<button type="button" class="wide" data-a="dyset">다이어리 설정</button><button type="button" class="wide" id="acct">계정 · 비밀번호</button><button class="wide" data-a="logout">로그아웃</button><div class="sub">버전 38ac2b</div>`)}
 function catSheet(note=''){sheet('카테고리',`<div class="grp">${S.cats.map((c,i)=>`<button type="button" class="li" data-a="cedit" data-i="${i}" aria-label="${esc(c)} 수정"><span class="grow">${esc(c)}</span><span class="sub">${penI()}</span></button>`).join('')}</div><button type="button" class="grp li" data-a="cedit" data-i="-1">＋ 새 항목 추가</button><div class="sub" aria-live="polite">${note||'삭제해도 남긴 기록은 지워지지 않아요.'}</div>`)}
 let timer;
 const live=()=>S.stories.filter(s=>Date.now()-s.at<864e5),of=i=>live().filter(s=>s.w===i).sort((a,b)=>a.at-b.at);
@@ -2151,7 +2166,7 @@ const dyOpenBox=async(id,box,key=VK)=>box?dyOpen(key,id,box):null;
 const dyRun=new Set,dyTrack=p=>{dyRun.add(p);const end=()=>dyRun.delete(p);p.then(end,end);return p};
 async function dyIdle(){for(let i=0;i<60&&dyRun.size;i++)await Promise.race([Promise.allSettled([...dyRun]),new Promise(r=>setTimeout(r,100))])}
 /* lock, sign-out, another account: nothing readable stays in memory or on the page */
-function dyWipe(){VK=null;DT={};dyW=dyE=dyNew=dyNext=null;dyReady=false;dyPo='';lkM=lkE=lkV=null;thP=null;thMemo={};mdWipe();skWipe();bkN++;bkFile=null;schQ='';clearTimeout(schT);close();$('m').innerHTML=''}
+function dyWipe(){VK=null;DT={};dyW=dyE=dyNew=dyNext=null;dyReady=false;dyPo='';lkM=lkE=lkV=null;thP=null;thMemo={};thAutoMemo={};mdWipe();skWipe();bkN++;bkFile=null;schQ='';clearTimeout(schT);close();$('m').innerHTML=''}
 /* seen = the sealed text the writer started from. If something newer arrived meanwhile, put the two together first */
 const dySave=(id,obj,seen,key=VK)=>dyTrack(dySave0(id,obj,seen,key));
 async function dySave0(id,obj,seen,key){if(!key)return false;const now=dyRow(id);if(now&&now.ct!==seen?.ct)obj=dyMerge(await dyOpenBox(id,seen,key).catch(()=>null),obj,await dyOpenBox(id,now,key));
@@ -2261,10 +2276,10 @@ const box=dyRow(id),head=`<div class="dyt"><h2>${H}</h2><span class="dyg" id="dy
 if(box&&!DT[id].o)return head+shut_+'<div class="sub">이 일기는 열 수 없어요. 기록은 지우지 않고 그대로 있어요.</div>';
 if(first&&!box&&!(dyW?.d===d&&dyW.dirty)){if(dyW&&dyW.d!==d)dyCommit(dyW,1);return`<div class="dyt"><h2>일기</h2>${ib('unlock','일기 잠그기','data-a="dylock"','dylk')}</div>${dyPick}`}
 const w=dyDayOpen(d),one=w.o.s.length===1&&w.o.s[0].t==='free';
-if(lkM&&(lkM.d!==d||!w.o.s.some(s=>s.t===lkM.s)))lkM=null;const name=s=>DTP.find(t=>t.t===s.t)?.n||s.n,row=(t,a,b)=>`<div class="dyr">${t}${b<0?'':`<span class="lkbs">${lkHead(w.o.s[a],a,b)}${thHead(w.o.s[a],a,b)}</span>`}</div>`;
-return(P?'':lkBacks(d))+head+dyStatus()+shut_+(first?dyPick:'')+w.o.s.map((s,a)=>(P&&d.length===7?'':row(`<b class="dysn">${esc(name(s))}</b>`,a,s.f.length>1?-1:0))+s.f.map((f,b)=>{const pick=lkOver(s,b);return`${s.f.length>1?row(`<small class="dyfn">${esc(f.n)}</small>`,a,b):''}<div class="dyb ${one?'one':''} ${pick?'pick':''}" data-v="${esc(f.x)}"><textarea class="dyta" data-s="${a}" data-f="${b}" rows="1" maxlength="20000" aria-label="${esc(one?'일기':[name(s),f.n].filter(Boolean).join(' '))}" ${pick?'readonly tabindex="-1"':''}>${esc(f.x).replace(/^\n/,'\n\n')}</textarea>${pick}</div>${lkUnder(w.o,a,b)}${thUnder(a,b)}${mdSlot(a,b)}`}).join('')).join('')+mdInvite()};
+if(lkM&&(lkM.d!==d||!w.o.s.some(s=>s.t===lkM.s)))lkM=null;const name=s=>DTP.find(t=>t.t===s.t)?.n||s.n,row=(t,a,b)=>`<div class="dyr">${t}${b<0?'':`<span class="lkbs">${lkHead(w.o.s[a],a,b)}${!P&&mdMemAt(d)==='all'?'':thHead(w.o.s[a],a,b)}</span>`}</div>`;
+return(P?'':lkBacks(d))+head+dyStatus()+shut_+mdInvite()+(first?dyPick:'')+w.o.s.map((s,a)=>(P&&d.length===7?'':row(`<b class="dysn">${esc(name(s))}</b>`,a,s.f.length>1?-1:0))+s.f.map((f,b)=>{const pick=lkOver(s,b),mk=pick?'':thMark(s,b);return`${s.f.length>1?row(`<small class="dyfn">${esc(f.n)}</small>`,a,b):''}<div class="dyb ${one?'one':''} ${pick?'pick':''} ${mk?'mk':''}" data-v="${esc(f.x)}"><textarea class="dyta" data-s="${a}" data-f="${b}" rows="1" maxlength="20000" aria-label="${esc(one?'일기':[name(s),f.n].filter(Boolean).join(' '))}" ${pick?'readonly tabindex="-1"':''}>${esc(f.x).replace(/^\n/,'\n\n')}</textarea>${pick}${mk}</div>${lkUnder(w.o,a,b)}${thUnder(a,b)}${mdSlot(a,b)}`}).join('')).join('')};
 /* ---- 다이어리 설정 ---- */
-const dySettings=()=>dyGate(async()=>{if(dyE?.dirty)return dySetDraw();const c=dyCfg();dyE={list:JSON.parse(JSON.stringify(c.list)),cus:JSON.parse(JSON.stringify(c.cus)),keep:false};const e_=dyE;try{e_.keep=e_.kept=!!await Vault.trusted(ses.uid)}catch(e){}if(dyE===e_)dySetDraw()});
+const dySettings=()=>dyGate(async()=>{if(dyE?.dirty)return dySetDraw();const c=dyCfg();dyE={list:JSON.parse(JSON.stringify(c.list)),cus:JSON.parse(JSON.stringify(c.cus)),keep:false,...mdSetIn()};const e_=dyE;try{e_.keep=e_.kept=!!await Vault.trusted(ses.uid)}catch(e){}if(dyE===e_)dySetDraw()});
 const dyCyc=l=>l.c==='days'?[1,2,3,4,5,6,0].filter(w=>l.days.includes(w)).map(w=>WD[w]).join('·')||'요일마다':l.c==='last'?'매월 마지막 날':'매일';
 /* the same rows as routines and tasks: the box chooses, a tap on the name opens its menu, holding moves it */
 function dySetDraw(){const all=[...DTP,...dyE.cus],old=$('sh').hidden?0:$('sh').firstElementChild?.scrollTop||0,row=l=>{const t=all.find(a=>a.t===l.t);return`<div class="task"><button type="button" class="box ${l.on?'on':''}" data-a="dyon" data-t="${l.t}" aria-pressed="${!!l.on}" aria-label="${esc(t.n)} 쓰기">${l.on?'✓':''}</button><button type="button" class="plain grow" data-a="dytpl" data-t="${l.t}"><span class="nm">${esc(t.n)}</span>${l.on?`<br><span class="sub">${dyCyc(l)}</span>`:''}</button></div>`};
@@ -2275,8 +2290,9 @@ ${mdSet()}${sec('일기 보안')}<section class="vow dyv"><label class="ck dykee
 function dyPut(){const on=dyE.list.filter(l=>l.on),c=[...DTP,...dyE.cus],at=l=>c.findIndex(a=>a.t===l.t);dyE.list=[...on,...dyE.list.filter(l=>!l.on).sort((a,b)=>at(a)-at(b))];dyE.dirty=1;if(!$('sh').hidden)dySetDraw()}
 async function dySetSave(b){const e=dyE;if(!e||b.disabled)return;b.disabled=true;const say=m=>{const x=$('sh').querySelector('#err');if(x){x.textContent=m;x.scrollIntoView({block:'nearest'})}b.disabled=false};
 try{await dyCommit(dyW,1);if(!VK)return say('일기가 잠겼어요. 닫고 다시 열어주세요.');if(!await dySave(setId(),JSON.parse(JSON.stringify({k:'set',up:Date.now(),list:e.list,cus:e.cus})),dyRow(setId())))return say('저장하지 못했어요. 다시 눌러주세요.');
+if(!await mdSetOut(e))return say('저장하지 못했어요. 다시 눌러주세요.');
 if(e.keep!==e.kept)await(e.keep?Vault.trust(ses.uid,VK):Vault.forget(ses.uid))}catch(x){return say('저장하지 못했어요. 다시 눌러주세요.')}
-dyE=null;if(dyW&&!dyW.dirty)dyW=null;close();draw()}
+dyE=null;if(dyW&&!dyW.dirty)dyW=null;close();draw();if(mdNew){mdPop(false);mdKick(0)}}
 function dyOrder(ids){if(!dyE)return;const q=ids.map(t=>dyE.list.find(l=>l.t===t)).filter(Boolean);dyE.list=[...q,...dyE.list.filter(l=>!q.includes(l))];dyPut()}
 document.addEventListener('change',e=>{const t=e.target;if(t.name==='c'&&t.form?.dataset.f==='dycyc')t.form.querySelector('.days').hidden=t.value!=='days';if(t.matches?.('[data-dykeep]')&&dyE){dyE.keep=t.checked;dyE.dirty=1}});
 /* 닫기 leaves the settings as they were */
@@ -2380,7 +2396,7 @@ const lkHead=(s,a,b)=>{const f=s.f[b];if(!lkSpot(s.t,f.i))return'';const off=lkS
 const lkOver=(s,b)=>{const f=s.f[b];if(!lkHere(s,f))return'';const has=new Set((lkM.th?thAt(dyW.d,s.t,f.i):lkOf(dyW.o,s.t,f.i)).map(l=>l.x));return`<div class="lksel" role="group" aria-label="연결할 문장 선택">${lkParts(f.x).map(q=>q.x?`<span role="button" tabindex="0" data-a="lkpick" data-x="${esc(q.x)}" class="${has.has(q.x)?'has':lkM.c.some(c=>c.x===q.x)?'on':''}" aria-pressed="${lkM.c.some(c=>c.x===q.x)}">${esc(q.x)}</span>`:esc(q)).join('')} </div>`};
 function lkUnder(o,a,b){const s=o.s[a],f=s.f[b],rows=lkOf(o,s.t,f.i).filter(l=>!l.off||f.x.includes(l.x)).map(l=>lkRow(l,dyW.d)).join('');
 if(!lkHere(s,f)||lkM.th)return rows&&`<div class="lks">${rows}</div>`;
-return`<div class="lks"><div class="sub">할 일이나 루틴, 실천으로 연결할 문장을 선택해 주세요.</div>${lkM.c.map((c,i)=>{const v=lkLook(c);return`<button type="button" class="lkc" data-a="lkopen" data-i="${i}"><span><span class="dyn">${esc(v.n)}</span> <small>${esc(v.say)}</small></span>${v.bad?`<span class="bp-w">⚠️ ${esc(v.bad)}</span>`:''}</button>`}).join('')}<div class="lkf"><button type="button" class="txt" data-a="lkstop">선택 취소</button><span class="bp-m" role="alert">${esc(lkM.msg||'')}</span><button type="button" class="pill dark" data-a="lksave" ${lkM.c.length&&!lkM.busy?'':'disabled'}>저장</button></div>${rows}</div>`}
+return`<div class="lks"><div class="sub">할 일이나 루틴, 실천으로 연결할 문장을 선택해 주세요.</div>${lkM.c.map((c,i)=>{const v=lkLook(c);return`<button type="button" class="lkc" data-a="lkopen" data-i="${i}"><span><span class="dyn">${esc(v.n)}</span> <small>${esc(v.say)}</small></span>${v.bad?`<span class="bp-w">⚠️ ${esc(v.bad)}</span>`:''}</button>`}).join('')}<div class="lkf"><button type="button" class="txt" data-a="lkstop">${lkM.c.length?'선택 취소':'닫기'}</button><span class="bp-m" role="alert">${esc(lkM.msg||'')}</span><button type="button" class="pill dark" data-a="lksave" ${lkM.c.length&&!lkM.busy?'':'disabled'}>저장</button></div>${rows}</div>`}
 /* 돌아보기: only promises, on the day chosen for them. A sentence that was never connected stays just a sentence */
 function lkBacks(d){if(!VK||d>T)return'';const out=[];
 for(const id in DT){const from=dOf(id),o=DT[id].o;if(!o?.s||!from)continue;for(const l of o.l||[])if(l.k==='keep'&&!l.off&&l.back===d)out.push([from,lkRow(l,from,`${dNm(from)} 다짐`)])}
@@ -2475,17 +2491,24 @@ const thMon=d=>d.length>=7?d.slice(0,7):d+'-12',thKept=()=>thBook().t,thTies=()=
 /* the same change in every row that holds one of these */
 async function thEach(box,ids,f){for(const id of Object.keys(DT).filter(id=>DT[id].o?.k==='th'&&DT[id].o[box].some(x=>ids.includes(x.id)))){if(!await thPut(id.slice(dId('th').length),o=>o[box].forEach((x,i)=>{if(ids.includes(x.id))f(o[box],i)})))return false}return true}
 const thArc=a=>({id:'arc:'+a.id,arc:a.id,x:a.n,d:a.d,c:a.c});
-function thGet(id,kept=thKept()){if(id.startsWith('arc:')){const a=S.arc.find(a=>a.w===0&&'arc:'+a.id===id);return a&&thArc(a)}return kept.find(t=>t.id===id)||kept.find(t=>t.id===thBook().as.get(id))}
+function thGet(id,kept=thKept()){if(id.startsWith('arc:')){const a=S.arc.find(a=>a.w===0&&'arc:'+a.id===id);return a&&thArc(a)}return kept.find(t=>t.id===id)||kept.find(t=>t.id===thBook().as.get(id))||thAuto().find(t=>t.id===id)}
+/* remembered without being chosen: every sentence of the days since that was wished, and of every review. Nothing is stored for it; an id is the same as if it had been chosen */
+let thAutoMemo={};function thAuto(){const at=Object.keys(DT).map(id=>DT[id].src).join();if(thAutoMemo.at===at&&thAutoMemo.dt===DT)return thAutoMemo.l;const l=[],had=new Set(thKept().map(thId));for(const id in DT){const d=dOf(id),o=DT[id].o;if(!d||!o?.s||mdMemAt(d)!=='all')continue;for(const s of o.s)for(const f of s.f)for(const x of lkLines(f.x)){if(mdNorm(x).length<2)continue;const t={d,s:s.t,f:f.i,x,auto:1},k=thId(t);if(!had.has(k)){had.add(k);l.push({id:k,...t})}}}return(thAutoMemo={at,dt:DT,l}).l}
+const thEvery=()=>[...thAll(),...thAuto()];
 /* all of them: chosen sentences, kept sentences and words, and records that were tied to something */
 function thAll(){const tied=new Set(thTies().flatMap(c=>[c.a,c.b]));return[...thKept(),...S.arc.filter(a=>a.w===0&&a.d<=T&&(isText(a.c)||tied.has('arc:'+a.id))).map(thArc)]}
 const thOf=id=>{const k=thKept();return thTies().filter(c=>c.a===id||c.b===id).map(c=>({c,t:thGet(c.a===id?c.b:c.a,k)})).filter((x,i,l)=>x.t&&l.findIndex(y=>y.t?.id===x.t.id)===i)};
 const thFrom=t=>t.arc?t.c:isP(t.d)?pName(t.d):'일기',thDay=t=>isP(t.d)?dDay(t.d)>T?T:dDay(t.d):t.d;
 const thHere=t=>t.arc||!!DT[dId(t.d)]?.o?.s?.some(s=>s.f.some(f=>f.x.includes(t.x)));
 const thAt=(d,s,f)=>thKept().filter(t=>t.d===d&&t.s===s&&t.f===f);
+/* a kept sentence stays underlined on the page. Shown by a copy that lies over the box while nobody writes in it, so line and words can never part */
+const thMark=(s,b)=>{if(mdMemAt(dyW.d)==='all')return'';const f=s.f[b],k=new Set(thAt(dyW.d,s.t,f.i).map(t=>t.x));return k.size&&lkParts(f.x).some(q=>k.has(q.x))?`<div class="dym" aria-hidden="true">${lkParts(f.x).map(q=>q.x?k.has(q.x)?`<u>${esc(q.x)}</u>`:esc(q.x):esc(q)).join('')} </div>`:''};
+function thRemark(t){const b=t.parentElement,s=dyW?.o.s[+t.dataset.s];if(!s||b.matches('.pick'))return;const h=thMark(s,+t.dataset.f),o=b.querySelector('.dym');if(o)o.outerHTML=h;else if(h)t.insertAdjacentHTML('afterend',h);b.classList.toggle('mk',!!h)}
+document.addEventListener('focusout',e=>{if(e.target.matches?.('.dyta'))thRemark(e.target)},true);
 /* ---- in the diary: a second way in beside 실행 연결, on every box of every form ---- */
 const thHead=(s,a,b)=>{const f=s.f[b];return`<button type="button" class="lkb" data-a="thadd" data-s="${a}" data-f="${b}" aria-pressed="${!!(lkHere(s,f)&&lkM.th)}">${lkI('th')}생각 연결</button>`};
 function thUnder(a,b){const s=dyW.o.s[a],f=s.f[b],l=thAt(dyW.d,s.t,f.i),n=new Map(l.map(t=>[t.id,thOf(t.id).length]));
-if(lkHere(s,f)&&lkM.th)return`<div class="lks"><div class="sub">기억하고 싶거나 다른 생각과 연결하고 싶은 문장을 선택해 주세요.</div><div class="lkf"><button type="button" class="txt" data-a="lkstop">선택 취소</button><span class="bp-m" role="alert">${esc(lkM.msg||'')}</span><button type="button" class="pill dark" data-a="thsave" ${lkM.c.length&&!lkM.busy?'':'disabled'}>저장</button></div></div>`;
+if(lkHere(s,f)&&lkM.th)return`<div class="lks"><div class="sub">기억하고 싶거나 다른 생각과 연결하고 싶은 문장을 선택해 주세요.</div><div class="lkf"><button type="button" class="txt" data-a="lkstop">${lkM.c.length?'선택 취소':'닫기'}</button><span class="bp-m" role="alert">${esc(lkM.msg||'')}</span><button type="button" class="pill dark" data-a="thsave" ${lkM.c.length&&!lkM.busy?'':'disabled'}>저장</button></div></div>`;
 return l.length?`<details class="plask th"><summary>모은 생각 ${l.length}개</summary>${l.map(t=>lnRow(`data-a="thview" data-id="${t.id}"`,esc(t.x),n.get(t.id)?`연결 ${n.get(t.id)}`:'')).join('')}</details>`:''}
 /* said a little differently, or something else? Only what is surely the first changes a kept sentence: spacing, marks, a particle or an ending, on the same words in the same order.
    A word exchanged, added or left out, a number, a not: the sentence stays as it was collected */
@@ -2501,11 +2524,11 @@ async function thSave(){const M=lkM;if(!M?.th||M.busy||!M.c.length)return;M.busy
 /* ---- 아카이브 · 생각 ---- */
 let thK='';
 function thView(){const lock=!VK&&R[vkId()],l=thAll(),ks=[...new Set(l.map(t=>t.arc?t.c:'일기와 회고'))];if(thK&&!ks.includes(thK))thK='';const on=l.filter(t=>!thK||(t.arc?t.c:'일기와 회고')===thK).sort((a,b)=>thDay(b).localeCompare(thDay(a))),m=new Map;on.forEach(t=>{const k=thDay(t).slice(0,7);m.set(k,[...(m.get(k)||[]),t])});const n=new Map;thTies().forEach(c=>[c.a,c.b].forEach(x=>n.set(x,(n.get(x)||0)+1)));
-return`${ks.length>1?`<div class="fbar">${fsel('data-thk','출처',[['','모든 생각'],...ks.map(k=>[k,k])],thK)}</div>`:''}${skCard(l)}${lock?'<button type="button" class="txt thl" data-a="thlock">일기에서 고른 생각은 잠겨 있어요 · 열기</button>':''}${[...m].map(([k,r])=>lnGroup(colMon(k),r.map(t=>lnRow(`data-a="thview" data-id="${t.id}"`,esc(t.x),[thFrom(t),isP(t.d)?'':dyMd(t.d),n.get(t.id)?`연결 ${thOf(t.id).length}`:''].filter(Boolean).join(' · '))).join(''))).join('')||(lock?'':'<div class="sub ln-no">일기에서 ‘생각 연결’을 눌러 문장을 고르면 여기에 모여요</div>')}`}
+return`${ks.length>1?`<div class="fbar">${fsel('data-thk','출처',[['','모든 생각'],...ks.map(k=>[k,k])],thK)}</div>`:''}${skCard(thEvery())}${lock?'<button type="button" class="txt thl" data-a="thlock">일기에서 고른 생각은 잠겨 있어요 · 열기</button>':''}${[...m].map(([k,r])=>lnGroup(colMon(k),r.map(t=>lnRow(`data-a="thview" data-id="${t.id}"`,esc(t.x),[thFrom(t),isP(t.d)?'':dyMd(t.d),n.get(t.id)?`연결 ${thOf(t.id).length}`:''].filter(Boolean).join(' · '))).join(''))).join('')||(lock?'':'<div class="sub ln-no">일기에서 ‘생각 연결’을 눌러 문장을 고르면 여기에 모여요</div>')}`}
 /* ---- one thought ---- */
-function thSheet(id){const t=thGet(id);if(!t)return close();const l=thOf(id);sheet('생각',`<div class="thx">${esc(t.x)}</div><div class="sub">${thFrom(t)}${isP(t.d)?'':' · '+bulkWhen(t.d)}${thHere(t)?'':' · 일기에는 남아 있지 않은 문장'}</div>${l.length?sec('연결한 생각'):''}${l.map(({t:q})=>`<div class="thr">${lnRow(`data-a="thview" data-id="${q.id}"`,esc(q.x),`${thFrom(q)}${isP(q.d)?'':' · '+dyMd(q.d)}`)}<button type="button" class="txt" data-a="thcut" data-id="${id}" data-to="${q.id}">연결 해제</button></div>`).join('')}<div class="opts">${opt_('thpick',`data-id="${id}"`,'다른 생각 연결')}${thHere(t)?opt_('thsrc',`data-id="${id}"`,t.arc?'기록 보기':'원문 보기'):''}${t.arc?'':opt_('thdrop',`data-id="${id}"`,'생각에서 빼기','danger')}</div>`)}
+function thSheet(id){const t=thGet(id);if(!t)return close();const l=thOf(id);sheet('생각',`<div class="thx">${esc(t.x)}</div><div class="sub">${thFrom(t)}${isP(t.d)?'':' · '+bulkWhen(t.d)}${thHere(t)?'':' · 일기에는 남아 있지 않은 문장'}</div>${l.length?sec('연결한 생각'):''}${l.map(({t:q})=>`<div class="thr">${lnRow(`data-a="thview" data-id="${q.id}"`,esc(q.x),`${thFrom(q)}${isP(q.d)?'':' · '+dyMd(q.d)}`)}<button type="button" class="txt" data-a="thcut" data-id="${id}" data-to="${q.id}">연결 해제</button></div>`).join('')}<div class="opts">${opt_('thpick',`data-id="${id}"`,'다른 생각 연결')}${thHere(t)?opt_('thsrc',`data-id="${id}"`,t.arc?'기록 보기':'원문 보기'):''}${t.arc||t.auto?'':opt_('thdrop',`data-id="${id}"`,'생각에서 빼기','danger')}</div>`)}
 let thP=null;
-function thPickList(){const q=schKey(thP.q).split(/\s+/).filter(Boolean),had=new Set(thOf(thP.id).map(x=>x.t.id)),l=thAll().filter(t=>t.id!==thP.id&&!had.has(t.id)&&(thP.on.has(t.id)||q.every(w=>schKey(t.x).includes(w)))).sort((a,b)=>thDay(b).localeCompare(thDay(a))).slice(0,100);
+function thPickList(){const q=schKey(thP.q).split(/\s+/).filter(Boolean),had=new Set(thOf(thP.id).map(x=>x.t.id)),l=(q.length?thEvery():thAll()).filter(t=>t.id!==thP.id&&!had.has(t.id)&&(thP.on.has(t.id)||q.every(w=>schKey(t.x).includes(w)))).sort((a,b)=>thDay(b).localeCompare(thDay(a))).slice(0,100);
 $('thpl').innerHTML=l.map(t=>`<label class="ln"><input type="checkbox" data-thon="${t.id}" ${thP.on.has(t.id)?'checked':''}><span class="grow">${esc(t.x)} <span class="ln-s">${thFrom(t)}${isP(t.d)?'':' · '+dyMd(t.d)}</span></span></label>`).join('')||`<div class="sub ln-no">${q.length?'찾은 것이 없어요':'연결할 다른 생각이 아직 없어요'}</div>`}
 function thPick(id){thP={id,q:'',on:new Set};sheet('다른 생각 연결',`<input class="schq thq" type="search" autocomplete="off" placeholder="문장 찾기" aria-label="문장 찾기"><div id="thpl"></div>`,'<button type="button" class="pill dark" data-a="thtie">저장</button>');const p=$('sh').firstElementChild;p.classList.remove('half');p.classList.add('full');thPickList()}
 document.addEventListener('input',e=>{if(e.target.matches?.('.thq')&&thP){thP.q=e.target.value;thPickList()}});
@@ -2514,27 +2537,28 @@ const thFail=()=>pop('저장하지 못했어요','<div>잠시 후 다시 해주�
 Object.assign(acts,{
 thadd:d=>{const s=dyW.o.s[+d.s],f=s.f[+d.f];if(lkHere(s,f)&&lkM.th){lkM=null;return draw()}if(!lkLines(f.x).length)return dyBox(+d.s,+d.f)?.focus();lkM={d:dyW.d,s:s.t,f:f.i,c:[],th:1};draw()},thsave:()=>thSave(),
 thlock:()=>dyGate(()=>{close();draw()}),thview:d=>thSheet(d.id),thopen:d=>{pclose();dyGate(()=>thSheet(d.id))},thpick:d=>thPick(d.id),
-thtie:async(d,b)=>{const P=thP;if(!P||b.disabled)return;if(!P.on.size)return thSheet(P.id);b.disabled=true;const ok=await thPut(T.slice(0,7),o=>P.on.forEach(to=>o.c.push({id:uid(),a:P.id,b:to,u:Date.now()})));b.disabled=false;if(thP!==P)return;if(!ok)return thFail();draw();thSheet(P.id)},
+thtie:async(d,b)=>{const P=thP;if(!P||b.disabled)return;if(!P.on.size)return thSheet(P.id);b.disabled=true;let ok=true;for(const id of[P.id,...P.on]){const t=thGet(id);if(t?.auto&&!await mdKeep(t))ok=false}/* tied: now it is one of the chosen */
+ok=ok&&await thPut(T.slice(0,7),o=>P.on.forEach(to=>o.c.push({id:uid(),a:P.id,b:to,u:Date.now()})));b.disabled=false;if(thP!==P)return;if(!ok)return thFail();draw();thSheet(P.id)},
 thcut:async d=>{const l=thTies().filter(c=>c.a===d.id&&c.b===d.to||c.a===d.to&&c.b===d.id).map(c=>c.id);if(!await thEach('c',l,(c,i)=>c[i]={...c[i],off:1,u:Date.now()}))return thFail();draw();thSheet(d.id)},
 thsrc:d=>{const t=thGet(d.id);if(!t)return;if(t.arc)return acts.rview({id:t.arc});skShut();acts.schday({d:t.d})},
 thdrop:async(d,b)=>{if(armed!=='th'+d.id){armed='th'+d.id;b.textContent='일기는 그대로예요 · 한 번 더';return}armed='';const ties=thTies().filter(c=>c.a===d.id||c.b===d.id).map(c=>c.id);if(!thGet(d.id)||!await thEach('t',thAs(d.id),(l,i)=>l[i]={id:l[i].id,off:1,u:Date.now()})||!await thEach('c',ties,(c,i)=>c[i]={...c[i],off:1,u:Date.now()}))return thFail();close();draw()},
 thnew:()=>{if(!S.cats.includes('문장'))S.cats.push('문장');bpNew('arc',{c:'문장',pv:1,d:T})}});
 
-/* ===== 다시 만난 기억 (9-3). Under a box of the diary: up to three sentences from before - two near in meaning, one to stumble upon.
+/* ===== 다시 만난 기억 (9-3). Under a box of the diary: up to three sentences from before - two near in meaning at most, the rest to stumble upon.
    The model works in a worker on this phone (ddm-worker.js); only its own files are ever fetched, nothing is sent. Without it - not wanted, not loaded, broken - the diary is exactly what it was.
    vectors: in memory while the diary is open, sealed in this phone's store (md:<me>:<month>), never on the server.
-   answers: one sealed row di:<me>:md = {k:'md', s first day, p:[{id,a,b,v,u}]}; v -1 = these two do not belong together, 0 = not now (on that page only, counts for nothing).
+   answers: one sealed row di:<me>:md = {k:'md', s first day, p:[{id,a,b,v,u,r}]}; r 1 = it was shown by chance; v -1 = these two do not belong together, 0 = not now (on that page only, counts for nothing).
    What was tied in 생각 is the yes; nothing is tied or named by itself ===== */
 const MD_NEAR=.52,MD_MIN=8,mdFlag=()=>'odv-md:'+ses.uid,mdWant=()=>{try{return localStorage.getItem(mdFlag())}catch(e){return'0'}},mdSetWant=v=>{try{localStorage.setItem(mdFlag(),v)}catch(e){}};
-let mdW=null,mdCalls={},mdNo_=0,mdV=new Map,mdDirty=new Set,mdRead=false,mdP=new Map,mdOpen_=new Map,mdShown=new Set,mdEp=0,mdBusy=false,mdAgain=false,mdT,mdRestT,mdSay='',mdFailAt=0,mdPoolMemo={};
+let mdW=null,mdCalls={},mdNo_=0,mdV=new Map,mdDirty=new Set,mdRead=false,mdP=new Map,mdOpen_=new Map,mdShown=new Set,mdEp=0,mdBusy=false,mdAgain=false,mdT,mdRestT,mdSay='',mdFailAt=0,mdPoolMemo={},mdTry=0,mdWhy='',mdDone=false,mdNew=false;
 const mdNorm=x=>x.normalize('NFC').toLowerCase().replace(/[^0-9a-z가-힣ㄱ-ㅎㅏ-ㅣ]/g,''),mdKey=x=>hash(mdNorm(x)),mdPair=(a,b)=>a<b?a+'~'+b:b+'~'+a,mdDay=d=>isP(d)?dDay(d)>T?T:dDay(d):d;
 function mdRest(){clearTimeout(mdRestT);const w=mdW,c=mdCalls;mdW=null;mdCalls={};w?.terminate();w?.stop?.(new Error('rest'));for(const i in c)c[i][1](new Error('rest'))}
 /* lock, another person: the worker with every sentence it was given is thrown away whole */
-function mdWipe(){mdEp++;mdRest();clearTimeout(mdT);mdV=new Map;mdDirty=new Set;mdP=new Map;mdOpen_=new Map;mdShown=new Set;mdRead=false;mdBusy=mdAgain=false;mdPoolMemo={};mdSay=''}
+function mdWipe(){mdEp++;mdRest();clearTimeout(mdT);mdV=new Map;mdDirty=new Set;mdP=new Map;mdOpen_=new Map;mdShown=new Set;mdRead=false;mdBusy=mdAgain=false;mdPoolMemo={};mdSay='';mdDone=mdNew=false;mdTry=0;mdWhy=''}
 const mdAsk=(t,s)=>new Promise((ok,no)=>{const i=++mdNo_;mdCalls[i]=[ok,no];mdW.postMessage({t,s,i})});
 function mdStart(){if(mdW)return mdW.ready;const w=mdW=new Worker('ddm-worker.js');w.ready=new Promise((ok,no)=>{w.stop=no;w.onmessage=({data:m})=>{if(w!==mdW)return;if(m.i!==undefined){const c=mdCalls[m.i];delete mdCalls[m.i];return m.t==='fail'?c?.[1](new Error(m.m)):c?.[0](m.v)}
 if(m.t==='got')mdTell(`내려받는 중 ${Math.round(m.n/m.all*100)}%`);if(m.t==='making')mdTell('준비하는 중');if(m.t==='ready'){mdTell('');ok()}if(m.t==='fail')no(new Error(m.m))};w.onerror=e=>{e.preventDefault?.();no(new Error(e.message||'worker'));for(const i in mdCalls)mdCalls[i][1](new Error('worker'));mdCalls={}}});w.postMessage({t:'load'});return w.ready}
-const mdTell=t=>{mdSay=t;const e=$('mdst');if(e)e.textContent=mdStatus();const n=$('mdnow');if(n)n.innerHTML=mdNow()},mdStatus=()=>mdWant()!=='1'?'이 기기 안에서만 찾아요. 처음 한 번 127MB를 내려받으니 와이파이에서 켜주세요.':mdSay||'이 기기 안에서만 찾고, 일기는 밖으로 보내지 않아요.';
+const mdTell=t=>{mdSay=t;const e=$('mdst');if(e)e.textContent=mdStatus();const n=$('mdnow');if(n)n.innerHTML=mdNow();mdWorld()},mdStatus=()=>mdWant()!=='1'?'이 기기 안에서만 찾아요. 처음 한 번 127MB를 내려받으니 와이파이에서 켜주세요.':mdSay||'이 기기 안에서만 찾고, 일기는 밖으로 보내지 않아요.';
 /* ---- what there is to meet again: every sentence of the diary and reviews, collected ones the diary no longer holds, 문장 records ---- */
 const mdFit=x=>mdNorm(x).length>=6&&/\S\s+\S/.test(x);
 function mdPool(){const at=Object.keys(DT).map(id=>DT[id].src).join()+S.arc.length;if(mdPoolMemo.at===at)return mdPoolMemo.l;const l=[],put=(x,o)=>{if(mdFit(x))l.push({x,k:mdKey(x),...o})};
@@ -2548,31 +2572,37 @@ function mdSave(){const key=VK,uid_=ses?.uid,ep=mdEp;if(!key||!mdDirty.size)retu
 return dyTrack((async()=>{for(const[m,o]of by){const box=await Vault.seal(key,own(),mdSid(m),o);if(ses?.uid!==uid_||mdWant()!=='1')return;await kv('put',mdBox(m),box)}if(ses?.uid!==uid_)return;const ix=await kv('get',mdBox('ix'))||[];await kv('put',mdBox('ix'),[...new Set([...ix,...by.keys()])])})().catch(e=>console.warn('md',e.message)))}
 async function mdForget(uid_){for(const m of await kv('get',`md:${uid_}:ix`)||[])await kv('del',`md:${uid_}:${m}`);await kv('del',`md:${uid_}:ix`)}
 /* ---- the work: this page first, then the rest, newest first. Stops when the phone is put away ---- */
-function mdKick(ms=1500){clearTimeout(mdT);if(!ses||!VK||!dyReady||mdWant()!=='1'||!dyOn()||document.hidden)return;mdT=setTimeout(mdRun,ms)}
+function mdKick(ms=1500){clearTimeout(mdT);if(!ses||!VK||!dyReady||mdWant()!=='1'||!dyOn()&&!mdNew||document.hidden)return;mdT=setTimeout(mdRun,ms)}
 async function mdVec(x,d,ep){const k=mdKey(x);if(mdV.has(k))return mdV.get(k);await mdStart();if(ep!==mdEp)return;const v=await mdAsk('emb',x);if(ep!==mdEp)return;let m=0;for(const q of v)m=Math.max(m,Math.abs(q));const r=Int8Array.from(v,q=>Math.round(q*127/m));mdV.set(k,r);mdDirty.add(thMon(d));return r}
-async function mdRun(){if(mdBusy){mdAgain=true;return}if(!VK||Date.now()-mdFailAt<6e5)return;mdBusy=true;const ep=mdEp,on=()=>ep===mdEp&&!document.hidden&&mdWant()==='1';try{if(!mdRead)await mdLoad(VK,ep);if(!on())return;
+async function mdRun(){if(mdBusy){mdAgain=true;return}if(!VK||Date.now()-mdFailAt<6e5)return;mdBusy=true;const ep=mdEp,on=()=>ep===mdEp&&!document.hidden&&mdWant()==='1';try{if(!mdRead)await mdLoad(VK,ep);if(!on())return;if(mdPool().length&&mdPool().every(p=>mdV.has(p.k)))mdDone=true;if(mdNew)await mdStart();if(!on())return;
 const w=dyW,here=()=>w&&w===dyW?w.o.s.flatMap(s=>s.f.flatMap(f=>lkLines(f.x).filter(mdFit))):[];for(const x of here().slice(-60)){await mdVec(x,w.d,ep);if(!on())return}mdFind();
 let n=0;for(const p of[...mdPool()].sort((a,b)=>b.d.localeCompare(a.d))){if(mdV.has(p.k))continue;await mdVec(p.x,p.d,ep);if(!on())return;if(n%5===0)mdTell(`지난 일기를 읽는 중 ${Math.round((1-mdPool().filter(q=>!mdV.has(q.k)).length/mdPool().length)*100)}%`);if(++n%50===0){mdFind();mdSave()}if(mdAgain){mdAgain=false;for(const x of here())if(!mdV.has(mdKey(x)))await mdVec(x,w.d,ep);if(!on())return;mdFind()}}
-if(n)mdFind();mdTell('');clearTimeout(mdRestT);mdRestT=setTimeout(mdRest,45000)}
-catch(e){if(ep===mdEp&&e.message!=='rest'){console.warn('md',e.message);mdFailAt=Date.now();mdRest();mdTell('지금은 쓸 수 없어요. 일기는 그대로 쓸 수 있어요.')}}finally{if(ep===mdEp){mdBusy=false;mdSave();if(mdAgain){mdAgain=false;mdKick(300)}}}}
+const was=mdDone;mdDone=true;if(n||!was)mdFind();mdBorn();mdTry=0;mdWhy='';mdTell('');clearTimeout(mdRestT);mdRestT=setTimeout(mdRest,45000)}
+catch(e){if(ep===mdEp&&e.message!=='rest'){console.warn('md',e.message);mdFailAt=Date.now();mdWhy=String(e.message||e).slice(0,90);mdRest();if(mdTry<3){mdTry++;mdFailAt=0;mdTell('준비하는 중');setTimeout(()=>{if(ep===mdEp)mdKick(0)},mdTry*4000);return}mdTell('지금은 쓸 수 없어요. 일기는 그대로 쓸 수 있어요.')}}finally{if(ep===mdEp){mdBusy=false;mdSave();if(mdAgain){mdAgain=false;mdKick(300)}}}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)mdRest();else mdKick()});
 /* ---- choosing ---- */
-const mdRow=()=>DT[dId('md')]?.o||{k:'md',s:'',p:[]},mdMerge=(m,t)=>({k:'md',s:[m.s,t.s].filter(Boolean).sort()[0]||'',up:Math.max(m.up||0,t.up||0),p:thJoin(m.p,t.p)}),mdFresh=()=>{const s=mdRow().s;return!s||add(s,30)>=T};
+/* mem [{d from this day on, m 'all' every sentence | 'pick' those chosen}]: kept with the answers, where an older version cannot drop it. Reviews are remembered whole, always */
+const mdMems=()=>[...(mdRow().mem||[])].sort((a,b)=>a.d.localeCompare(b.d)),mdMemAt=d=>isP(d)?'all':mdMems().filter(x=>x.d<=d).at(-1)?.m||'pick',mdMemJoin=(a,b)=>{const o=new Map;for(const x of[...(a||[]),...(b||[])])if(!o.has(x.d)||(o.get(x.d).u||0)<(x.u||0))o.set(x.d,x);return[...o.values()]};
+const mdRow=()=>DT[dId('md')]?.o||{k:'md',s:'',p:[]},mdMerge=(m,t)=>({k:'md',mem:mdMemJoin(m.mem,t.mem),s:[m.s,t.s].filter(Boolean).sort()[0]||'',up:Math.max(m.up||0,t.up||0),p:thJoin(m.p,t.p)}),mdFresh=()=>{const s=mdRow().s;return!s||add(s,30)>=T};
 let mdQ=Promise.resolve();
 const mdPut=(change,key=VK)=>dyTrack(mdQ=mdQ.catch(()=>{}).then(async()=>{if(!key||!ses)return false;const id=dId('md'),row=dyRow(id),o=row?JSON.parse(JSON.stringify(DT[id]?.src===row.ct&&DT[id].o||await dyOpen(key,id,row))):{k:'md',s:T,p:[]};change(o);const old=add(T,-60);o.p=o.p.filter(p=>p.v||p.d>=old);o.up=Date.now();return dySave0(id,o,row,key)}).catch(e=>{console.warn(e.code||e.message);return false}));
 /* a taste, not a rule: a pair much like one that was tied goes up a little, like one that was refused down a little. The sentences themselves are never marked */
-function mdTaste(){const l=[],say=(a,b,v)=>{const x=mdV.get(a),y=mdV.get(b);if(x&&y)l.push([x,y,v])},k=thKept();for(const c of thTies().slice(-60)){const a=thGet(c.a,k),b=thGet(c.b,k);if(a&&b)say(mdKey(a.x),mdKey(b.x),1)}for(const p of mdRow().p.filter(p=>p.v<0).slice(-60))say(p.a,p.b,-1);
+function mdTaste(){const l=[],say=(a,b,v)=>{const x=mdV.get(a),y=mdV.get(b);if(x&&y)l.push([x,y,v])},k=thKept();for(const c of thTies().slice(-60)){const a=thGet(c.a,k),b=thGet(c.b,k);if(a&&b)say(mdKey(a.x),mdKey(b.x),1)}for(const p of mdRow().p.filter(p=>p.v<0&&!p.r).slice(-60))say(p.a,p.b,-1);
 return(q,c)=>{let up=0,down=0;for(const[a,b,v]of l){const s=Math.max(Math.min(mdDot(q,a),mdDot(c,b)),Math.min(mdDot(q,b),mdDot(c,a))),g=Math.max(0,(s-.5)*2);if(v>0)up=Math.max(up,g);else down=Math.max(down,g)}return .1*up-.14*down}}
-function mdFind(rnd=Math.random){const w=dyW;if(!w||!VK)return;const day_=mdDay(w.d),past=mdPool().filter(p=>mdDay(p.d)<day_&&mdV.has(p.k)),taste=mdTaste(),tied=new Set,kept=thKept();for(const c of thTies()){const a=thGet(c.a,kept),b=thGet(c.b,kept);if(a&&b)tied.add(mdPair(mdKey(a.x),mdKey(b.x)))}
-const shut=new Set(mdRow().p.filter(p=>p.v<0||p.d===w.d).map(p=>mdPair(p.a,p.b))),used=new Set;
-w.o.s.forEach(s=>s.f.forEach(f=>{const at=`${w.d}|${s.t}|${f.i}`,lines=lkLines(f.x).filter(mdFit),sig=lines.join('\n'),had=mdP.get(at);/* chosen while only part had been read: chosen again when more is - not once it was opened or answered */
-if(had?.sig===sig&&(had.done||had.l.length&&(had.n===past.length||mdOpen_.get(at)?.on))){had.l.forEach(c=>used.add(c.k));return}let best=null;
-for(const x of lines.slice(-30)){const k=mdKey(x),q=mdV.get(k);if(!q)continue;const seen_=new Set([k]),l=[];for(const p of past){if(seen_.has(p.k)||used.has(p.k))continue;seen_.add(p.k);const pair=mdPair(k,p.k);if(tied.has(pair)||shut.has(pair))continue;const v=mdV.get(p.k),c=mdDot(q,v);const r=c+taste(q,v);l.push({...p,v,c,r,o:r-(mdShown.has(p.k)?.03:0)})}/* seen a moment ago: a little later in the order, no less fit */
+/* up to three under each box that says something: at most two near in meaning, the rest anything from before. Nothing near: all of them by chance. Nothing at all before the first reading is done.
+   Never one that is tied to what is written, was refused for it, or stands under another box. Those by chance carry r:1, so that the two kinds can be told apart */
+function mdFind(rnd=Math.random){const w=dyW;if(!w||!VK||!mdDone||mdWant()!=='1')return;const day_=mdDay(w.d),past=mdPool().filter(p=>mdDay(p.d)<day_),seen_n=past.reduce((n,p)=>n+(mdV.has(p.k)?1:0),0),taste=mdTaste(),tied=new Set,kept=thKept();for(const c of thTies()){const a=thGet(c.a,kept),b=thGet(c.b,kept);if(a&&b)tied.add(mdPair(mdKey(a.x),mdKey(b.x)))}
+const shut=new Set(mdRow().p.filter(p=>p.v<0||p.d===w.d).map(p=>mdPair(p.a,p.b))),used=new Set,here=new Set(w.o.s.flatMap(s=>s.f.flatMap(f=>lkLines(f.x).map(mdKey)))),n_=past.length+'/'+seen_n;
+w.o.s.forEach(s=>s.f.forEach(f=>{const at=`${w.d}|${s.t}|${f.i}`,all=lkLines(f.x).filter(x=>mdNorm(x).length>1),lines=all.filter(mdFit),sig=all.join('\n'),had=mdP.get(at);/* chosen again when more has been read - not once it was answered, nor while it is open, unless what is written had not been read yet */
+if(had?.sig===sig&&(had.done||had.l.length&&(had.n===n_||mdOpen_.get(at)?.on&&had.rd))){had.l.forEach(c=>used.add(c.k));return}if(!all.length){mdP.set(at,{sig,n:n_,l:[]});return}if(lines.some(x=>!mdV.has(mdKey(x)))){(had?.l||[]).forEach(c=>used.add(c.k));return}/* what is being written is read first */
+const free=(p,ks)=>!used.has(p.k)&&!here.has(p.k)&&!ks.some(k=>{const q=mdPair(k,p.k);return tied.has(q)||shut.has(q)});let best=null;
+for(const x of lines.slice(-30)){const k=mdKey(x),q=mdV.get(k);if(!q)continue;const seen_=new Set,l=[];for(const p of past){const v=mdV.get(p.k);if(!v||seen_.has(p.k)||!free(p,[k]))continue;seen_.add(p.k);const c=mdDot(q,v),r=c+taste(q,v);l.push({...p,v,c,r,o:r-(mdShown.has(p.k)?.03:0)})}/* seen a moment ago: a little later in the order, no less fit */
 l.sort((a,b)=>b.o-a.o);const near=[];for(const p of l){if(near.length===2)break;if(p.r>=MD_NEAR&&p.c>=MD_NEAR-.05&&!near.some(n=>mdDot(n.v,p.v)>.92))near.push(p)}if(near.length&&(!best||near[0].r>best.near[0].r))best={x,k,near,l}}
-if(!best){mdP.set(at,{sig,n:past.length,l:[]});return}const pick=best.near.slice(),rest=best.l.filter(p=>!pick.includes(p)&&!mdShown.has(p.k));
-/* the third: now and then anything at all, else something old, else something only faintly alike */
-if(rest.length>=MD_MIN&&rnd()<(mdFresh()?1:.6)){const r=rnd(),old=[...rest].sort((a,b)=>mdDay(a.d).localeCompare(mdDay(b.d))).slice(0,Math.ceil(rest.length/3)),faint=rest.filter(p=>p.c<MD_NEAR&&p.c>=.2),from=r<.2||!faint.length?rest:r<.6?old:faint;pick.push(from[Math.floor(rnd()*from.length)])}
-pick.forEach(p=>used.add(p.k));mdP.set(at,{sig,n:past.length,x:best.x,q:best.k,s:s.t,f:f.i,many:lines.length>1,l:pick.map(({v,c,r,o,...p})=>p)})}));mdPaint()}
+const pick=best?best.near.slice():[],x=best?.x||all.at(-1),k=best?.k||mdKey(x),ks=[...new Set([k,...all.map(mdKey)])],rest=new Map;for(const p of past)if(free(p,ks)&&!pick.some(q=>q.k===p.k))rest.set(p.k,p);
+/* by chance, but what stood here a moment ago stays while the sentence is being written */
+for(const p of had?.l||[])if(p.r&&pick.length<3&&rest.has(p.k)){pick.push({...rest.get(p.k),r:1});rest.delete(p.k)}
+while(pick.length<3&&rest.size){const fresh=[...rest.values()].filter(p=>!mdShown.has(p.k)),l=fresh.length?fresh:[...rest.values()],r=rnd(),q=mdV.get(k),old=[...l].sort((a,b)=>mdDay(a.d).localeCompare(mdDay(b.d))).slice(0,Math.ceil(l.length/3)),faint=q?l.filter(p=>{const v=mdV.get(p.k),c=v?mdDot(q,v):0;return c<MD_NEAR&&c>=.2}):[],from=r<.2||!faint.length&&r>=.6?l:r<.6?old:faint,p=from[Math.min(from.length-1,Math.floor(rnd()*from.length))];pick.push({...p,r:1});rest.delete(p.k)}
+pick.forEach(p=>used.add(p.k));mdP.set(at,{sig,n:n_,rd:lines.some(x=>mdV.has(mdKey(x))),x,q:k,s:s.t,f:f.i,many:!!best&&all.length>1,l:pick.map(({v,c,o,r,...p})=>({...p,...(r===1&&!v?{r:1}:{})}))})}));mdPaint()}
 /* ---- on the page: closed, under the box it speaks of ---- */
 const mdFrom=p=>p.c||(isP(p.d)?pName(p.d):'일기');
 function mdHtml(at){const g=mdP.get(at);if(!g?.l.length)return'';const o=mdOpen_.get(at)||{},k=o.k??(mdFresh()?g.l[0].k:'');
@@ -2581,23 +2611,33 @@ const mdSlot=(a,b)=>{const at=`${dyW.d}|${dyW.o.s[a].t}|${dyW.o.s[a].f[b].i}`;re
 function mdPaint(){document.querySelectorAll('#m .mdb').forEach(e=>{const h=mdWant()==='1'?mdHtml(e.dataset.at):'';if(e.mdh!==h){e.innerHTML=h;e.mdh=h}})}
 document.addEventListener('toggle',e=>{const t=e.target;if(!t.matches?.('.md'))return;const at=t.dataset.at,o=mdOpen_.get(at)||{};mdOpen_.set(at,{...o,on:t.open});if(t.open)mdP.get(at)?.l.forEach(p=>mdShown.add(p.k))},true);
 /* said only while it is not ready: loading, reading what there is, or not to be had just now */
-const mdNow=()=>mdFailAt&&Date.now()-mdFailAt<6e5?'지난 기억을 지금은 찾을 수 없어요 <button type="button" class="txt" data-a="mdagain">다시 시도</button>':mdSay?'지난 기억 · '+mdSay:'';
-/* asked once, when there is something to meet */
-const mdInvite=()=>mdWant()==='1'?`<div class="sub" id="mdnow" role="status">${mdNow()}</div>`:mdWant()===null&&dyW&&mdPool().filter(p=>mdDay(p.d)<T).length>=MD_MIN?`<div class="row mdinv"><span class="sub grow">지난 일기에서 닮은 기억을 찾아드릴까요? 처음 한 번 127MB를 내려받아요.</span><button type="button" class="txt" data-a="mdon">켜기</button><button type="button" class="txt" data-a="mdoff">괜찮아요</button></div>`:'';
-const mdSet=()=>`${sec('다시 만난 기억')}<section class="vow dyv"><label class="ck dykeep"><input type="checkbox" data-mdon ${mdWant()==='1'?'checked':''}><span>지난 기억 찾아주기</span></label></section><div class="sub dynote"><span id="mdst">${mdStatus()}</span>${mdWant()==='1'?'<br>의미 분석 모델: ko-sroberta-multitask-mrl (jhgan), CC BY-SA 4.0':''}</div>`;
+const mdNow=()=>mdFailAt&&Date.now()-mdFailAt<6e5?'비슷한 기억을 지금은 찾을 수 없어요 <button type="button" class="txt" data-a="mdagain">다시 시도</button>':mdSay?'비슷한 기억 찾기 · '+mdSay:'';
+/* not chosen on this phone yet: the same window as the forms, no switch of its own */
+const mdInvite=()=>mdWant()==='1'?`<div class="sub" id="mdnow" role="status">${mdNow()}</div>`:mdWant()===null&&VK?'<button type="button" class="wide mdpick" data-a="dyset">일기를 어떻게 기억할지 고르기!</button>':'';
+const mdSet=()=>{const m=dyE.mem,row=(v,t,x)=>`<div class="task"><button type="button" class="box ${m===v?'on':''}" data-a="mdmem" data-m="${v}" aria-pressed="${m===v}" aria-label="${t}">${m===v?'✓':''}</button><button type="button" class="plain grow" data-a="mdmem" data-m="${v}"><span class="nm">${t}</span><br><span class="sub">${x}</span></button></div>`;
+return`${sec('다시 만난 기억')}<div class="sub dynote">일기를 쓰면 지난 일기와 회고에서 떠오르는 문장을 찾아드려요. 이 기기 안에서만 하고, 일기는 밖으로 보내지 않아요.</div><section class="vow dyv">${row('all','모든 문장 기억하기','쓴 문장이 모두 생각 우주의 별이 돼요')}${row('pick','고른 문장만 기억하기','고른 문장만 별이 되고, 일기에 밑줄로 보여요')}</section><div class="sub dynote">회고와 따로 모은 문장은 늘 기억해요. 바꾸면 오늘 일기부터 적용되고, 전에 기억한 것은 그대로예요.</div>
+<section class="vow dyv"><label class="ck dykeep"><input type="checkbox" data-mdon ${dyE.md?'checked':''}><span>지난 기억 찾아주기</span></label></section><div class="sub dynote">${mdWant()==='1'?`<span id="mdst">${mdStatus()}</span><br>읽은 문장 ${mdPool().filter(p=>mdV.has(p.k)).length}/${mdPool().length}${mdWhy?' · 마지막 오류: '+esc(mdWhy):''}<br>의미 분석 모델: ko-sroberta-multitask-mrl (jhgan), CC BY-SA 4.0`:'저장하면 처음 한 번 127MB를 내려받아요. 와이파이에서 해주세요.'}</div>`};
+/* with 저장 of that window */
+const mdSetIn=()=>({mem:mdMems().at(-1)?.m||'pick',md:mdWant()!=='0'});
+async function mdSetOut(e){const now=mdMems().at(-1)?.m;if(e.mem!==now&&!await mdPut(o=>{o.mem=[...(o.mem||[]).filter(x=>x.d!==T),{d:T,m:e.mem,u:Date.now()}]}))return false;if(e.md&&mdWant()!=='1'){mdNew=true;await mdSwitch(true)}else if(!e.md&&mdWant()!=='0')mdWant()==='1'?await mdSwitch(false):mdSetWant('0');return true}
+/* the first time: a small sky while it is being made. May be closed, goes on by itself; the diary waits for nothing */
+let mdWT=0;const mdStars=()=>{const s=[[-52,-16,2,'white'],[-22,12,1,'blue'],[4,-20,3,'gold'],[30,8,1,'white'],[56,-10,2,'blue'],[70,18,0,'white'],[-68,20,0,'gold']].map(([y,x,n,k],i)=>({id:'w'+i,k,p:i/7,x,y,z:0,n,to:[]}));return{s,ties:[[0,1],[1,2],[2,3],[3,4]]}};
+function mdPop(done){pop(done?'생각 우주 생성 완료!':'생각 우주 만들기',`<div class="skc mdw"><canvas id="mdcv" aria-hidden="true"></canvas></div><div id="mdpw" role="status"></div>${done?'<button type="button" class="wide" data-a="pclose">일기 쓰러 가기</button>':'<div class="sub">닫아도 계속 만들어요. 일기는 지금 바로 쓸 수 있어요.</div>'}`);$('mdpw').textContent=done?'이제 일기를 쓰면 지난 기억을 찾아드릴게요.':'';const c=$('mdcv'),V={cv:c,w:c.clientWidth,h:c.clientHeight,m:mdStars(),mini:1,c:{x:0,y:0,s:1.5}},still=matchMedia('(prefers-reduced-motion:reduce)').matches;V.still=still;skDraw(V);clearInterval(mdWT);if(!still)mdWT=setInterval(()=>{if(!c.isConnected)return clearInterval(mdWT);skTw++;skDraw(V)},180)}
+function mdWorld(){const e=$('mdpw');if(!e||!mdNew)return;e.innerHTML=mdFailAt?'지금은 준비하지 못했어요. 일기는 그대로 쓸 수 있어요. <button type="button" class="txt" data-a="mdagain">다시 시도</button>':esc(mdSay||'준비하는 중')}
+function mdBorn(){if(!mdNew)return;mdNew=false;const busy=document.activeElement?.matches?.('textarea,input')||!$('sh').hidden||!$('pop').hidden&&!$('mdpw');if(busy)return pop_();mdPop(true);function pop_(){const n=$('mdnow');if(n){n.textContent='생각 우주 생성 완료!';setTimeout(()=>{if(n.isConnected)n.innerHTML=mdNow()},6000)}}}
 async function mdSwitch(on){if(on){mdSetWant('1');mdFailAt=0;if(!dyRow(dId('md')))mdPut(()=>{});mdKick(200)}else{const u=ses.uid;mdSetWant('0');mdWipe();await mdForget(u);try{await caches.delete('ddm')}catch(e){}}mdPaint()}
-document.addEventListener('change',e=>{if(e.target.matches?.('[data-mdon]'))mdSwitch(e.target.checked).then(()=>mdTell(mdSay))});
+document.addEventListener('change',e=>{if(e.target.matches?.('[data-mdon]')&&dyE){dyE.md=e.target.checked;dyE.dirty=1}});
 const mdTake=d=>{const g=mdP.get(d.at);return[g,g?.l.find(p=>p.k===d.k)]},mdGone=(d,g)=>{g.l=g.l.filter(p=>p.k!==d.k);g.done=1;const o=mdOpen_.get(d.at)||{};mdOpen_.set(d.at,{on:o.on});mdPaint()};
 /* the sentence as a thought: the one it already is, or collected now, the same way as by hand */
 async function mdKeep(p){if(p.th)return p.th;const n={d:p.d,s:p.s,f:p.f,x:p.x,u:Date.now()},k=thId(n),have=thKept().find(t=>thId(t)===k);if(have)return have.id;let id=k;const ok=await thPut(thMon(p.d),o=>{const i=o.t.findIndex(t=>t.id===k);if(i<0)o.t.push({id:k,...n});else if(o.t[i].off)o.t[i]={id:k,...n};else if(thId(o.t[i])!==k)o.t.push({id:id=k+'-'+uid(),...n})});return ok?id:''}
-Object.assign(acts,{mdagain:()=>{mdFailAt=0;mdTell('준비하는 중');mdKick(0)},mdon:()=>{mdSwitch(true);draw()},mdoff:()=>{mdSetWant('0');draw()},
+Object.assign(acts,{mdagain:()=>{mdFailAt=mdTry=0;mdTell('준비하는 중');mdKick(0)},mdmem:d=>{if(!dyE)return;dyE.mem=d.m;dyE.dirty=1;dySetDraw()},
 mdmore:d=>{const o=mdOpen_.get(d.at)||{},g=mdP.get(d.at);if(!g)return;const now=o.k??(mdFresh()?g.l[0]?.k:'');mdOpen_.set(d.at,{...o,on:true,k:now===d.k?'':d.k});mdPaint()},
 mdyes:async(d,b)=>{const[g,p]=mdTake(d),ep=mdEp;if(!p||b?.disabled)return;if(b)b.disabled=true;const a=await mdKeep({d:dyW.d,s:g.s,f:g.f,x:g.x}),c=a&&await mdKeep(p),ok=c&&(a===c||thOf(a).some(x=>x.t.id===c)||await thPut(T.slice(0,7),o=>o.c.push({id:uid(),a,b:c,u:Date.now()})));if(ep!==mdEp)return;if(!ok){if(b)b.disabled=false;return thFail()}mdGone(d,g);draw()},
-mdno:async d=>{const[g,p]=mdTake(d),ep=mdEp;if(!p)return;const id=mdPair(g.q,p.k),q=g.q;mdGone(d,g);if(!await mdPut(o=>{o.p=o.p.filter(x=>x.id!==id);o.p.push({id,a:q,b:p.k,v:-1,u:Date.now()})})&&ep===mdEp)thFail()},
+mdno:async d=>{const[g,p]=mdTake(d),ep=mdEp,by=p?.r?{r:1}:{};if(!p)return;const id=mdPair(g.q,p.k),q=g.q;mdGone(d,g);if(!await mdPut(o=>{o.p=o.p.filter(x=>x.id!==id);o.p.push({id,a:q,b:p.k,v:-1,...by,u:Date.now()})})&&ep===mdEp)thFail()},
 mdskip:d=>{const[g,p]=mdTake(d);if(!p)return;const id=`${dyW.d}:${mdPair(g.q,p.k)}`,q=g.q,day_=dyW.d;mdGone(d,g);mdPut(o=>{o.p=o.p.filter(x=>x.id!==id);o.p.push({id,a:q,b:p.k,v:0,d:day_,u:Date.now()})})},
 mdsrc:d=>{const[,p]=mdTake(d);if(p)p.th?.startsWith('arc:')?acts.rview({id:p.th.slice(4)}):p.th?thSheet(p.th):acts.schday({d:p.d})}});
 
-/* ===== 생각 지도 (9-4). The thoughts of 생각 as a night sky of 8-bit: every thought a star, every tie made by hand a line.
+/* ===== 생각 우주 (9-4). The thoughts of 생각 as a night sky of 8-bit: every thought a star, every tie made by hand a line.
    Only reads: what is a star and what is tied comes from think.js, nothing is stored. Where a star stands is worked out each time, the same for the same thoughts:
    tied ones close, and those alike in meaning near each other when this phone has their vectors (mind.js). Near is not tied: no line, no name for it.
    colour: diary white · review sky blue · record yellow. size: how many ties. Made for two canvases: the small one in the list, the whole window ===== */
@@ -2607,14 +2647,14 @@ SKN=['#05071a','#070b20','#0c1130','#141b42','#1d234f','#292953','#373361','#484
 let skMemo=null,skV=null,skTw=0,skTimer,skBg={};
 const skKind=t=>t.arc?'gold':isP(t.d)?'blue':'white';
 /* ---- the stars and where they stand ---- */
-function skBuild(){const l=thAll(),ix=new Map(l.map((t,i)=>[t.id,i])),as=id=>ix.get(id)??ix.get(thGet(id)?.id),ties=[],seen=new Set;for(const c of thTies()){const a=as(c.a),b=as(c.b);if(a===undefined||b===undefined||a===b)continue;const k=Math.min(a,b)+'-'+Math.max(a,b);if(!seen.has(k)){seen.add(k);ties.push([a,b])}}
+function skBuild(){const l=thEvery(),ix=new Map(l.map((t,i)=>[t.id,i])),as=id=>ix.get(id)??ix.get(thGet(id)?.id),ties=[],seen=new Set;for(const c of thTies()){const a=as(c.a),b=as(c.b);if(a===undefined||b===undefined||a===b)continue;const k=Math.min(a,b)+'-'+Math.max(a,b);if(!seen.has(k)){seen.add(k);ties.push([a,b])}}
 const vec=l.map(t=>mdV.get(mdKey(t.x))),sig=l.map(t=>t.id+t.x).join('\u0001')+'|'+[...seen].sort().join()+'|'+vec.filter(Boolean).length;if(skMemo?.sig===sig)return skMemo;
 const n=l.length,R=34*Math.sqrt(n)+20,S_=l.map(t=>{const a=skRnd(t.id)*6.2832,e=Math.acos(2*skRnd(t.id,11)-1),r=Math.cbrt(skRnd(t.id,7))*R;return{id:t.id,t,k:skKind(t),p:skRnd(t.id,5),x:Math.cos(a)*Math.sin(e)*r,y:Math.cos(e)*r,z:Math.sin(a)*Math.sin(e)*r,n:0,to:[]}});ties.forEach(([a,b])=>{S_[a].n++;S_[b].n++;S_[a].to.push(b);S_[b].to.push(a)});
 /* those tied start out together, so that one figure does not grow through another */
 const done=new Set;S_.forEach((p,i)=>{if(done.has(i)||!p.n)return;const q=[i];done.add(i);while(q.length){const g=S_[q.shift()];g.to.forEach((j,k)=>{if(done.has(j))return;done.add(j);q.push(j);const a=6.2832*(k/g.to.length+skRnd(g.id,9));S_[j].x=g.x+Math.cos(a)*40;S_[j].y=g.y+Math.sin(a)*40;S_[j].z=g.z+(skRnd(g.id,13)-.5)*50})}});
 /* alike in meaning: up to three each, a soft pull */
 const soft=[],U=vec.slice(0,1000).map(v=>{if(!v)return;let s=0;for(const q of v)s+=q*q;s=Math.sqrt(s);return Float32Array.from(v,q=>q/s)});U.forEach((u,i)=>{if(!u)return;const m=[];U.forEach((v,j)=>{if(!v||i===j)return;let s=0;for(let k=0;k<u.length;k++)s+=u[k]*v[k];if(s>=.45)m.push([j,s])});m.sort((a,b)=>b[1]-a[1]).slice(0,3).forEach(([j,s])=>soft.push([i,j,s]))});
-const steps=n<250?240:n<700?90:36,pull=(a,b,rest,k)=>{const p=S_[a],q=S_[b],dx=q.x-p.x,dy=q.y-p.y,dz=q.z-p.z,d=Math.hypot(dx,dy,dz)||1,f=(d-rest)*k/d;p.x+=dx*f;p.y+=dy*f;p.z+=dz*f;q.x-=dx*f;q.y-=dy*f;q.z-=dz*f};
+const steps=n<250?240:n<700?90:n<1500?36:12,pull=(a,b,rest,k)=>{const p=S_[a],q=S_[b],dx=q.x-p.x,dy=q.y-p.y,dz=q.z-p.z,d=Math.hypot(dx,dy,dz)||1,f=(d-rest)*k/d;p.x+=dx*f;p.y+=dy*f;p.z+=dz*f;q.x-=dx*f;q.y-=dy*f;q.z-=dz*f};
 for(let s=0;s<steps;s++){const cool=1-s/steps;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const p=S_[i],q=S_[j],dx=q.x-p.x||.01,dy=q.y-p.y||.01,dz=q.z-p.z,d2=dx*dx+dy*dy+dz*dz;if(d2>40000)continue;const d=Math.sqrt(d2),f=Math.min(9,900/d2*6)*cool/d;p.x-=dx*f;p.y-=dy*f;p.z-=dz*f;q.x+=dx*f;q.y+=dy*f;q.z+=dz*f}
 ties.forEach(([a,b])=>pull(a,b,62,.12));soft.forEach(([a,b,v])=>pull(a,b,78,.05*v));S_.forEach(p=>{p.x*=1-.02*cool;p.y*=1-.0095*cool;p.z*=1-.02*cool})/* taller than wide, as a phone is */}
 /* never one on another */
@@ -2639,8 +2679,8 @@ function skFit(V){const z=V.m.s;let h=30,t=30;z.forEach(p=>{h=Math.max(h,V.mini?
 function skAt(V,p){if(V.mini)return[V.w/2+p.y*V.c.s,V.h/2+p.x*V.c.s,1];const{a,b,x,y,s}=V.c,A=Math.cos(a),B=Math.sin(a),C=Math.cos(b),D=Math.sin(b),u=p.x*A+p.z*B,d=p.z*A-p.x*B,v=p.y*C-d*D,e=p.y*D+d*C,k=1/(1-e/(V.R*4.2||1));return[V.w/2+x+u*s*k,V.h/2+y+v*s*k,k]}
 function skDraw(V){const cv=V.cv,r=Math.min(3,devicePixelRatio||1),u=V.mini?2:3,w=Math.ceil(V.w/u),h=Math.ceil(V.h/u);if(cv.width!==Math.round(V.w*r)||cv.height!==Math.round(V.h*r)){cv.width=Math.round(V.w*r);cv.height=Math.round(V.h*r)}const g=cv.getContext('2d');g.setTransform(r,0,0,r,0,0);g.imageSmoothingEnabled=false;g.globalAlpha=1;g.drawImage(skNight(w,h),0,0,w*u,h*u);
 const dot=(x,y,c,a,q=1)=>{g.globalAlpha=a;g.fillStyle=c;g.fillRect(x*u,y*u,q*u,q*u)};
-/* far stars, in three depths: the farther the slower, of many sizes; now and then one flashes */
-for(const[L,N,f,a]of[[1,46,.04,.34],[2,26,.1,.55],[3,12,.2,.85]]){const m=Math.round(N*w*h/30000)+4;for(let i=0;i<m;i++){const s='f'+L+'-'+i,X=((Math.floor(skRnd(s)*w+(V.c.x+V.c.a*260)*f/u)%w)+w)%w,Y=((Math.floor(skRnd(s,2)*h+(V.c.y-(V.c.b||0)*260)*f/u)%h)+h)%h,q=skRnd(s,6),c=q<.22?SKR.blue[2]:q<.36?SKR.gold[2]:q<.5?SKR.white[2]:SKR.white[1],b=a*(.55+.45*skRnd(s,7)),fl=!V.still&&(skTw+Math.floor(skRnd(s,4)*31))%31<2,big=L===3&&i%3===0;dot(X,Y,fl?'#fff':c,fl?1:b);if(L===3||fl)for(const[x,y]of[[1,0],[-1,0],[0,1],[0,-1]])dot(X+x,Y+y,c,(big||fl?.5:.16)*(fl?1.2:1));if(big&&fl)for(const[x,y]of[[2,0],[-2,0],[0,2],[0,-2]])dot(X+x,Y+y,c,.3)}}
+/* far stars, in three depths: the farther the slower, of many sizes. They keep still: only a thought twinkles */
+for(const[L,N,f,a]of[[1,46,.04,.34],[2,26,.1,.55],[3,12,.2,.85]]){const m=Math.round(N*w*h/30000)+4;for(let i=0;i<m;i++){const s='f'+L+'-'+i,X=((Math.floor(skRnd(s)*w+(V.c.x+V.c.a*260)*f/u)%w)+w)%w,Y=((Math.floor(skRnd(s,2)*h+(V.c.y-(V.c.b||0)*260)*f/u)%h)+h)%h,q=skRnd(s,6),c=q<.22?SKR.blue[2]:q<.36?SKR.gold[2]:q<.5?SKR.white[2]:SKR.white[1],b=a*(.55+.45*skRnd(s,7)),big=L===3&&i%3===0;dot(X,Y,c,b);if(L===3)for(const[x,y]of[[1,0],[-1,0],[0,1],[0,-1]])dot(X+x,Y+y,c,big?.5:.16)}}
 const Z=V.m.s,ps=Z.map(p=>skAt(V,p)),at=ps.map(([x,y])=>[Math.round(x/u),Math.round(y/u)]),far=i=>V.mini?1:Math.max(.3,Math.min(1,.72+(ps[i][2]-1)*2)),sel=V.sel?Z.findIndex(p=>p.id===V.sel):-1,near=new Set(sel<0?[]:[sel,...Z[sel].to]);
 /* ties: a dotted line, whole when one of its ends is chosen */
 for(const[a,b]of V.m.ties){let[x,y]=at[a];const[x1,y1]=at[b];if(Math.max(x,x1)<0||Math.min(x,x1)>w||Math.max(y,y1)<0||Math.min(y,y1)>h)continue;const on=sel===a||sel===b,dx=Math.abs(x1-x),dy=-Math.abs(y1-y),sx=x<x1?1:-1,sy=y<y1?1:-1;let e=dx+dy,k=0;for(let q=0;q<4000;q++){if(x>=0&&y>=0&&x<w&&y<h&&(on||k%3!==2))dot(x,y,on?'#dbe9ff':'#8fa6e8',on?.95:(sel<0?.75:.3)*Math.min(far(a),far(b)));if(x===x1&&y===y1)break;k++;const e2=2*e;if(e2>=dy){e+=dy;x+=sx}if(e2<=dx){e+=dx;y+=sy}}}
@@ -2653,10 +2693,10 @@ S3.forEach((row,j)=>[...row].forEach((s,k)=>{if(s!=='.')dot(x+k-m,y+j-m,c[s],dim
 if(!V.mini){g.font='500 11px system-ui,-apple-system,sans-serif';g.textAlign='center';g.textBaseline='top';const star=at.map(([x,y])=>[x*u-8,y*u-8,x*u+10,y*u+10]),put=[],hit=(b,q)=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1],o=Z.map((p,i)=>i).filter(i=>near.has(i)||sel<0&&V.c.s>=.5&&ps[i][2]>.93).sort((a,b)=>(b===sel)-(a===sel)||near.has(b)-near.has(a)||ps[b][2]-ps[a][2]);let k=0;for(const i of o){const[x,y]=at[i],X=x*u,Y=y*u+17;if(X<-40||Y<0||X>V.w+40||Y>V.h||k>60)continue;const t=[...Z[i].t.x.replace(/\s+/g,' ')],s=t.length>14?t.slice(0,13).join('')+'…':t.join(''),W=g.measureText(s).width+6,X1=X>0&&X<V.w?Math.max(W/2+4,Math.min(V.w-W/2-4,X)):X;let b=null;/* under it, else above it, else not now */
 for(const y1 of[Y,Y-46]){const t=[X1-W/2,y1-2,X1+W/2,y1+13];if(!put.some(q=>hit(t,q))&&!star.some((q,j)=>j!==i&&hit(t,q))){b=t;break}}if(!b){if(i!==sel)continue;b=[X1-W/2,Y-2,X1+W/2,Y+13]}put.push(b);k++;g.globalAlpha=.55;g.fillStyle='#0a0e29';g.fillRect(b[0],b[1],W,15);g.globalAlpha=i===sel?1:near.has(i)?.9:Math.min(.9,far(i));g.fillStyle='#eef2ff';g.fillText(s,X1,b[1]+2)}}g.globalAlpha=1}
 /* ---- in the list: a small sky, touched to open ---- */
-const skCard=l=>{if(!l.length)return'';requestAnimationFrame(skRefresh);return`<button type="button" class="skc" data-a="sky" aria-label="생각 지도 열기, 생각 ${l.length}개"><canvas aria-hidden="true"></canvas><span>생각 지도</span></button>`};
+const skCard=l=>{if(!l.length)return'';requestAnimationFrame(skRefresh);return`<button type="button" class="skc" data-a="sky" aria-label="생각 우주 열기, 생각 ${l.length}개"><canvas aria-hidden="true"></canvas><span>생각 우주</span></button>`};
 function skRefresh(){const c=document.querySelector('#m .skc canvas');if(c&&c.clientWidth){const V={cv:c,w:c.clientWidth,h:c.clientHeight,m:skBuild(),mini:1,still:1};V.c=skFit(V);skDraw(V)}if(skV){skV.m=skBuild();if(skV.sel&&!skV.m.s.some(p=>p.id===skV.sel))skV.sel='';skInfo();skDraw(skV)}}
 /* ---- the window ---- */
-function skOpen(){if(skV)return;const e=document.createElement('div');e.id='sky';e.setAttribute('role','dialog');e.setAttribute('aria-label','생각 지도');e.innerHTML=`<canvas></canvas><div class="sky-h"><button type="button" data-a="skyoff">닫기</button><b>생각 지도</b><button type="button" data-a="skyfit">전체 보기</button></div><div class="sky-f"><div id="skyi" role="status"></div><div class="sky-k"><i style="color:${SK.white}"></i>일기<i style="color:${SK.blue}"></i>회고<i style="color:${SK.gold}"></i>기록</div></div>`;document.body.append(e);const cv=e.firstElementChild;skV={e,cv,w:e.clientWidth,h:e.clientHeight,m:skBuild(),sel:''};skV.c=skFit(skV);skDraw(skV);skHand(cv);
+function skOpen(){if(skV)return;const e=document.createElement('div');e.id='sky';e.setAttribute('role','dialog');e.setAttribute('aria-label','생각 우주');e.innerHTML=`<canvas></canvas><div class="sky-h"><button type="button" data-a="skyoff">닫기</button><b>생각 우주</b><button type="button" data-a="skyfit">전체 보기</button></div><div class="sky-f"><div id="skyi" role="status"></div><div class="sky-k"><i style="color:${SK.white}"></i>일기<i style="color:${SK.blue}"></i>회고<i style="color:${SK.gold}"></i>기록</div></div>`;document.body.append(e);const cv=e.firstElementChild;skV={e,cv,w:e.clientWidth,h:e.clientHeight,m:skBuild(),sel:''};skV.c=skFit(skV);skDraw(skV);skHand(cv);
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;skV.still=still;if(!still)skTimer=setInterval(()=>{if(document.hidden||!skV||!$('sh').hidden)return;skTw++;skDraw(skV)},180);
 if(VK&&mdWant()==='1'&&!mdRead){const ep=mdEp;mdLoad(VK,ep).then(()=>{if(ep===mdEp&&skV){const was=skMemo?.sig;skV.m=skBuild();if(skMemo.sig!==was&&!skV.moved)skV.c=skFit(skV);skRefresh()}}).catch(()=>{})}}
 function skShut(){clearInterval(skTimer);skV?.e.remove();skV=null}
@@ -2675,7 +2715,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&skV&&$('sh').hidden
 Object.assign(acts,{sky:()=>skOpen(),skyoff:()=>skShut(),skyfit:()=>{skV.moved=0;skV.sel='';skV.c=skFit(skV);skInfo();skDraw(skV)}});
 
 /* ===== server sync ===== */
-const VER='45c627';
+const VER='38ac2b';
 const URL_='https://fake.invalid',PK='test';
 let pulledOnce=false,ses=null,R={},PH={},IDS=[],cursor='',ready=false,pushing=false,again=false,lastFull=0,pushT,pend0={};
 const kv=(mode,k,v)=>new Promise(res=>{if(!db)return res();try{const t=db.transaction('kv',mode==='get'?'readonly':'readwrite',String(k).startsWith('dyd')?{durability:'strict'}:{}),o=t.objectStore('kv'),q=mode==='get'?o.get(k):mode==='del'?o.delete(k):o.put(v,k);t.oncomplete=()=>res(q.result);t.onerror=t.onabort=()=>res()}catch(e){res()}});
@@ -2947,6 +2987,6 @@ addEventListener('load',()=>{const b=document.createElement('button');b.textCont
 const X=['혼자 걷는 시간이 좋았다. 이어폰도 빼고 그냥 걸었다.','아무도 없는 카페에서 책을 읽으니 마음이 편해졌다.','퇴근하고 헬스장에 들렀다. 몸은 무거웠는데 나올 땐 개운했다.','엄마가 싸 준 반찬을 먹다가 울컥했다.','상사에게 또 혼나서 자존심이 상했다.','이번 달도 카드값이 너무 많이 나왔다. 배달을 줄여야겠다.','친구와 사소한 일로 다퉜다. 먼저 사과할까 하다가 그만뒀다.','방을 치우니 머릿속도 맑아졌다.','열이 나서 하루 종일 누워 있었다. 아플 때 곁에 아무도 없어서 서러웠다.','발표를 무사히 마쳐서 스스로가 대견했다.','비 냄새가 좋아서 창문을 열어 뒀다.','새벽까지 뒤척이다 겨우 잠들었다.','남들은 앞서가는데 나만 멈춰 있는 것 같다.','책을 펼치기 전에 할 일을 계속 덧붙이는 버릇이 있다.','낯선 골목을 헤매다 좋은 식당을 찾았다.','답장 하나에 하루 기분이 오르내린다.','거절하는 법을 조금씩 배우고 있다.','말없이 기다려 준 친구가 고마웠다.','일을 그만두고 싶다는 생각이 자꾸 든다.','노을이 예뻐서 가던 길을 멈췄다.'];
 for(let i=0;i<X.length;i++){const d=add(T,-3-i*11),id=dId(d);if(!dyRow(id))await dySave(id,{v:1,at:Date.now(),up:Date.now(),s:[{t:'free',n:'하루 일기',f:[{i:'0',n:'',x:X[i]}]}]},null)}
 if(!dyRow(dId(add(T,-365))))await dySave(dId(add(T,-365)),{v:1,at:Date.now(),up:Date.now(),s:[{t:'free',n:'하루 일기',f:[{i:'0',n:'',x:'새해 첫날이라 가족과 떡국을 먹었다. 올해는 덜 미루고 싶다.'}]}]},null);
-const Q=[[0,0],[1,0],[3,0],[7,0],[8,1],[9,0],[11,0],[12,0],[13,0],[15,0],[16,0],[17,0],[18,0],[19,0]].map(([i,k])=>{const d=add(T,-3-i*11),x=lkLines(X[i])[k],n={d,s:'free',f:'0',x,u:Date.now()};return{i,id:thId(n),...n}}),G=i=>Q.find(q=>q.i===i).id;if(!thKept().length)await thPut(T.slice(0,7),o=>{Q.forEach(({i,...n})=>o.t.push(n));[[0,1],[1,19],[3,17],[17,8],[7,13],[13,11],[12,18],[18,9],[16,15]].forEach(([a,c])=>o.c.push({id:uid(),a:G(a),b:G(c),u:Date.now()}))});b.disabled=false;dyW=null;tab='다이어리';dyD=T;draw();pop('채웠어요','<div>지어낸 지난 일기 21일과 모은 생각 14개를 넣었어요. 생각 지도는 아카이브 › 생각에 있어요. 오늘 일기 아래에서 ‘켜기’를 누르고, 예를 들어 이렇게 써보세요.</div><div>아무와도 말하지 않는 하루가 좋았다.</div>')}});
+const Q=[[0,0],[1,0],[3,0],[7,0],[8,1],[9,0],[11,0],[12,0],[13,0],[15,0],[16,0],[17,0],[18,0],[19,0]].map(([i,k])=>{const d=add(T,-3-i*11),x=lkLines(X[i])[k],n={d,s:'free',f:'0',x,u:Date.now()};return{i,id:thId(n),...n}}),G=i=>Q.find(q=>q.i===i).id;if(!thKept().length)await thPut(T.slice(0,7),o=>{Q.forEach(({i,...n})=>o.t.push(n));[[0,1],[1,19],[3,17],[17,8],[7,13],[13,11],[12,18],[18,9],[16,15]].forEach(([a,c])=>o.c.push({id:uid(),a:G(a),b:G(c),u:Date.now()}))});b.disabled=false;dyW=null;tab='다이어리';dyD=T;draw();pop('채웠어요','<div>지어낸 지난 일기 21일과 모은 생각 14개를 넣었어요. 생각 우주는 아카이브 › 생각에 있어요. 생각 우주가 준비된 뒤에 오늘 일기를 예를 들어 이렇게 써보세요.</div><div>아무와도 말하지 않는 하루가 좋았다.</div>')}});
 </script>
 </body></html>
