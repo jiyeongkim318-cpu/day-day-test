@@ -260,6 +260,7 @@ html.kbd #sh:not(:has(>.st))::after{content:'';position:absolute;top:100%;left:5
 
 /* ===== shared windows ===== */
 /* plain lists and borderless filters */
+.mdb .plask.md{border-top:0;margin-top:0}.mdq{padding:0 0 4px}.mdf{display:flex;align-items:center;gap:14px;margin:-4px 0 6px}#m .plask .mdf .txt,#m .mdinv .txt{padding:0;border:0;background:none;font-size:var(--t-note);color:var(--sub);min-height:36px;flex:none}.mdinv{gap:14px}
 .lkbs{display:inline-flex;gap:14px;flex:none}.lks+.plask.th,.dyb+.plask.th{border-top:0;margin-top:0}.plask.th summary{padding:6px 0}.thx{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.6;padding:4px 0}.thr{display:flex;align-items:center;gap:8px}.thr .ln{flex:1;min-width:0}#sh .thr .txt,#m .thl{border:0;background:none;color:var(--sub);font-size:var(--t-note);padding:0;min-height:40px;flex:none}.pills:has(>:nth-child(5)){gap:2px}
 #sh .schq{font-size:16px;border:0;background:var(--white);border-radius:var(--r-b);padding:0 14px;min-height:44px;margin-bottom:6px}#sh .schl{border:0;background:none;color:var(--sub);font-size:var(--t-note);padding:0;min-height:44px}#sh .ln b{font-weight:700}#sh .ln .ln-s b{color:var(--ink)}
 .rv{margin:16px 0}.card.arc .arl>span:last-child{text-align:right}.card.arc .arl>.sub{flex:none;margin-right:12px}
@@ -1796,7 +1797,7 @@ function optSheet(note=''){sheet('상태 편집',`<div class="grp">${S.opts.map(
 <form class="row" data-f="opt"><input name="n" placeholder="옵션 추가 (예: 🏃 운동 중)" required><button class="ib" aria-label="옵션 추가"><svg viewBox="0 0 24 24"><path d="${IC.plus}"/></svg></button></form><div class="sub" aria-live="polite">${note}</div><button type="button" class="wide" data-a="optdone">완료</button>`)}
 function statusSheet(){sheet('지금 내 상태',`<div class="opthd"><button type="button" class="addopt" data-a="optedit">편집</button></div><div class="chips">${S.opts.map((o,i)=>`<button data-a="opt" data-i="${i}" class="${o===draft.st?'on':''}">${esc(o)}</button>`).join('')}</div>
 <form data-f="status"><label class="f">현재 위치<select name="loc" id="loc">${['',...new Set(['집','회사','카페','헬스장','기타',...(draft.loc?[draft.loc]:[])])].map(o=>`<option value="${esc(o)}" ${o===(draft.loc||'')?'selected':''}>${esc(o)||'표시 안 함'}</option>`).join('')}</select></label>${inp('지금 드는 생각','th',draft.th,'text','maxlength="60" id="th"')}<button class="pri wide">저장</button></form>`)}
-function profSheet(){const p=S.p[0];sheet('프로필',`<div class="row">${av(0)}<input data-name="0" value="${esc(p.n)}" aria-label="내 이름" maxlength="10"><label class="btn" style="flex:none">사진<input type="file" accept="image/*" data-up="face" data-i="0"></label></div>${swatch('col0',p.c,'data-color="0"')}${S.p.slice(1).map((q,i)=>`<div class="row">${av(i+1)}<span>${esc(q.n)}</span></div>`).join('')}<button type="button" class="wide" data-a="dyset">다이어리 설정</button><button type="button" class="wide" id="acct">계정 · 비밀번호</button><button class="wide" data-a="logout">로그아웃</button><div class="sub">버전 0552f6</div>`)}
+function profSheet(){const p=S.p[0];sheet('프로필',`<div class="row">${av(0)}<input data-name="0" value="${esc(p.n)}" aria-label="내 이름" maxlength="10"><label class="btn" style="flex:none">사진<input type="file" accept="image/*" data-up="face" data-i="0"></label></div>${swatch('col0',p.c,'data-color="0"')}${S.p.slice(1).map((q,i)=>`<div class="row">${av(i+1)}<span>${esc(q.n)}</span></div>`).join('')}<button type="button" class="wide" data-a="dyset">다이어리 설정</button><button type="button" class="wide" id="acct">계정 · 비밀번호</button><button class="wide" data-a="logout">로그아웃</button><div class="sub">버전 cea61c</div>`)}
 function catSheet(note=''){sheet('카테고리',`<div class="grp">${S.cats.map((c,i)=>`<button type="button" class="li" data-a="cedit" data-i="${i}" aria-label="${esc(c)} 수정"><span class="grow">${esc(c)}</span><span class="sub">${penI()}</span></button>`).join('')}</div><button type="button" class="grp li" data-a="cedit" data-i="-1">＋ 새 항목 추가</button><div class="sub" aria-live="polite">${note||'삭제해도 남긴 기록은 지워지지 않아요.'}</div>`)}
 let timer;
 const live=()=>S.stories.filter(s=>Date.now()-s.at<864e5),of=i=>live().filter(s=>s.w===i).sort((a,b)=>a.at-b.at);
@@ -2120,7 +2121,7 @@ dyReady=!!VK;if(dyOn())bgDraw();lkHeal()}
 async function dyKey(){if(!VK&&R[vkId()])try{VK=await Vault.trusted(ses.uid)||null}catch(e){}const was=dyAwake;dyAwake=true;if(VK&&!dyReady)return dyOpenAll();if(!was&&dyOn())bgDraw();return dyLoad()}
 /* two devices wrote the same day: a box changed on one side takes that side, changed on both keeps both texts */
 const DYCUT='― 다른 기기에서 쓴 글 ―';
-function dyMerge(b,m,t){if(!m||!t)return m||t;if(m.k==='th'||t.k==='th')return thMerge(m,t);if(!m.s||!t.s)return(m.up||0)>=(t.up||0)?m:t;const at=(o,k,i)=>o?.s?.find(x=>x.t===k)?.f.find(x=>x.i===i)?.x||'',out=[];
+function dyMerge(b,m,t){if(!m||!t)return m||t;if(m.k==='th'||t.k==='th')return thMerge(m,t);if(m.k==='md'||t.k==='md')return mdMerge(m,t);if(!m.s||!t.s)return(m.up||0)>=(t.up||0)?m:t;const at=(o,k,i)=>o?.s?.find(x=>x.t===k)?.f.find(x=>x.i===i)?.x||'',out=[];
 for(const k of new Set([...m.s,...t.s].map(x=>x.t))){const a=m.s.find(x=>x.t===k)||t.s.find(x=>x.t===k),z=t.s.find(x=>x.t===k),fs=[...a.f,...(z?.f||[]).filter(f=>!a.f.some(g=>g.i===f.i))];
 out.push({...a,f:fs.map(f=>{const o=at(b,k,f.i),x=at(m,k,f.i),y=at(t,k,f.i);return{i:f.i,n:f.n,x:x===y||y===o?x:x===o?y:x.includes(y)?x:y.includes(x)?y:`${y}\n\n${DYCUT}\n${x}`}})})}
 const l=lkMerge(b,m,t),{l:_,...all}={...t,...m};return{...all,at:Math.min(m.at||1/0,t.at||1/0),s:out.filter(x=>x.f.some(f=>f.x.trim())),...(l.length?{l}:{})}}
@@ -2131,7 +2132,7 @@ const dyOpenBox=async(id,box,key=VK)=>box?dyOpen(key,id,box):null;
 const dyRun=new Set,dyTrack=p=>{dyRun.add(p);const end=()=>dyRun.delete(p);p.then(end,end);return p};
 async function dyIdle(){for(let i=0;i<60&&dyRun.size;i++)await Promise.race([Promise.allSettled([...dyRun]),new Promise(r=>setTimeout(r,100))])}
 /* lock, sign-out, another account: nothing readable stays in memory or on the page */
-function dyWipe(){VK=null;DT={};dyW=dyE=dyNew=dyNext=null;dyReady=false;dyPo='';lkM=lkE=lkV=null;thP=null;thMemo={};bkN++;bkFile=null;schQ='';clearTimeout(schT);close();$('m').innerHTML=''}
+function dyWipe(){VK=null;DT={};dyW=dyE=dyNew=dyNext=null;dyReady=false;dyPo='';lkM=lkE=lkV=null;thP=null;thMemo={};mdWipe();bkN++;bkFile=null;schQ='';clearTimeout(schT);close();$('m').innerHTML=''}
 /* seen = the sealed text the writer started from. If something newer arrived meanwhile, put the two together first */
 const dySave=(id,obj,seen,key=VK)=>dyTrack(dySave0(id,obj,seen,key));
 async function dySave0(id,obj,seen,key){if(!key)return false;const now=dyRow(id);if(now&&now.ct!==seen?.ct)obj=dyMerge(await dyOpenBox(id,seen,key).catch(()=>null),obj,await dyOpenBox(id,now,key));
@@ -2221,7 +2222,7 @@ if(canon(M.l||[])!==canon(w.o.l||[])){w.o.l=lkCopy(M.l);more=true}w.o.at=M.at||w
 function dyCommit(w,leave){if(!w)return Promise.resolve();if(leave)w.leave=1;clearTimeout(w.t);return w.run=w.run||(async()=>{await null;/* so that run is set before it can end */try{while(w.dirty&&VK){dySync(w);lkFollow(w);thFollow(w);const v=w.v,o=dyClean(w),row=dyRow(w.id);w.dirty=0;let ok=true;
 if(!o.s.length){if(row&&!w.leave){w.dirty=1;break}if(row){w.undo=w.b;ok=await dyDrop(w.id);if(ok){w.seen=null;w.b=null}}}
 else if(dySig(o)!==dySig(w.b)){w.undo=null;ok=await dySave(w.id,o,w.seen);if(ok){w.b=o;if(DT[w.id]?.o===o)w.seen=dyRow(w.id);else dySync(w)}}
-if(!ok){w.dirty=1;w.err=1;break}w.err=0;w.touched=1;w.cv=v;if(w.v===v)await dyDraft(w.id,null)}}catch(e){w.dirty=1;w.err=1;console.warn(e.code||e.message)}finally{w.run=null;w.leave=0;dyStat()}})()}
+if(!ok){w.dirty=1;w.err=1;break}w.err=0;w.touched=1;mdKick();w.cv=v;if(w.v===v)await dyDraft(w.id,null)}}catch(e){w.dirty=1;w.err=1;console.warn(e.code||e.message)}finally{w.run=null;w.leave=0;dyStat()}})()}
 const dyStatus=()=>{const w=dyW;if(!w)return'';return dyKept===w.id?'다른 기기에서 고친 글이 있어 지우지 않았어요':w.err?'저장하지 못했어요. 적은 내용을 복사해 두세요':w.dirty||w.run?'저장 중…':w.undo&&!dyRow(w.id)?'지웠어요 <button type="button" class="txt" data-a="dyback">되돌리기</button>':DQ[w.id]?dyOff||navigator.onLine===false?'이 기기에 저장됨 · 연결되면 올라가요':'저장 중…':w.touched?'저장됨':''};
 const dyStat=()=>{const e=$('dyst'),t=dyStatus();if(e&&e.innerHTML!==t)e.innerHTML=t};
 /* the box grows by itself: a hidden copy of the text holds the height, so nothing is measured or moved while typing */
@@ -2231,7 +2232,7 @@ document.addEventListener('focusout',e=>{if(e.target.matches?.('.dyta'))dyCommit
 for(const t of['visibilitychange','pagehide'])addEventListener(t,()=>{const w=dyW;if(w&&w.dirty&&VK&&(t==='pagehide'||document.hidden)){if(w.dr){w.dr=0;dyDraft(w.id,w)}dyCommit(w)}},true);
 /* leaving the page, signing out, locking: finish what is open first */
 async function dyFinish(){await dyIdle();const w=dyW;if(w){await dyCommit(w,1);if(w.dirty)await dyCommit(w,1)}for(let i=0;i<20&&Object.keys(DQ).length&&!dyOff&&navigator.onLine!==false;i++){push();await new Promise(r=>setTimeout(r,150))}}
-{const paint=draw;draw=function(){const y=scrollY,same=dyOn()&&$('dyst');if(!dyOn()&&dyW){dyCommit(dyW,1);dyW=null}paint();if(dyW&&tab!=='다이어리'&&!$('m').querySelector('.dyta')&&dyReady){dyCommit(dyW,1);dyW=null}$('m').querySelectorAll('.dyta').forEach(dyGrow);if(same)scrollTo(0,y)}}
+{const paint=draw;draw=function(){const y=scrollY,same=dyOn()&&$('dyst');if(!dyOn()&&dyW){dyCommit(dyW,1);dyW=null}paint();if(dyW&&tab!=='다이어리'&&!$('m').querySelector('.dyta')&&dyReady){dyCommit(dyW,1);dyW=null}$('m').querySelectorAll('.dyta').forEach(dyGrow);if(same)scrollTo(0,y);if(dyW)mdKick()}}
 /* never set up (no settings record at all) is not the same as having chosen no form */
 const dyPick='<button type="button" class="wide dypick" data-a="dyset">다이어리 양식 고르기!</button><div class="sub">양식은 설정에서 언제든 변경할 수 있어요.</div>';
 dyText=d=>{if(!ses||!dyAwake)return'';const P=isP(d),id=dId(d),first=!P&&!dyRow(setId()),H=P?pName(d):'일기';
@@ -2242,14 +2243,14 @@ if(box&&!DT[id].o)return head+shut_+'<div class="sub">이 일기는 열 수 없�
 if(first&&!box&&!(dyW?.d===d&&dyW.dirty)){if(dyW&&dyW.d!==d)dyCommit(dyW,1);return`<div class="dyt"><h2>일기</h2>${ib('unlock','일기 잠그기','data-a="dylock"','dylk')}</div>${dyPick}`}
 const w=dyDayOpen(d),one=w.o.s.length===1&&w.o.s[0].t==='free';
 if(lkM&&(lkM.d!==d||!w.o.s.some(s=>s.t===lkM.s)))lkM=null;const name=s=>DTP.find(t=>t.t===s.t)?.n||s.n,row=(t,a,b)=>`<div class="dyr">${t}${b<0?'':`<span class="lkbs">${lkHead(w.o.s[a],a,b)}${thHead(w.o.s[a],a,b)}</span>`}</div>`;
-return(P?'':lkBacks(d))+head+dyStatus()+shut_+(first?dyPick:'')+w.o.s.map((s,a)=>(P&&d.length===7?'':row(`<b class="dysn">${esc(name(s))}</b>`,a,s.f.length>1?-1:0))+s.f.map((f,b)=>{const pick=lkOver(s,b);return`${s.f.length>1?row(`<small class="dyfn">${esc(f.n)}</small>`,a,b):''}<div class="dyb ${one?'one':''} ${pick?'pick':''}" data-v="${esc(f.x)}"><textarea class="dyta" data-s="${a}" data-f="${b}" rows="1" maxlength="20000" aria-label="${esc(one?'일기':[name(s),f.n].filter(Boolean).join(' '))}" ${pick?'readonly tabindex="-1"':''}>${esc(f.x).replace(/^\n/,'\n\n')}</textarea>${pick}</div>${lkUnder(w.o,a,b)}${thUnder(a,b)}`}).join('')).join('')};
+return(P?'':lkBacks(d))+head+dyStatus()+shut_+(first?dyPick:'')+w.o.s.map((s,a)=>(P&&d.length===7?'':row(`<b class="dysn">${esc(name(s))}</b>`,a,s.f.length>1?-1:0))+s.f.map((f,b)=>{const pick=lkOver(s,b);return`${s.f.length>1?row(`<small class="dyfn">${esc(f.n)}</small>`,a,b):''}<div class="dyb ${one?'one':''} ${pick?'pick':''}" data-v="${esc(f.x)}"><textarea class="dyta" data-s="${a}" data-f="${b}" rows="1" maxlength="20000" aria-label="${esc(one?'일기':[name(s),f.n].filter(Boolean).join(' '))}" ${pick?'readonly tabindex="-1"':''}>${esc(f.x).replace(/^\n/,'\n\n')}</textarea>${pick}</div>${lkUnder(w.o,a,b)}${thUnder(a,b)}${mdSlot(a,b)}`}).join('')).join('')+mdInvite()};
 /* ---- 다이어리 설정 ---- */
 const dySettings=()=>dyGate(async()=>{if(dyE?.dirty)return dySetDraw();const c=dyCfg();dyE={list:JSON.parse(JSON.stringify(c.list)),cus:JSON.parse(JSON.stringify(c.cus)),keep:false};const e_=dyE;try{e_.keep=e_.kept=!!await Vault.trusted(ses.uid)}catch(e){}if(dyE===e_)dySetDraw()});
 const dyCyc=l=>l.c==='days'?[1,2,3,4,5,6,0].filter(w=>l.days.includes(w)).map(w=>WD[w]).join('·')||'요일마다':l.c==='last'?'매월 마지막 날':'매일';
 /* the same rows as routines and tasks: the box chooses, a tap on the name opens its menu, holding moves it */
 function dySetDraw(){const all=[...DTP,...dyE.cus],old=$('sh').hidden?0:$('sh').firstElementChild?.scrollTop||0,row=l=>{const t=all.find(a=>a.t===l.t);return`<div class="task"><button type="button" class="box ${l.on?'on':''}" data-a="dyon" data-t="${l.t}" aria-pressed="${!!l.on}" aria-label="${esc(t.n)} 쓰기">${l.on?'✓':''}</button><button type="button" class="plain grow" data-a="dytpl" data-t="${l.t}"><span class="nm">${esc(t.n)}</span>${l.on?`<br><span class="sub">${dyCyc(l)}</span>`:''}</button></div>`};
 sheet('다이어리 설정',`${sec('일기 양식')}<section class="vow dyv">${dyE.list.map(l=>l.on?drag_('dyt',l.t,row(l)):row(l)).join('')}</section><div class="sub dynote">고른 양식을 길게 누르면 순서를 바꿀 수 있어요. 저장을 눌러야 적용되고, 이미 쓴 일기는 그대로예요.</div><button type="button" class="wide" data-a="dycus">나만의 양식 만들기</button>
-${sec('일기 보안')}<section class="vow dyv"><label class="ck dykeep"><input type="checkbox" data-dykeep ${dyE.keep?'checked':''}><span>이 기기 기억하기</span></label></section><div class="sub dynote">끄면 앱을 새로 열 때마다 일기 비밀번호를 물어봐요.</div>
+${mdSet()}${sec('일기 보안')}<section class="vow dyv"><label class="ck dykeep"><input type="checkbox" data-dykeep ${dyE.keep?'checked':''}><span>이 기기 기억하기</span></label></section><div class="sub dynote">끄면 앱을 새로 열 때마다 일기 비밀번호를 물어봐요.</div>
 <button type="button" class="wide" data-a="dypw">일기 비밀번호 변경</button><button type="button" class="wide" data-a="dynewcode">복구 코드 재발급</button><button type="button" class="wide" data-a="dylock">지금 일기 잠그기</button><div class="sub" id="err" aria-live="polite"></div>`,'<button type="button" class="pill dark" data-a="dysave">저장</button>');$('sh').firstElementChild.scrollTop=old}
 /* changes wait in the window until 저장. Days already written are never touched by them */
 function dyPut(){const on=dyE.list.filter(l=>l.on),c=[...DTP,...dyE.cus],at=l=>c.findIndex(a=>a.t===l.t);dyE.list=[...on,...dyE.list.filter(l=>!l.on).sort((a,b)=>at(a)-at(b))];dyE.dirty=1;if(!$('sh').hidden)dySetDraw()}
@@ -2500,8 +2501,83 @@ thsrc:d=>{const t=thGet(d.id);if(!t)return;if(t.arc)return acts.rview({id:t.arc}
 thdrop:async(d,b)=>{if(armed!=='th'+d.id){armed='th'+d.id;b.textContent='일기는 그대로예요 · 한 번 더';return}armed='';const ties=thTies().filter(c=>c.a===d.id||c.b===d.id).map(c=>c.id);if(!thGet(d.id)||!await thEach('t',thAs(d.id),(l,i)=>l[i]={id:l[i].id,off:1,u:Date.now()})||!await thEach('c',ties,(c,i)=>c[i]={...c[i],off:1,u:Date.now()}))return thFail();close();draw()},
 thnew:()=>{if(!S.cats.includes('문장'))S.cats.push('문장');bpNew('arc',{c:'문장',pv:1,d:T})}});
 
+/* ===== 다시 만난 기억 (9-3). Under a box of the diary: up to three sentences from before - two near in meaning, one to stumble upon.
+   The model works in a worker on this phone (ddm-worker.js); only its own files are ever fetched, nothing is sent. Without it - not wanted, not loaded, broken - the diary is exactly what it was.
+   vectors: in memory while the diary is open, sealed in this phone's store (md:<me>:<month>), never on the server.
+   answers: one sealed row di:<me>:md = {k:'md', s first day, p:[{id,a,b,v,u}]}; v -1 = these two do not belong together, 0 = not now (on that page only, counts for nothing).
+   What was tied in 생각 is the yes; nothing is tied or named by itself ===== */
+const MD_NEAR=.52,MD_MIN=8,mdFlag=()=>'odv-md:'+ses.uid,mdWant=()=>{try{return localStorage.getItem(mdFlag())}catch(e){return'0'}},mdSetWant=v=>{try{localStorage.setItem(mdFlag(),v)}catch(e){}};
+let mdW=null,mdCalls={},mdNo_=0,mdV=new Map,mdDirty=new Set,mdRead=false,mdP=new Map,mdOpen_=new Map,mdShown=new Set,mdEp=0,mdBusy=false,mdAgain=false,mdT,mdRestT,mdSay='',mdFailAt=0,mdPoolMemo={};
+const mdNorm=x=>x.normalize('NFC').toLowerCase().replace(/[^0-9a-z가-힣ㄱ-ㅎㅏ-ㅣ]/g,''),mdKey=x=>hash(mdNorm(x)),mdPair=(a,b)=>a<b?a+'~'+b:b+'~'+a,mdDay=d=>isP(d)?dDay(d)>T?T:dDay(d):d;
+function mdRest(){clearTimeout(mdRestT);const w=mdW,c=mdCalls;mdW=null;mdCalls={};w?.terminate();w?.stop?.(new Error('rest'));for(const i in c)c[i][1](new Error('rest'))}
+/* lock, another person: the worker with every sentence it was given is thrown away whole */
+function mdWipe(){mdEp++;mdRest();clearTimeout(mdT);mdV=new Map;mdDirty=new Set;mdP=new Map;mdOpen_=new Map;mdShown=new Set;mdRead=false;mdBusy=mdAgain=false;mdPoolMemo={};mdSay=''}
+const mdAsk=(t,s)=>new Promise((ok,no)=>{const i=++mdNo_;mdCalls[i]=[ok,no];mdW.postMessage({t,s,i})});
+function mdStart(){if(mdW)return mdW.ready;const w=mdW=new Worker('ddm-worker.js');w.ready=new Promise((ok,no)=>{w.stop=no;w.onmessage=({data:m})=>{if(w!==mdW)return;if(m.i!==undefined){const c=mdCalls[m.i];delete mdCalls[m.i];return m.t==='fail'?c?.[1](new Error(m.m)):c?.[0](m.v)}
+if(m.t==='got')mdTell(`내려받는 중 ${Math.round(m.n/m.all*100)}%`);if(m.t==='making')mdTell('준비하는 중');if(m.t==='ready'){mdTell('');ok()}if(m.t==='fail')no(new Error(m.m))};w.onerror=e=>{e.preventDefault?.();no(new Error(e.message||'worker'));for(const i in mdCalls)mdCalls[i][1](new Error('worker'));mdCalls={}}});w.postMessage({t:'load'});return w.ready}
+const mdTell=t=>{mdSay=t;const e=$('mdst');if(e)e.textContent=mdStatus()},mdStatus=()=>mdWant()!=='1'?'이 기기 안에서만 찾아요. 처음 한 번 127MB를 내려받으니 와이파이에서 켜주세요.':mdSay||'이 기기 안에서만 찾고, 일기는 밖으로 보내지 않아요.';
+/* ---- what there is to meet again: every sentence of the diary and reviews, collected ones the diary no longer holds, 문장 records ---- */
+const mdFit=x=>mdNorm(x).length>=6&&/\S\s+\S/.test(x);
+function mdPool(){const at=Object.keys(DT).map(id=>DT[id].src).join()+S.arc.length;if(mdPoolMemo.at===at)return mdPoolMemo.l;const l=[],put=(x,o)=>{if(mdFit(x))l.push({x,k:mdKey(x),...o})};
+for(const id in DT){const d=dOf(id),o=DT[id].o;if(d&&o?.s)for(const s of o.s)for(const f of s.f)for(const x of lkLines(f.x))put(x,{d,s:s.t,f:f.i})}for(const t of thKept())if(!thHere(t))put(t.x,{d:t.d,th:t.id});for(const a of S.arc)if(a.w===0&&isText(a.c))put(a.n,{d:a.d,th:'arc:'+a.id,c:a.c});
+return(mdPoolMemo={at,l}).l}
+const mdDot=(a,b)=>{let s=0,p=0,q=0;for(let i=0;i<a.length;i++){s+=a[i]*b[i];p+=a[i]*a[i];q+=b[i]*b[i]}return s/Math.sqrt(p*q)};
+/* ---- vectors kept on this phone, sealed month by month ---- */
+const mdBox=m=>`md:${ses.uid}:${m}`,mdSid=m=>`md:${own()}:${m}`,b8=a=>btoa(String.fromCharCode(...new Uint8Array(a.buffer))),u8=s=>new Int8Array(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);
+async function mdLoad(key,ep){const ix=await kv('get',mdBox('ix'));for(const m of ix||[]){const box=await kv('get',mdBox(m));if(!box||ep!==mdEp)continue;try{const o=await Vault.open(key,own(),mdSid(m),box);if(ep!==mdEp)return;for(const k in o)mdV.set(k,u8(o[k]))}catch(e){}}if(ep===mdEp)mdRead=true}
+function mdSave(){const key=VK,uid_=ses?.uid,ep=mdEp;if(!key||!mdDirty.size)return;const by=new Map;for(const p of mdPool()){const m=thMon(p.d);if(mdDirty.has(m)&&mdV.has(p.k)){if(!by.has(m))by.set(m,{});by.get(m)[p.k]=b8(mdV.get(p.k))}}mdDirty=new Set;
+return dyTrack((async()=>{for(const[m,o]of by){const box=await Vault.seal(key,own(),mdSid(m),o);if(ses?.uid!==uid_||mdWant()!=='1')return;await kv('put',mdBox(m),box)}if(ses?.uid!==uid_)return;const ix=await kv('get',mdBox('ix'))||[];await kv('put',mdBox('ix'),[...new Set([...ix,...by.keys()])])})().catch(e=>console.warn('md',e.message)))}
+async function mdForget(uid_){for(const m of await kv('get',`md:${uid_}:ix`)||[])await kv('del',`md:${uid_}:${m}`);await kv('del',`md:${uid_}:ix`)}
+/* ---- the work: this page first, then the rest, newest first. Stops when the phone is put away ---- */
+function mdKick(ms=1500){clearTimeout(mdT);if(!ses||!VK||!dyReady||mdWant()!=='1'||!dyOn()||document.hidden)return;mdT=setTimeout(mdRun,ms)}
+async function mdVec(x,d,ep){const k=mdKey(x);if(mdV.has(k))return mdV.get(k);await mdStart();if(ep!==mdEp)return;const v=await mdAsk('emb',x);if(ep!==mdEp)return;let m=0;for(const q of v)m=Math.max(m,Math.abs(q));const r=Int8Array.from(v,q=>Math.round(q*127/m));mdV.set(k,r);mdDirty.add(thMon(d));return r}
+async function mdRun(){if(mdBusy){mdAgain=true;return}if(!VK||Date.now()-mdFailAt<6e5)return;mdBusy=true;const ep=mdEp,on=()=>ep===mdEp&&!document.hidden&&mdWant()==='1';try{if(!mdRead)await mdLoad(VK,ep);if(!on())return;
+const w=dyW,here=()=>w&&w===dyW?w.o.s.flatMap(s=>s.f.flatMap(f=>lkLines(f.x).filter(mdFit))):[];for(const x of here().slice(-60)){await mdVec(x,w.d,ep);if(!on())return}mdFind();
+let n=0;for(const p of[...mdPool()].sort((a,b)=>b.d.localeCompare(a.d))){if(mdV.has(p.k))continue;await mdVec(p.x,p.d,ep);if(!on())return;if(++n%50===0){mdFind();mdSave()}if(mdAgain){mdAgain=false;for(const x of here())if(!mdV.has(mdKey(x)))await mdVec(x,w.d,ep);if(!on())return;mdFind()}}
+if(n)mdFind();clearTimeout(mdRestT);mdRestT=setTimeout(mdRest,45000)}
+catch(e){if(ep===mdEp&&e.message!=='rest'){console.warn('md',e.message);mdFailAt=Date.now();mdRest();mdTell('지금은 쓸 수 없어요. 일기는 그대로 쓸 수 있어요.')}}finally{if(ep===mdEp){mdBusy=false;mdSave();if(mdAgain){mdAgain=false;mdKick(300)}}}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)mdRest();else mdKick()});
+/* ---- choosing ---- */
+const mdRow=()=>DT[dId('md')]?.o||{k:'md',s:'',p:[]},mdMerge=(m,t)=>({k:'md',s:[m.s,t.s].filter(Boolean).sort()[0]||'',up:Math.max(m.up||0,t.up||0),p:thJoin(m.p,t.p)}),mdFresh=()=>{const s=mdRow().s;return!s||add(s,30)>=T};
+let mdQ=Promise.resolve();
+const mdPut=(change,key=VK)=>dyTrack(mdQ=mdQ.catch(()=>{}).then(async()=>{if(!key||!ses)return false;const id=dId('md'),row=dyRow(id),o=row?JSON.parse(JSON.stringify(DT[id]?.src===row.ct&&DT[id].o||await dyOpen(key,id,row))):{k:'md',s:T,p:[]};change(o);const old=add(T,-60);o.p=o.p.filter(p=>p.v||p.d>=old);o.up=Date.now();return dySave0(id,o,row,key)}).catch(e=>{console.warn(e.code||e.message);return false}));
+/* a taste, not a rule: a pair much like one that was tied goes up a little, like one that was refused down a little. The sentences themselves are never marked */
+function mdTaste(){const l=[],say=(a,b,v)=>{const x=mdV.get(a),y=mdV.get(b);if(x&&y)l.push([x,y,v])},k=thKept();for(const c of thTies().slice(-60)){const a=thGet(c.a,k),b=thGet(c.b,k);if(a&&b)say(mdKey(a.x),mdKey(b.x),1)}for(const p of mdRow().p.filter(p=>p.v<0).slice(-60))say(p.a,p.b,-1);
+return(q,c)=>{let up=0,down=0;for(const[a,b,v]of l){const s=Math.max(Math.min(mdDot(q,a),mdDot(c,b)),Math.min(mdDot(q,b),mdDot(c,a))),g=Math.max(0,(s-.5)*2);if(v>0)up=Math.max(up,g);else down=Math.max(down,g)}return .1*up-.14*down}}
+function mdFind(rnd=Math.random){const w=dyW;if(!w||!VK)return;const day_=mdDay(w.d),past=mdPool().filter(p=>mdDay(p.d)<day_&&mdV.has(p.k)),taste=mdTaste(),tied=new Set,kept=thKept();for(const c of thTies()){const a=thGet(c.a,kept),b=thGet(c.b,kept);if(a&&b)tied.add(mdPair(mdKey(a.x),mdKey(b.x)))}
+const shut=new Set(mdRow().p.filter(p=>p.v<0||p.d===w.d).map(p=>mdPair(p.a,p.b))),used=new Set;
+w.o.s.forEach(s=>s.f.forEach(f=>{const at=`${w.d}|${s.t}|${f.i}`,lines=lkLines(f.x).filter(mdFit),sig=lines.join('\n'),had=mdP.get(at);/* chosen while only part had been read: chosen again when more is - not once it was opened or answered */
+if(had?.sig===sig&&(had.done||had.l.length&&(had.n===past.length||mdOpen_.get(at)?.on))){had.l.forEach(c=>used.add(c.k));return}let best=null;
+for(const x of lines.slice(-30)){const k=mdKey(x),q=mdV.get(k);if(!q)continue;const seen_=new Set([k]),l=[];for(const p of past){if(seen_.has(p.k)||used.has(p.k))continue;seen_.add(p.k);const pair=mdPair(k,p.k);if(tied.has(pair)||shut.has(pair))continue;const v=mdV.get(p.k),c=mdDot(q,v);const r=c+taste(q,v);l.push({...p,v,c,r,o:r-(mdShown.has(p.k)?.03:0)})}/* seen a moment ago: a little later in the order, no less fit */
+l.sort((a,b)=>b.o-a.o);const near=[];for(const p of l){if(near.length===2)break;if(p.r>=MD_NEAR&&p.c>=MD_NEAR-.05&&!near.some(n=>mdDot(n.v,p.v)>.92))near.push(p)}if(near.length&&(!best||near[0].r>best.near[0].r))best={x,k,near,l}}
+if(!best){mdP.set(at,{sig,n:past.length,l:[]});return}const pick=best.near.slice(),rest=best.l.filter(p=>!pick.includes(p)&&!mdShown.has(p.k));
+/* the third: now and then anything at all, else something old, else something only faintly alike */
+if(rest.length>=MD_MIN&&rnd()<(mdFresh()?1:.6)){const r=rnd(),old=[...rest].sort((a,b)=>mdDay(a.d).localeCompare(mdDay(b.d))).slice(0,Math.ceil(rest.length/3)),faint=rest.filter(p=>p.c<MD_NEAR&&p.c>=.2),from=r<.2||!faint.length?rest:r<.6?old:faint;pick.push(from[Math.floor(rnd()*from.length)])}
+pick.forEach(p=>used.add(p.k));mdP.set(at,{sig,n:past.length,x:best.x,q:best.k,s:s.t,f:f.i,many:lines.length>1,l:pick.map(({v,c,r,o,...p})=>p)})}));mdPaint()}
+/* ---- on the page: closed, under the box it speaks of ---- */
+const mdFrom=p=>p.c||(isP(p.d)?pName(p.d):'일기');
+function mdHtml(at){const g=mdP.get(at);if(!g?.l.length)return'';const o=mdOpen_.get(at)||{},k=o.k??(mdFresh()?g.l[0].k:'');
+return`<details class="plask th md" data-at="${esc(at)}" ${o.on?'open':''}><summary>다시 만난 기억 ${g.l.length}개</summary>${g.many?`<div class="sub mdq">${esc(g.x)}</div>`:''}${g.l.map(p=>lnRow(`data-a="mdmore" data-at="${esc(at)}" data-k="${p.k}" aria-expanded="${k===p.k}"`,esc(p.x),`${mdFrom(p)}${isP(p.d)?'':' · '+bulkWhen(p.d)}`)+(k===p.k?`<div class="mdf">${[['mdyes','생각 연결'],['mdno','관련 없어요'],['mdskip','건너뛰기']].map(([a,t])=>`<button type="button" class="txt" data-a="${a}" data-at="${esc(at)}" data-k="${p.k}">${t}</button>`).join('')}<span class="grow"></span><button type="button" class="txt" data-a="mdsrc" data-at="${esc(at)}" data-k="${p.k}">원문</button></div>`:'')).join('')}</details>`}
+const mdSlot=(a,b)=>{const at=`${dyW.d}|${dyW.o.s[a].t}|${dyW.o.s[a].f[b].i}`;return`<div class="mdb" data-at="${esc(at)}">${mdWant()==='1'?mdHtml(at):''}</div>`};
+function mdPaint(){document.querySelectorAll('#m .mdb').forEach(e=>{const h=mdWant()==='1'?mdHtml(e.dataset.at):'';if(e.mdh!==h){e.innerHTML=h;e.mdh=h}})}
+document.addEventListener('toggle',e=>{const t=e.target;if(!t.matches?.('.md'))return;const at=t.dataset.at,o=mdOpen_.get(at)||{};mdOpen_.set(at,{...o,on:t.open});if(t.open)mdP.get(at)?.l.forEach(p=>mdShown.add(p.k))},true);
+/* asked once, when there is something to meet */
+const mdInvite=()=>mdWant()===null&&dyW?.d===T&&mdPool().filter(p=>mdDay(p.d)<T).length>=MD_MIN?`<div class="row mdinv"><span class="sub grow">지난 일기에서 닮은 기억을 찾아드릴까요? 처음 한 번 127MB를 내려받아요.</span><button type="button" class="txt" data-a="mdon">켜기</button><button type="button" class="txt" data-a="mdoff">괜찮아요</button></div>`:'';
+const mdSet=()=>`${sec('다시 만난 기억')}<section class="vow dyv"><label class="ck dykeep"><input type="checkbox" data-mdon ${mdWant()==='1'?'checked':''}><span>지난 기억 찾아주기</span></label></section><div class="sub dynote"><span id="mdst">${mdStatus()}</span>${mdWant()==='1'?'<br>의미 분석 모델: ko-sroberta-multitask-mrl (jhgan), CC BY-SA 4.0':''}</div>`;
+async function mdSwitch(on){if(on){mdSetWant('1');mdFailAt=0;if(!dyRow(dId('md')))mdPut(()=>{});mdKick(200)}else{const u=ses.uid;mdSetWant('0');mdWipe();await mdForget(u);try{await caches.delete('ddm')}catch(e){}}mdPaint()}
+document.addEventListener('change',e=>{if(e.target.matches?.('[data-mdon]'))mdSwitch(e.target.checked).then(()=>mdTell(mdSay))});
+const mdTake=d=>{const g=mdP.get(d.at);return[g,g?.l.find(p=>p.k===d.k)]},mdGone=(d,g)=>{g.l=g.l.filter(p=>p.k!==d.k);g.done=1;const o=mdOpen_.get(d.at)||{};mdOpen_.set(d.at,{on:o.on});mdPaint()};
+/* the sentence as a thought: the one it already is, or collected now, the same way as by hand */
+async function mdKeep(p){if(p.th)return p.th;const n={d:p.d,s:p.s,f:p.f,x:p.x,u:Date.now()},k=thId(n),have=thKept().find(t=>thId(t)===k);if(have)return have.id;let id=k;const ok=await thPut(thMon(p.d),o=>{const i=o.t.findIndex(t=>t.id===k);if(i<0)o.t.push({id:k,...n});else if(o.t[i].off)o.t[i]={id:k,...n};else if(thId(o.t[i])!==k)o.t.push({id:id=k+'-'+uid(),...n})});return ok?id:''}
+Object.assign(acts,{mdon:()=>{mdSwitch(true);draw()},mdoff:()=>{mdSetWant('0');draw()},
+mdmore:d=>{const o=mdOpen_.get(d.at)||{},g=mdP.get(d.at);if(!g)return;const now=o.k??(mdFresh()?g.l[0]?.k:'');mdOpen_.set(d.at,{...o,on:true,k:now===d.k?'':d.k});mdPaint()},
+mdyes:async(d,b)=>{const[g,p]=mdTake(d),ep=mdEp;if(!p||b?.disabled)return;if(b)b.disabled=true;const a=await mdKeep({d:dyW.d,s:g.s,f:g.f,x:g.x}),c=a&&await mdKeep(p),ok=c&&(a===c||thOf(a).some(x=>x.t.id===c)||await thPut(T.slice(0,7),o=>o.c.push({id:uid(),a,b:c,u:Date.now()})));if(ep!==mdEp)return;if(!ok){if(b)b.disabled=false;return thFail()}mdGone(d,g);draw()},
+mdno:async d=>{const[g,p]=mdTake(d),ep=mdEp;if(!p)return;const id=mdPair(g.q,p.k),q=g.q;mdGone(d,g);if(!await mdPut(o=>{o.p=o.p.filter(x=>x.id!==id);o.p.push({id,a:q,b:p.k,v:-1,u:Date.now()})})&&ep===mdEp)thFail()},
+mdskip:d=>{const[g,p]=mdTake(d);if(!p)return;const id=`${dyW.d}:${mdPair(g.q,p.k)}`,q=g.q,day_=dyW.d;mdGone(d,g);mdPut(o=>{o.p=o.p.filter(x=>x.id!==id);o.p.push({id,a:q,b:p.k,v:0,d:day_,u:Date.now()})})},
+mdsrc:d=>{const[,p]=mdTake(d);if(p)p.th?.startsWith('arc:')?acts.rview({id:p.th.slice(4)}):p.th?thSheet(p.th):acts.schday({d:p.d})}});
+
 /* ===== server sync ===== */
-const VER='0552f6';
+const VER='cea61c';
 const URL_='https://fake.invalid',PK='test';
 let pulledOnce=false,ses=null,R={},PH={},IDS=[],cursor='',ready=false,pushing=false,again=false,lastFull=0,pushT,pend0={};
 const kv=(mode,k,v)=>new Promise(res=>{if(!db)return res();try{const t=db.transaction('kv',mode==='get'?'readonly':'readwrite',String(k).startsWith('dyd')?{durability:'strict'}:{}),o=t.objectStore('kv'),q=mode==='get'?o.get(k):mode==='del'?o.delete(k):o.put(v,k);t.oncomplete=()=>res(q.result);t.onerror=t.onabort=()=>res()}catch(e){res()}});
@@ -2717,7 +2793,7 @@ const KOR=m=>/Invalid login/i.test(m)?'이메일이나 비밀번호가 맞지 �
 const gate=html=>{$('n').innerHTML='';$('n').hidden=true;$('m').innerHTML=`<h1 style="margin-top:40px">our days ☁️</h1>${html}<div class="sub" id="aerr" role="alert"></div>`};
 const loginView=()=>gate(`<form id="login">${inp('이메일','email','','email','required autocomplete="email"')}${inp('비밀번호 (6자 이상)','password','','password','required minlength="6" autocomplete="current-password"')}<button class="pri wide" value="in">로그인</button><button class="wide" value="up">처음이에요 · 가입하기</button></form><button type="button" class="wide" id="forgot">비밀번호를 잊었어요</button>`);
 const joinView=()=>gate(`<form id="join">${inp('초대 코드','code','','text','required autocapitalize="none" autocorrect="off"')}${inp('내 이름','n','','text','required maxlength="10"')}<label class="f">내 색</label>${swatch('c',COL[Math.floor(Math.random()*8)])}<button class="pri wide">들어가기</button></form><button class="wide" id="out">다른 계정으로 로그인</button>`);
-async function logout(){if(ready)await dyFinish();if(ready&&(Object.keys(diff()).length||Object.keys(DQ).length||Object.keys(DR).length>1)&&!confirm('아직 서버에 올리지 못한 기록이 있어요. 로그아웃하면 이 기기에서 사라져요. 그래도 로그아웃할까요?'))return;const uid_=ses.uid;dyWipe();try{await Vault.only('')}catch(e){alert('이 기기의 일기 열쇠를 지우지 못했어요. 브라우저 설정에서 이 사이트의 데이터를 지워주세요.')}setSes(null);for(const k of['live','ph','dyd','dyd:'+uid_,'dyq:'+uid_])await kv('del',k);location.reload()}
+async function logout(){if(ready)await dyFinish();if(ready&&(Object.keys(diff()).length||Object.keys(DQ).length||Object.keys(DR).length>1)&&!confirm('아직 서버에 올리지 못한 기록이 있어요. 로그아웃하면 이 기기에서 사라져요. 그래도 로그아웃할까요?'))return;const uid_=ses.uid;dyWipe();await mdForget(uid_);try{await Vault.only('')}catch(e){alert('이 기기의 일기 열쇠를 지우지 못했어요. 브라우저 설정에서 이 사이트의 데이터를 지워주세요.')}setSes(null);for(const k of['live','ph','dyd','dyd:'+uid_,'dyq:'+uid_])await kv('del',k);location.reload()}
 document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='login'&&f.id!=='join')return;e.preventDefault();const v=Object.fromEntries(new FormData(f)),err=m=>{$('aerr').textContent=m};err('잠시만요…');
 try{if(f.id==='login'){const up_=e.submitter?.value==='up',j=await auth(up_?'signup':'token?grant_type=password',{email:v.email.trim(),password:v.password});if(!j.access_token)return err('이메일 확인이 켜져 있어요. Supabase에서 Confirm email을 끄고 다시 해주세요.');keep(j);await enter()}
 else{await api('rpc/join_group',{method:'POST',body:JSON.stringify({invite:v.code.trim().toLowerCase()})});joining={n:v.n.trim(),c:v.c};await enter()}}catch(x){err(KOR(x.message))}});
@@ -2766,5 +2842,12 @@ if(!ses)return loginView();enter().catch(e=>{if(e.status===401){setSes(null);log
 const seed_=setInterval(()=>{if(typeof ready==='undefined'||!ready)return;clearInterval(seed_);if(localStorage.getItem('odv-seeded'))return;localStorage.setItem('odv-seeded','1');
 const L=[...Array(40).keys()].map(k=>add(T,-39+k));S.vows.push({id:'v1',w:0,n:'건강 (나만 보기 시험)',pv:1},{id:'v2',w:0,n:'생활 (시험)',pv:0});S.goals.push({id:'g1',w:0,p:'v1',n:'산책 (시험)',k:'daily',s:add(T,-39),e:'',pv:0,log:[...L]});
 S.ch.push({id:'c1',n:'미라클 (시험)',who:[0,1],s:add(T,-12),e:add(T,-1),k:'daily',fine:0,photo:0,log:{0:Object.fromEntries(L.slice(-12,-1).map(d=>[d,{t:'06:00',ok:1,src:''}])),1:{}}});S.todos.push({id:'r1',w:0,n:'모닝루틴 (시험)',r:'daily',d:add(T,-39),pv:0,log:[...L]},{id:'r2',w:0,n:'스트레칭 (시험)',r:'daily',d:add(T,-4),pv:0,log:L.slice(-4)});S.ch.push({id:'c2',n:'혼자 독서 (시험)',who:[0],s:add(T,-33),e:add(T,-1),k:'daily',fine:0,photo:0,log:{0:Object.fromEntries(L.slice(-34,-1).map(d=>[d,{t:'22:00',ok:1,src:''}]))}});done()},300);
+</script>
+<script>
+/* only in the test version: invented days to meet again */
+addEventListener('load',()=>{const b=document.createElement('button');b.textContent='지난 일기 채우기';b.style.cssText='font:inherit;margin-left:8px;color:#111';document.body.firstElementChild.append(b);b.onclick=async()=>{if(!VK||!dyReady)return pop('일기를 먼저 열어주세요','<div>다이어리 탭에서 일기 비밀번호를 만들거나 연 다음 다시 눌러주세요.</div>');b.disabled=true;
+const X=['혼자 걷는 시간이 좋았다. 이어폰도 빼고 그냥 걸었다.','아무도 없는 카페에서 책을 읽으니 마음이 편해졌다.','퇴근하고 헬스장에 들렀다. 몸은 무거웠는데 나올 땐 개운했다.','엄마가 싸 준 반찬을 먹다가 울컥했다.','상사에게 또 혼나서 자존심이 상했다.','이번 달도 카드값이 너무 많이 나왔다. 배달을 줄여야겠다.','친구와 사소한 일로 다퉜다. 먼저 사과할까 하다가 그만뒀다.','방을 치우니 머릿속도 맑아졌다.','열이 나서 하루 종일 누워 있었다. 아플 때 곁에 아무도 없어서 서러웠다.','발표를 무사히 마쳐서 스스로가 대견했다.','비 냄새가 좋아서 창문을 열어 뒀다.','새벽까지 뒤척이다 겨우 잠들었다.','남들은 앞서가는데 나만 멈춰 있는 것 같다.','책을 펼치기 전에 할 일을 계속 덧붙이는 버릇이 있다.','낯선 골목을 헤매다 좋은 식당을 찾았다.','답장 하나에 하루 기분이 오르내린다.','거절하는 법을 조금씩 배우고 있다.','말없이 기다려 준 친구가 고마웠다.','일을 그만두고 싶다는 생각이 자꾸 든다.','노을이 예뻐서 가던 길을 멈췄다.'];
+for(let i=0;i<X.length;i++){const d=add(T,-3-i*11),id=dId(d);if(!dyRow(id))await dySave(id,{v:1,at:Date.now(),up:Date.now(),s:[{t:'free',n:'하루 일기',f:[{i:'0',n:'',x:X[i]}]}]},null)}
+if(!dyRow(dId(add(T,-365))))await dySave(dId(add(T,-365)),{v:1,at:Date.now(),up:Date.now(),s:[{t:'free',n:'하루 일기',f:[{i:'0',n:'',x:'새해 첫날이라 가족과 떡국을 먹었다. 올해는 덜 미루고 싶다.'}]}]},null);b.disabled=false;dyW=null;tab='다이어리';dyD=T;draw();pop('채웠어요','<div>지어낸 지난 일기 21일을 넣었어요. 오늘 일기 아래에서 ‘켜기’를 누르고, 예를 들어 이렇게 써보세요.</div><div>아무와도 말하지 않는 하루가 좋았다.</div>')}});
 </script>
 </body></html>
