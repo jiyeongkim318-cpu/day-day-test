@@ -287,6 +287,12 @@ html.kbd #sh:not(:has(>.st))::after{content:'';position:absolute;top:100%;left:5
 /* month and week arrows, and the months they turn */
 :is(.tnav,.dp-m,#m .head,#pop .head)>button[data-a],.dp-m>button{font-size:24px!important;min-width:44px;min-height:44px;padding:0;border:0;background:none;line-height:1}:is(.tnav,.dp-m,#pop .head)>b{font-size:var(--t-h)}
 #sh>div:not(.st) form .gc div.f:has(>.btn){position:relative}#sh .gc div.f>.btn{float:right;border:0;background:none;padding:0;min-height:0;color:var(--sub)}
+/* 생각 지도: always night, whatever the phone's colours are */
+#m .skc{position:relative;display:block;width:100%;height:150px;margin:12px 0 4px;padding:0;border:0;border-radius:var(--r-b);overflow:hidden;background:#0d1233}.skc canvas{display:block;width:100%;height:100%}.skc span{position:absolute;left:14px;bottom:10px;color:#eef2ff;font-size:var(--t-note)}
+#sky{position:fixed;inset:0;z-index:1;background:#0d1233;color:#eef2ff;overflow:hidden;overscroll-behavior:none}#sky canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none}
+#sky button{border:0;background:none;color:inherit;font:inherit;padding:0;min-height:44px;text-align:left}.sky-h{position:absolute;inset:0 0 auto;padding:calc(env(safe-area-inset-top) + 4px) var(--gut) 0;display:flex;align-items:center;justify-content:space-between;pointer-events:none}.sky-h button{pointer-events:auto;font-size:var(--t-b)!important;min-width:64px}.sky-h button:last-child{text-align:right!important}.sky-h b{font-size:var(--t-h)}
+.sky-f{position:absolute;inset:auto 0 0;padding:0 var(--gut) calc(env(safe-area-inset-bottom) + 12px);pointer-events:none}#skyi{pointer-events:auto}#skyi:not(:empty){background:#0a0e29e0;border-radius:var(--r-b);padding:6px 14px 2px;margin-bottom:8px}#skyi .plain{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;width:100%;min-height:0;padding:6px 0 0;font-size:15px;line-height:1.5;overflow-wrap:anywhere}.sky-r{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:var(--t-note);color:#aab4dc}#sky .sky-r button{color:#eef2ff;flex:none}
+.sky-k{display:flex;justify-content:flex-end;align-items:center;gap:5px;font-size:var(--t-key);color:#aab4dc}.sky-k i{width:5px;height:5px;background:currentColor;margin-left:8px}
 #net{text-align:center;padding:6px 12px;background:var(--soft)}nav[hidden]{display:none}body{padding-top:env(safe-area-inset-top)}
 </style></head><body>
 <div id="net" class="sub" role="status" hidden></div><main id="m"></main><nav id="n"></nav><div id="sh" hidden role="dialog" aria-modal="true"></div><div id="pop" hidden role="dialog" aria-modal="true"></div>
@@ -1797,7 +1803,7 @@ function optSheet(note=''){sheet('상태 편집',`<div class="grp">${S.opts.map(
 <form class="row" data-f="opt"><input name="n" placeholder="옵션 추가 (예: 🏃 운동 중)" required><button class="ib" aria-label="옵션 추가"><svg viewBox="0 0 24 24"><path d="${IC.plus}"/></svg></button></form><div class="sub" aria-live="polite">${note}</div><button type="button" class="wide" data-a="optdone">완료</button>`)}
 function statusSheet(){sheet('지금 내 상태',`<div class="opthd"><button type="button" class="addopt" data-a="optedit">편집</button></div><div class="chips">${S.opts.map((o,i)=>`<button data-a="opt" data-i="${i}" class="${o===draft.st?'on':''}">${esc(o)}</button>`).join('')}</div>
 <form data-f="status"><label class="f">현재 위치<select name="loc" id="loc">${['',...new Set(['집','회사','카페','헬스장','기타',...(draft.loc?[draft.loc]:[])])].map(o=>`<option value="${esc(o)}" ${o===(draft.loc||'')?'selected':''}>${esc(o)||'표시 안 함'}</option>`).join('')}</select></label>${inp('지금 드는 생각','th',draft.th,'text','maxlength="60" id="th"')}<button class="pri wide">저장</button></form>`)}
-function profSheet(){const p=S.p[0];sheet('프로필',`<div class="row">${av(0)}<input data-name="0" value="${esc(p.n)}" aria-label="내 이름" maxlength="10"><label class="btn" style="flex:none">사진<input type="file" accept="image/*" data-up="face" data-i="0"></label></div>${swatch('col0',p.c,'data-color="0"')}${S.p.slice(1).map((q,i)=>`<div class="row">${av(i+1)}<span>${esc(q.n)}</span></div>`).join('')}<button type="button" class="wide" data-a="dyset">다이어리 설정</button><button type="button" class="wide" id="acct">계정 · 비밀번호</button><button class="wide" data-a="logout">로그아웃</button><div class="sub">버전 cea61c</div>`)}
+function profSheet(){const p=S.p[0];sheet('프로필',`<div class="row">${av(0)}<input data-name="0" value="${esc(p.n)}" aria-label="내 이름" maxlength="10"><label class="btn" style="flex:none">사진<input type="file" accept="image/*" data-up="face" data-i="0"></label></div>${swatch('col0',p.c,'data-color="0"')}${S.p.slice(1).map((q,i)=>`<div class="row">${av(i+1)}<span>${esc(q.n)}</span></div>`).join('')}<button type="button" class="wide" data-a="dyset">다이어리 설정</button><button type="button" class="wide" id="acct">계정 · 비밀번호</button><button class="wide" data-a="logout">로그아웃</button><div class="sub">버전 9a1104</div>`)}
 function catSheet(note=''){sheet('카테고리',`<div class="grp">${S.cats.map((c,i)=>`<button type="button" class="li" data-a="cedit" data-i="${i}" aria-label="${esc(c)} 수정"><span class="grow">${esc(c)}</span><span class="sub">${penI()}</span></button>`).join('')}</div><button type="button" class="grp li" data-a="cedit" data-i="-1">＋ 새 항목 추가</button><div class="sub" aria-live="polite">${note||'삭제해도 남긴 기록은 지워지지 않아요.'}</div>`)}
 let timer;
 const live=()=>S.stories.filter(s=>Date.now()-s.at<864e5),of=i=>live().filter(s=>s.w===i).sort((a,b)=>a.at-b.at);
@@ -2132,7 +2138,7 @@ const dyOpenBox=async(id,box,key=VK)=>box?dyOpen(key,id,box):null;
 const dyRun=new Set,dyTrack=p=>{dyRun.add(p);const end=()=>dyRun.delete(p);p.then(end,end);return p};
 async function dyIdle(){for(let i=0;i<60&&dyRun.size;i++)await Promise.race([Promise.allSettled([...dyRun]),new Promise(r=>setTimeout(r,100))])}
 /* lock, sign-out, another account: nothing readable stays in memory or on the page */
-function dyWipe(){VK=null;DT={};dyW=dyE=dyNew=dyNext=null;dyReady=false;dyPo='';lkM=lkE=lkV=null;thP=null;thMemo={};mdWipe();bkN++;bkFile=null;schQ='';clearTimeout(schT);close();$('m').innerHTML=''}
+function dyWipe(){VK=null;DT={};dyW=dyE=dyNew=dyNext=null;dyReady=false;dyPo='';lkM=lkE=lkV=null;thP=null;thMemo={};mdWipe();skWipe();bkN++;bkFile=null;schQ='';clearTimeout(schT);close();$('m').innerHTML=''}
 /* seen = the sealed text the writer started from. If something newer arrived meanwhile, put the two together first */
 const dySave=(id,obj,seen,key=VK)=>dyTrack(dySave0(id,obj,seen,key));
 async function dySave0(id,obj,seen,key){if(!key)return false;const now=dyRow(id);if(now&&now.ct!==seen?.ct)obj=dyMerge(await dyOpenBox(id,seen,key).catch(()=>null),obj,await dyOpenBox(id,now,key));
@@ -2482,7 +2488,7 @@ async function thSave(){const M=lkM;if(!M?.th||M.busy||!M.c.length)return;M.busy
 /* ---- 아카이브 · 생각 ---- */
 let thK='';
 function thView(){const lock=!VK&&R[vkId()],l=thAll(),ks=[...new Set(l.map(t=>t.arc?t.c:'일기와 회고'))];if(thK&&!ks.includes(thK))thK='';const on=l.filter(t=>!thK||(t.arc?t.c:'일기와 회고')===thK).sort((a,b)=>thDay(b).localeCompare(thDay(a))),m=new Map;on.forEach(t=>{const k=thDay(t).slice(0,7);m.set(k,[...(m.get(k)||[]),t])});const n=new Map;thTies().forEach(c=>[c.a,c.b].forEach(x=>n.set(x,(n.get(x)||0)+1)));
-return`${ks.length>1?`<div class="fbar">${fsel('data-thk','출처',[['','모든 생각'],...ks.map(k=>[k,k])],thK)}</div>`:''}${lock?'<button type="button" class="txt thl" data-a="thlock">일기에서 고른 생각은 잠겨 있어요 · 열기</button>':''}${[...m].map(([k,r])=>lnGroup(colMon(k),r.map(t=>lnRow(`data-a="thview" data-id="${t.id}"`,esc(t.x),[thFrom(t),isP(t.d)?'':dyMd(t.d),n.get(t.id)?`연결 ${thOf(t.id).length}`:''].filter(Boolean).join(' · '))).join(''))).join('')||(lock?'':'<div class="sub ln-no">일기에서 ‘생각 연결’을 눌러 문장을 고르면 여기에 모여요</div>')}`}
+return`${ks.length>1?`<div class="fbar">${fsel('data-thk','출처',[['','모든 생각'],...ks.map(k=>[k,k])],thK)}</div>`:''}${skCard(l)}${lock?'<button type="button" class="txt thl" data-a="thlock">일기에서 고른 생각은 잠겨 있어요 · 열기</button>':''}${[...m].map(([k,r])=>lnGroup(colMon(k),r.map(t=>lnRow(`data-a="thview" data-id="${t.id}"`,esc(t.x),[thFrom(t),isP(t.d)?'':dyMd(t.d),n.get(t.id)?`연결 ${thOf(t.id).length}`:''].filter(Boolean).join(' · '))).join(''))).join('')||(lock?'':'<div class="sub ln-no">일기에서 ‘생각 연결’을 눌러 문장을 고르면 여기에 모여요</div>')}`}
 /* ---- one thought ---- */
 function thSheet(id){const t=thGet(id);if(!t)return close();const l=thOf(id);sheet('생각',`<div class="thx">${esc(t.x)}</div><div class="sub">${thFrom(t)}${isP(t.d)?'':' · '+bulkWhen(t.d)}${thHere(t)?'':' · 일기에는 남아 있지 않은 문장'}</div>${l.length?sec('연결한 생각'):''}${l.map(({t:q})=>`<div class="thr">${lnRow(`data-a="thview" data-id="${q.id}"`,esc(q.x),`${thFrom(q)}${isP(q.d)?'':' · '+dyMd(q.d)}`)}<button type="button" class="txt" data-a="thcut" data-id="${id}" data-to="${q.id}">연결 해제</button></div>`).join('')}<div class="opts">${opt_('thpick',`data-id="${id}"`,'다른 생각 연결')}${thHere(t)?opt_('thsrc',`data-id="${id}"`,t.arc?'기록 보기':'원문 보기'):''}${t.arc?'':opt_('thdrop',`data-id="${id}"`,'생각에서 빼기','danger')}</div>`)}
 let thP=null;
@@ -2497,7 +2503,7 @@ thadd:d=>{const s=dyW.o.s[+d.s],f=s.f[+d.f];if(lkHere(s,f)&&lkM.th){lkM=null;ret
 thlock:()=>dyGate(()=>{close();draw()}),thview:d=>thSheet(d.id),thopen:d=>{pclose();dyGate(()=>thSheet(d.id))},thpick:d=>thPick(d.id),
 thtie:async(d,b)=>{const P=thP;if(!P||b.disabled)return;if(!P.on.size)return thSheet(P.id);b.disabled=true;const ok=await thPut(T.slice(0,7),o=>P.on.forEach(to=>o.c.push({id:uid(),a:P.id,b:to,u:Date.now()})));b.disabled=false;if(thP!==P)return;if(!ok)return thFail();draw();thSheet(P.id)},
 thcut:async d=>{const l=thTies().filter(c=>c.a===d.id&&c.b===d.to||c.a===d.to&&c.b===d.id).map(c=>c.id);if(!await thEach('c',l,(c,i)=>c[i]={...c[i],off:1,u:Date.now()}))return thFail();draw();thSheet(d.id)},
-thsrc:d=>{const t=thGet(d.id);if(!t)return;if(t.arc)return acts.rview({id:t.arc});acts.schday({d:t.d})},
+thsrc:d=>{const t=thGet(d.id);if(!t)return;if(t.arc)return acts.rview({id:t.arc});skShut();acts.schday({d:t.d})},
 thdrop:async(d,b)=>{if(armed!=='th'+d.id){armed='th'+d.id;b.textContent='일기는 그대로예요 · 한 번 더';return}armed='';const ties=thTies().filter(c=>c.a===d.id||c.b===d.id).map(c=>c.id);if(!thGet(d.id)||!await thEach('t',thAs(d.id),(l,i)=>l[i]={id:l[i].id,off:1,u:Date.now()})||!await thEach('c',ties,(c,i)=>c[i]={...c[i],off:1,u:Date.now()}))return thFail();close();draw()},
 thnew:()=>{if(!S.cats.includes('문장'))S.cats.push('문장');bpNew('arc',{c:'문장',pv:1,d:T})}});
 
@@ -2576,8 +2582,73 @@ mdno:async d=>{const[g,p]=mdTake(d),ep=mdEp;if(!p)return;const id=mdPair(g.q,p.k
 mdskip:d=>{const[g,p]=mdTake(d);if(!p)return;const id=`${dyW.d}:${mdPair(g.q,p.k)}`,q=g.q,day_=dyW.d;mdGone(d,g);mdPut(o=>{o.p=o.p.filter(x=>x.id!==id);o.p.push({id,a:q,b:p.k,v:0,d:day_,u:Date.now()})})},
 mdsrc:d=>{const[,p]=mdTake(d);if(p)p.th?.startsWith('arc:')?acts.rview({id:p.th.slice(4)}):p.th?thSheet(p.th):acts.schday({d:p.d})}});
 
+/* ===== 생각 지도 (9-4). The thoughts of 생각 as a night sky of 8-bit: every thought a star, every tie made by hand a line.
+   Only reads: what is a star and what is tied comes from think.js, nothing is stored. Where a star stands is worked out each time, the same for the same thoughts:
+   tied ones close, and those alike in meaning near each other when this phone has their vectors (mind.js). Near is not tied: no line, no name for it.
+   colour: diary white · review sky blue · record yellow. size: how many ties. Made for two canvases: the small one in the list, the whole window ===== */
+const SK={white:'#fffdf2',blue:'#8fd3ff',gold:'#ffd95e'},SKU=2,skRnd=(s,n=0)=>{let h=2166136261^n;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619);h^=h>>>13;h=Math.imul(h,1540483477);h^=h>>>15;return(h>>>0)/4294967296};
+let skMemo=null,skV=null,skTw=0,skTimer,skBg={};
+const skKind=t=>t.arc?'gold':isP(t.d)?'blue':'white';
+/* ---- the stars and where they stand ---- */
+function skBuild(){const l=thAll(),ix=new Map(l.map((t,i)=>[t.id,i])),as=id=>ix.get(id)??ix.get(thGet(id)?.id),ties=[],seen=new Set;for(const c of thTies()){const a=as(c.a),b=as(c.b);if(a===undefined||b===undefined||a===b)continue;const k=Math.min(a,b)+'-'+Math.max(a,b);if(!seen.has(k)){seen.add(k);ties.push([a,b])}}
+const vec=l.map(t=>mdV.get(mdKey(t.x))),sig=l.map(t=>t.id+t.x).join('\u0001')+'|'+[...seen].sort().join()+'|'+vec.filter(Boolean).length;if(skMemo?.sig===sig)return skMemo;
+const n=l.length,R=34*Math.sqrt(n)+20,S_=l.map(t=>{const a=skRnd(t.id)*6.2832,r=Math.sqrt(skRnd(t.id,7))*R;return{id:t.id,t,k:skKind(t),z:.9+.2*skRnd(t.id,3),p:skRnd(t.id,5),x:Math.cos(a)*r,y:Math.sin(a)*r,n:0,to:[]}});ties.forEach(([a,b])=>{S_[a].n++;S_[b].n++;S_[a].to.push(b);S_[b].to.push(a)});
+/* those tied start out together, so that one figure does not grow through another */
+const done=new Set;S_.forEach((p,i)=>{if(done.has(i)||!p.n)return;const q=[i];done.add(i);while(q.length){const g=S_[q.shift()];g.to.forEach((j,k)=>{if(done.has(j))return;done.add(j);q.push(j);const a=6.2832*(k/g.to.length+skRnd(g.id,9));S_[j].x=g.x+Math.cos(a)*40;S_[j].y=g.y+Math.sin(a)*40})}});
+/* alike in meaning: up to three each, a soft pull */
+const soft=[],U=vec.slice(0,1000).map(v=>{if(!v)return;let s=0;for(const q of v)s+=q*q;s=Math.sqrt(s);return Float32Array.from(v,q=>q/s)});U.forEach((u,i)=>{if(!u)return;const m=[];U.forEach((v,j)=>{if(!v||i===j)return;let s=0;for(let k=0;k<u.length;k++)s+=u[k]*v[k];if(s>=.45)m.push([j,s])});m.sort((a,b)=>b[1]-a[1]).slice(0,3).forEach(([j,s])=>soft.push([i,j,s]))});
+const steps=n<250?240:n<700?90:36,pull=(a,b,rest,k)=>{const p=S_[a],q=S_[b],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1,f=(d-rest)*k/d;p.x+=dx*f;p.y+=dy*f;q.x-=dx*f;q.y-=dy*f};
+for(let s=0;s<steps;s++){const cool=1-s/steps;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const p=S_[i],q=S_[j],dx=q.x-p.x||.01,dy=q.y-p.y||.01,d2=dx*dx+dy*dy;if(d2>40000)continue;const d=Math.sqrt(d2),f=Math.min(9,900/d2*6)*cool/d;p.x-=dx*f;p.y-=dy*f;q.x+=dx*f;q.y+=dy*f}
+ties.forEach(([a,b])=>pull(a,b,62,.12));soft.forEach(([a,b,v])=>pull(a,b,78,.05*v));S_.forEach(p=>{p.x*=1-.02*cool;p.y*=1-.0085*cool})/* taller than wide, as a phone is */}
+/* never one on another */
+for(let s=0;s<12;s++)for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const p=S_[i],q=S_[j],d=Math.hypot(q.x-p.x,q.y-p.y);if(d<30)pull(i,j,31,.5)}
+return skMemo={sig,s:S_,ties}}
+/* ---- drawing, on a grid of whole pixels ---- */
+const SKS=[['.o.','oxo','.o.'],['..o..','..x..','oxxxo','..x..','..o..'],['...o...','...x...','..xxx..','oxxxxxo','..xxx..','...x...','...o...']];
+function skNight(w,h){const k=w+'x'+h;if(skBg.k===k)return skBg.c;const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),B=['#070a1f','#0a0e29','#0d1233','#11173d','#161c47','#1b2150','#222759'];for(let y=0;y<h;y++){const f=y/h*(B.length-1),i=Math.floor(f),r=f-i;g.fillStyle=B[i];g.fillRect(0,y,w,1);g.fillStyle=B[i+1]||B[i];/* the next colour comes in as a checker, as it was done with few colours */const st=r<.25?0:r<.5?4:r<.75?2:1;if(st)for(let x=(y%2)*(st>>1);x<w;x+=st)g.fillRect(x,y,1,1)}
+skBg={k,c};return c}
+/* the small sky is wide: the same one, lying on its side */
+const skXY=(V,p)=>V.mini?[p.y,p.x]:[p.x,p.y];
+function skFit(V){const z=V.m.s;if(!z.length)return{x:0,y:0,s:1};let a=1e9,b=-1e9,c=1e9,d=-1e9;z.forEach(p=>{const[x,y]=skXY(V,p);a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,y);d=Math.max(d,y)});const pad=V.mini?24:58,top=V.mini?0:36;return{x:(a+b)/2,y:(c+d)/2,s:Math.max(.12,Math.min(V.mini?1:1.5,(V.w-pad*2)/Math.max(60,b-a),(V.h-pad*2-top*2)/Math.max(60,d-c)))}}
+const skAt=(V,p)=>{const[x,y]=skXY(V,p);return[V.w/2+(x-V.c.x)*V.c.s*p.z,V.h/2+(y-V.c.y)*V.c.s*p.z]};
+function skDraw(V){const cv=V.cv,r=Math.min(3,devicePixelRatio||1),u=SKU,w=Math.ceil(V.w/u),h=Math.ceil(V.h/u);if(cv.width!==Math.round(V.w*r)||cv.height!==Math.round(V.h*r)){cv.width=Math.round(V.w*r);cv.height=Math.round(V.h*r)}const g=cv.getContext('2d');g.setTransform(r,0,0,r,0,0);g.imageSmoothingEnabled=false;g.globalAlpha=1;g.drawImage(skNight(w,h),0,0,w*u,h*u);
+const dot=(x,y,c,a,q=1)=>{g.globalAlpha=a;g.fillStyle=c;g.fillRect(x*u,y*u,q*u,q*u)};
+/* far stars, in three depths: the farther the slower */
+for(const[L,N,f,a]of[[1,70,.04,.28],[2,40,.1,.42],[3,16,.2,.6]]){const m=Math.round(N*w*h/60000)+(V.mini?8:10);for(let i=0;i<m;i++){const s='f'+L+'-'+i,X=((Math.floor(skRnd(s)*w-V.c.x*V.c.s*f/u)%w)+w)%w,Y=((Math.floor(skRnd(s,2)*h-V.c.y*V.c.s*f/u)%h)+h)%h,tw=(skTw+Math.floor(skRnd(s,4)*9))%9===0?.45:1;dot(X,Y,skRnd(s,6)<.25?SK.blue:skRnd(s,6)<.4?SK.gold:SK.white,a*tw)}}
+const Z=V.m.s,at=Z.map(p=>skAt(V,p).map(q=>Math.round(q/u))),sel=V.sel?Z.findIndex(p=>p.id===V.sel):-1,near=new Set(sel<0?[]:[sel,...Z[sel].to]);
+/* ties: a dotted line, whole when one of its ends is chosen */
+for(const[a,b]of V.m.ties){let[x,y]=at[a];const[x1,y1]=at[b];if(Math.max(x,x1)<0||Math.min(x,x1)>w||Math.max(y,y1)<0||Math.min(y,y1)>h)continue;const on=sel===a||sel===b,dx=Math.abs(x1-x),dy=-Math.abs(y1-y),sx=x<x1?1:-1,sy=y<y1?1:-1;let e=dx+dy,k=0;for(let q=0;q<4000;q++){if(x>=0&&y>=0&&x<w&&y<h&&(on||k%3!==2))dot(x,y,on?'#dbe9ff':'#8fa6e8',on?.95:sel<0?.62:.25);if(x===x1&&y===y1)break;k++;const e2=2*e;if(e2>=dy){e+=dy;x+=sx}if(e2<=dx){e+=dx;y+=sy}}}
+const small=V.c.s<.42;Z.forEach((p,i)=>{const[x,y]=at[i];if(x<-9||y<-9||x>w+9||y>h+9)return;const S3=SKS[small?(p.n>2?1:0):p.n>2?2:p.n?1:0],m=S3.length>>1,c=SK[p.k],dim=sel>=0&&!near.has(i)?.38:1,tw=!V.still&&(skTw+Math.floor(p.p*11))%11===0?.72:1;
+/* glow: a soft step round the star, then a softer one */
+g.fillStyle=c;for(let q=m+4;q>m;q--){g.globalAlpha=(small?.035:.05)*dim*tw;for(let j=-q;j<=q;j++){const k=Math.round(Math.sqrt(q*q+q-j*j)-.3);if(k>=0)g.fillRect((x-k)*u,(y+j)*u,(2*k+1)*u,u)}}
+S3.forEach((row,j)=>[...row].forEach((s,k)=>{if(s!=='.')dot(x+k-m,y+j-m,s==='o'?c:k===m&&j===m?'#fff':c,(s==='o'?.6:1)*dim*tw)}));if(i===sel){g.globalAlpha=1;const q=m+4;for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){dot(x+a*q,y+b*q,'#fff',1);dot(x+a*(q-1),y+b*q,'#fff',1);dot(x+a*q,y+b*(q-1),'#fff',1)}}});
+/* words: of the chosen one and its ties always, of the rest when there is room */
+if(!V.mini){g.font='500 11px system-ui,-apple-system,sans-serif';g.textAlign='center';g.textBaseline='top';const star=at.map(([x,y])=>[x*u-6,y*u-6,x*u+8,y*u+8]),put=[],hit=(b,q)=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1],o=Z.map((p,i)=>i).filter(i=>near.has(i)||sel<0&&V.c.s>=.72).sort((a,b)=>(b===sel)-(a===sel)||near.has(b)-near.has(a)||Z[b].n-Z[a].n);let k=0;for(const i of o){const[x,y]=at[i],X=x*u,Y=y*u+13;if(X<-40||Y<0||X>V.w+40||Y>V.h||k>60)continue;const t=[...Z[i].t.x.replace(/\s+/g,' ')],s=t.length>14?t.slice(0,13).join('')+'…':t.join(''),W=g.measureText(s).width+6,X1=X>0&&X<V.w?Math.max(W/2+4,Math.min(V.w-W/2-4,X)):X;let b=null;/* under it, else above it, else not now */
+for(const y1 of[Y,Y-38]){const t=[X1-W/2,y1-2,X1+W/2,y1+13];if(!put.some(q=>hit(t,q))&&!star.some((q,j)=>j!==i&&hit(t,q))){b=t;break}}if(!b){if(i!==sel)continue;b=[X1-W/2,Y-2,X1+W/2,Y+13]}put.push(b);k++;g.globalAlpha=.55;g.fillStyle='#0a0e29';g.fillRect(b[0],b[1],W,15);g.globalAlpha=i===sel?1:.86;g.fillStyle='#eef2ff';g.fillText(s,X1,b[1]+2)}}g.globalAlpha=1}
+/* ---- in the list: a small sky, touched to open ---- */
+const skCard=l=>{if(!l.length)return'';requestAnimationFrame(skRefresh);return`<button type="button" class="skc" data-a="sky" aria-label="생각 지도 열기, 생각 ${l.length}개"><canvas aria-hidden="true"></canvas><span>생각 지도</span></button>`};
+function skRefresh(){const c=document.querySelector('#m .skc canvas');if(c&&c.clientWidth){const V={cv:c,w:c.clientWidth,h:c.clientHeight,m:skBuild(),mini:1,still:1};V.c=skFit(V);skDraw(V)}if(skV){skV.m=skBuild();if(skV.sel&&!skV.m.s.some(p=>p.id===skV.sel))skV.sel='';skInfo();skDraw(skV)}}
+/* ---- the window ---- */
+function skOpen(){if(skV)return;const e=document.createElement('div');e.id='sky';e.setAttribute('role','dialog');e.setAttribute('aria-label','생각 지도');e.innerHTML=`<canvas></canvas><div class="sky-h"><button type="button" data-a="skyoff">닫기</button><b>생각 지도</b><button type="button" data-a="skyfit">전체 보기</button></div><div class="sky-f"><div id="skyi" role="status"></div><div class="sky-k"><i style="color:${SK.white}"></i>일기<i style="color:${SK.blue}"></i>회고<i style="color:${SK.gold}"></i>기록</div></div>`;document.body.append(e);const cv=e.firstElementChild;skV={e,cv,w:e.clientWidth,h:e.clientHeight,m:skBuild(),sel:''};skV.c=skFit(skV);skDraw(skV);skHand(cv);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;skV.still=still;if(!still)skTimer=setInterval(()=>{if(document.hidden||!skV||!$('sh').hidden)return;skTw++;skDraw(skV)},450);
+if(VK&&mdWant()==='1'&&!mdRead){const ep=mdEp;mdLoad(VK,ep).then(()=>{if(ep===mdEp&&skV){const was=skMemo?.sig;skV.m=skBuild();if(skMemo.sig!==was&&!skV.moved)skV.c=skFit(skV);skRefresh()}}).catch(()=>{})}}
+function skShut(){clearInterval(skTimer);skV?.e.remove();skV=null}
+function skWipe(){skShut();skMemo=null}
+function skInfo(){const b=$('skyi'),p=skV?.sel&&skV.m.s.find(p=>p.id===skV.sel);if(!b)return;const t=p?.t;b.innerHTML=t?`<button type="button" class="plain" data-a="thview" data-id="${t.id}">${esc(t.x)}</button><div class="sky-r"><span>${thFrom(t)}${isP(t.d)?'':' · '+bulkWhen(t.d)}${p.n?' · 연결 '+p.n:''}</span><button type="button" data-a="thpick" data-id="${t.id}">생각 연결</button></div>`:''}
+function skPick(x,y){let b=null,m=26;skV.m.s.forEach(p=>{const[a,c]=skAt(skV,p),d=Math.hypot(a-x,c-y);if(d<m){m=d;b=p}});skV.sel=b?b.id:'';skInfo();skDraw(skV)}
+/* one finger moves, two draw near or away, a touch chooses */
+function skHand(cv){const P=new Map;let far=0,d0=0,go=0;const ask=()=>{if(!go)go=requestAnimationFrame(()=>{go=0;if(skV)skDraw(skV)})},zoom=(k,x,y)=>{const c=skV.c,s=Math.max(.1,Math.min(4,c.s*k)),a=(x-skV.w/2),b=(y-skV.h/2);c.x+=a/c.s-a/s;c.y+=b/c.s-b/s;c.s=s;skV.moved=1},mid=()=>{const[a,b]=[...P.values()];return[(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])]};
+const xy=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(x){}P.set(e.pointerId,xy(e));if(P.size===1)far=0;else{far=99;d0=mid()[2]}});
+cv.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o||!skV)return;const n=xy(e);if(P.size===1){far+=Math.hypot(n[0]-o[0],n[1]-o[1]);P.set(e.pointerId,n);if(far>7){skV.c.x-=(n[0]-o[0])/skV.c.s;skV.c.y-=(n[1]-o[1])/skV.c.s;skV.moved=1;ask()}}else if(P.size===2){const a=mid();P.set(e.pointerId,n);const b=mid();skV.c.x-=(b[0]-a[0])/skV.c.s;skV.c.y-=(b[1]-a[1])/skV.c.s;if(d0)zoom(b[2]/(d0||1),b[0],b[1]);d0=b[2];ask()}});
+const up=e=>{const o=P.get(e.pointerId);P.delete(e.pointerId);d0=0;if(e.type==='pointerup'&&o&&!P.size&&far<=7&&skV)skPick(...o)};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0016),...xy(e));ask()},{passive:false});for(const g of['gesturestart','gesturechange'])cv.addEventListener(g,e=>e.preventDefault(),{passive:false})}
+addEventListener('resize',()=>{if(skV){skV.w=skV.e.clientWidth;skV.h=skV.e.clientHeight;if(!skV.moved)skV.c=skFit(skV);skDraw(skV)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&skV&&$('sh').hidden&&$('pop').hidden)skShut()});
+Object.assign(acts,{sky:()=>skOpen(),skyoff:()=>skShut(),skyfit:()=>{skV.moved=0;skV.sel='';skV.c=skFit(skV);skInfo();skDraw(skV)}});
+
 /* ===== server sync ===== */
-const VER='cea61c';
+const VER='9a1104';
 const URL_='https://fake.invalid',PK='test';
 let pulledOnce=false,ses=null,R={},PH={},IDS=[],cursor='',ready=false,pushing=false,again=false,lastFull=0,pushT,pend0={};
 const kv=(mode,k,v)=>new Promise(res=>{if(!db)return res();try{const t=db.transaction('kv',mode==='get'?'readonly':'readwrite',String(k).startsWith('dyd')?{durability:'strict'}:{}),o=t.objectStore('kv'),q=mode==='get'?o.get(k):mode==='del'?o.delete(k):o.put(v,k);t.oncomplete=()=>res(q.result);t.onerror=t.onabort=()=>res()}catch(e){res()}});
@@ -2848,6 +2919,7 @@ S.ch.push({id:'c1',n:'미라클 (시험)',who:[0,1],s:add(T,-12),e:add(T,-1),k:'
 addEventListener('load',()=>{const b=document.createElement('button');b.textContent='지난 일기 채우기';b.style.cssText='font:inherit;margin-left:8px;color:#111';document.body.firstElementChild.append(b);b.onclick=async()=>{if(!VK||!dyReady)return pop('일기를 먼저 열어주세요','<div>다이어리 탭에서 일기 비밀번호를 만들거나 연 다음 다시 눌러주세요.</div>');b.disabled=true;
 const X=['혼자 걷는 시간이 좋았다. 이어폰도 빼고 그냥 걸었다.','아무도 없는 카페에서 책을 읽으니 마음이 편해졌다.','퇴근하고 헬스장에 들렀다. 몸은 무거웠는데 나올 땐 개운했다.','엄마가 싸 준 반찬을 먹다가 울컥했다.','상사에게 또 혼나서 자존심이 상했다.','이번 달도 카드값이 너무 많이 나왔다. 배달을 줄여야겠다.','친구와 사소한 일로 다퉜다. 먼저 사과할까 하다가 그만뒀다.','방을 치우니 머릿속도 맑아졌다.','열이 나서 하루 종일 누워 있었다. 아플 때 곁에 아무도 없어서 서러웠다.','발표를 무사히 마쳐서 스스로가 대견했다.','비 냄새가 좋아서 창문을 열어 뒀다.','새벽까지 뒤척이다 겨우 잠들었다.','남들은 앞서가는데 나만 멈춰 있는 것 같다.','책을 펼치기 전에 할 일을 계속 덧붙이는 버릇이 있다.','낯선 골목을 헤매다 좋은 식당을 찾았다.','답장 하나에 하루 기분이 오르내린다.','거절하는 법을 조금씩 배우고 있다.','말없이 기다려 준 친구가 고마웠다.','일을 그만두고 싶다는 생각이 자꾸 든다.','노을이 예뻐서 가던 길을 멈췄다.'];
 for(let i=0;i<X.length;i++){const d=add(T,-3-i*11),id=dId(d);if(!dyRow(id))await dySave(id,{v:1,at:Date.now(),up:Date.now(),s:[{t:'free',n:'하루 일기',f:[{i:'0',n:'',x:X[i]}]}]},null)}
-if(!dyRow(dId(add(T,-365))))await dySave(dId(add(T,-365)),{v:1,at:Date.now(),up:Date.now(),s:[{t:'free',n:'하루 일기',f:[{i:'0',n:'',x:'새해 첫날이라 가족과 떡국을 먹었다. 올해는 덜 미루고 싶다.'}]}]},null);b.disabled=false;dyW=null;tab='다이어리';dyD=T;draw();pop('채웠어요','<div>지어낸 지난 일기 21일을 넣었어요. 오늘 일기 아래에서 ‘켜기’를 누르고, 예를 들어 이렇게 써보세요.</div><div>아무와도 말하지 않는 하루가 좋았다.</div>')}});
+if(!dyRow(dId(add(T,-365))))await dySave(dId(add(T,-365)),{v:1,at:Date.now(),up:Date.now(),s:[{t:'free',n:'하루 일기',f:[{i:'0',n:'',x:'새해 첫날이라 가족과 떡국을 먹었다. 올해는 덜 미루고 싶다.'}]}]},null);
+const Q=[[0,0],[1,0],[3,0],[7,0],[8,1],[9,0],[11,0],[12,0],[13,0],[15,0],[16,0],[17,0],[18,0],[19,0]].map(([i,k])=>{const d=add(T,-3-i*11),x=lkLines(X[i])[k],n={d,s:'free',f:'0',x,u:Date.now()};return{i,id:thId(n),...n}}),G=i=>Q.find(q=>q.i===i).id;if(!thKept().length)await thPut(T.slice(0,7),o=>{Q.forEach(({i,...n})=>o.t.push(n));[[0,1],[1,19],[3,17],[17,8],[7,13],[13,11],[12,18],[18,9],[16,15]].forEach(([a,c])=>o.c.push({id:uid(),a:G(a),b:G(c),u:Date.now()}))});b.disabled=false;dyW=null;tab='다이어리';dyD=T;draw();pop('채웠어요','<div>지어낸 지난 일기 21일과 모은 생각 14개를 넣었어요. 생각 지도는 아카이브 › 생각에 있어요. 오늘 일기 아래에서 ‘켜기’를 누르고, 예를 들어 이렇게 써보세요.</div><div>아무와도 말하지 않는 하루가 좋았다.</div>')}});
 </script>
 </body></html>
