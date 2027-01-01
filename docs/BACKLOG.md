@@ -210,3 +210,8 @@
 ### 2027-01-01 기간 일정 및 입력 예외 — [ChatGPT]
 - 사용자 확정 방향은 FEATURES의 기간 일정 참고. 세부 미확정: 종료일 선택 UX, 달력 연속 표시, 여러 달/연도 경계, 일괄 입력 범위 문법·모호성, 기존 일정/공개 범위/집계/동기화 회귀. 구현 시점은 정식판 준비와 기존 개발 순서에 맞춰 조정.
 - 38ac2b 확인 실패: '주 3회만' 제한 표현을 주 N회 이상으로 오분류하고 '11/12-15' 기간을 날짜 미인식 상태에서 경고하지 않음. 기존 합의(틀린 자동 등록 방지)에 따라 방어 보강 및 재시험 필요. 신규 기간 기능과 별개로 안전하게 경고하도록 검토.
+
+### 2027-01-01 외부 캘린더 연동 검토 — [ChatGPT, 미확정 제안]
+사용자 질문: Google Calendar, Across, TimeTree를 쓰는 친구가 day day와 일정을 연동할 수 있는지. Google Calendar 공식 API는 OAuth 승인과 일정 조회/변경 및 증분 동기화 지원(https://developers.google.com/workspace/calendar/api/guides/sync). Across는 iOS/macOS 시스템 캘린더 데이터 사용(https://across.daymore.com/ko/help/sync)으로 같은 Google 캘린더를 연결하는 간접 경로 검토 가능. TimeTree 공식 도움말상 기존 외부 캘린더는 모바일에서 표시/가져오기 가능하나 TimeTree 일정 외부 내보내기·자동 반영 불가(https://support.timetreeapp.com/hc/en-us/articles/360000629341-How-to-Use-Other-Calendars-such-as-Google-Calendar). 직접 양방향 약속 금지.
+제안: 월 운영비 0원 원칙 및 외부 권한/토큰 보호 검토, 초기에는 사용자 선택형 Google 캘린더 읽기 전용(나만 보기 기본) 또는 ICS 내보내기/가져오기 검토. 공유할 일정은 사용자 선택으로 별도 처리. 일정 외부 ID·반복/기간/시간대·변경/삭제·중복 방지, 연동 해제·권한 철회·개인 일정 비공개, 새 탭 없이 기존 일정 화면/설정 재사용. 구체 설계와 구현 시점 사용자 승인 전 보류.
+- 75c647 기존 두 예외 방어 통과, 추가 시간·양 단위 '만' 경계는 TESTING 참고. 제한의 의도 불확실 시 직접 확인하도록 후속 방어.
