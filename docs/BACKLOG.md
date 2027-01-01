@@ -215,3 +215,6 @@
 사용자 질문: Google Calendar, Across, TimeTree를 쓰는 친구가 day day와 일정을 연동할 수 있는지. Google Calendar 공식 API는 OAuth 승인과 일정 조회/변경 및 증분 동기화 지원(https://developers.google.com/workspace/calendar/api/guides/sync). Across는 iOS/macOS 시스템 캘린더 데이터 사용(https://across.daymore.com/ko/help/sync)으로 같은 Google 캘린더를 연결하는 간접 경로 검토 가능. TimeTree 공식 도움말상 기존 외부 캘린더는 모바일에서 표시/가져오기 가능하나 TimeTree 일정 외부 내보내기·자동 반영 불가(https://support.timetreeapp.com/hc/en-us/articles/360000629341-How-to-Use-Other-Calendars-such-as-Google-Calendar). 직접 양방향 약속 금지.
 제안: 월 운영비 0원 원칙 및 외부 권한/토큰 보호 검토, 초기에는 사용자 선택형 Google 캘린더 읽기 전용(나만 보기 기본) 또는 ICS 내보내기/가져오기 검토. 공유할 일정은 사용자 선택으로 별도 처리. 일정 외부 ID·반복/기간/시간대·변경/삭제·중복 방지, 연동 해제·권한 철회·개인 일정 비공개, 새 탭 없이 기존 일정 화면/설정 재사용. 구체 설계와 구현 시점 사용자 승인 전 보류.
 - 75c647 기존 두 예외 방어 통과, 추가 시간·양 단위 '만' 경계는 TESTING 참고. 제한의 의도 불확실 시 직접 확인하도록 후속 방어.
+
+### 2027-01-01 외부 캘린더 연동 우선순위 — [ChatGPT]
+사용자 결정: 전체 개발의 최후순위로 보류. 나중에 기능을 넣을지 자체를 결정한다. 앞선 연동 기술 검토 내용은 참고만 하며 현재 개발 착수·계정 연결 요청 금지. 기간 일정의 달력 연속 막대 표시 요구와 외부 연동은 별개.
