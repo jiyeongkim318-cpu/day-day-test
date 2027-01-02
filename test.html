@@ -378,6 +378,9 @@ body.held{position:fixed;left:0;right:0;width:100%;top:var(--py)}html.kbd body.h
 *{-webkit-tap-highlight-color:transparent}
 /* a question too long to stand beside its buttons has the line to itself; the buttons stand together under it, at the right */
 .dyr:has(>.lkbs){flex-wrap:wrap;row-gap:0}.dyr:has(>.lkbs)>:first-child{word-break:keep-all;overflow-wrap:anywhere}.dyr>.lkbs{margin-left:auto}
+/* a box with a hint of two lines in it: room for both from the start, so the first letter moves nothing */
+#m .dyb.hint:after,.dyb.hint>:is(.dyta,.lksel){min-height:calc(2em * var(--tl) + 18px)}
+.dyb.hint>.dyta:placeholder-shown{word-break:keep-all}
 #net{text-align:center;padding:6px 12px;background:var(--soft)}nav[hidden]{display:none}body{padding-top:env(safe-area-inset-top)}
 </style></head><body>
 <div id="net" class="sub" role="status" hidden></div><main id="m"></main><nav id="n"></nav><div id="sh" hidden role="dialog" aria-modal="true"></div><div id="pop" hidden role="dialog" aria-modal="true"></div>
@@ -2166,8 +2169,11 @@ paydel:(d,b)=>{if(armed!=='pay'+d.id){armed='pay'+d.id;b.textContent='한 번 �
 /* ===== 월간 회고 · 연말정산 · 한 해 계획 (7). Feature code only. A review is one more sealed page of the diary: same boxes, same saving, same 실행 연결.
    Its key is the month (2027-01) or the year (2027) where a day has its date, so a review is never taken for a day and older versions pass over it.
    The figures above it are only looked up, never stored ===== */
-const PDT={m:[{t:'mon',n:'이 달의 회고',f:['좋았던 것','아쉬웠던 것','알게 된 것','다음 달에 해볼 것']}],y:[{t:'plan',n:'한 해 계획',f:['이루고 싶은 것','계속할 것','그만할 것']},{t:'yr',n:'연말정산',f:['기억에 남는 순간','잘한 것','아쉬웠던 것','배운 것','고마운 사람']}]};
-for(const k in PDT)PDT[k].forEach(t=>t.f=t.f.map((n,i)=>({i:String(i),n})));
+const PDT={m:[{t:'mon',n:'이 달의 회고',f:[['4','이번 달은 어땠나요?'],['3','다음 달에 해볼 것은 무엇인가요?']]}],y:[{t:'plan',n:'한 해 계획',f:['이루고 싶은 것','계속할 것','그만할 것']},{t:'yr',n:'연말정산',f:['기억에 남는 순간','잘한 것','아쉬웠던 것','배운 것','고마운 사람']}]};
+for(const k in PDT)PDT[k].forEach(t=>t.f=t.f.map((n,i)=>Array.isArray(n)?{i:n[0],n:n[1]}:{i:String(i),n}));
+/* two boxes for a month. A month already begun has its own four and keeps them: a page carries its questions with it. '3' is the one that was there before, '4' is new, so neither ever lands in the words of another.
+   What stands in an empty box is only shown, never kept */
+const PDH={mon:{4:'좋았던 것, 아쉬웠던 것, 기억에 남는 순간, 새롭게 알게 된 것 등',3:'계속하고 싶은 것, 바꾸고 싶은 습관, 새롭게 도전할 것 등'}},pHint=(s,f)=>s.f.length===2&&PDH[s.t]?.[f.i]||'';
 const isP=d=>d.length<10,pName=d=>d.length===7?`${d.slice(0,4)===T.slice(0,4)?'':d.slice(0,4)+'년 '}${+d.slice(5)}월 회고`:`${d}년`;
 /* the plan while the year is ahead or on, the closing from december on. What was written stays either way */
 const pDue=d=>d.length===7?PDT.m:PDT.y.filter(t=>t.t==='plan'?d>=T.slice(0,4):T>=d+'-12-01');
@@ -2328,7 +2334,7 @@ function optSheet(note=''){sheet('상태 편집',`<div class="grp">${S.opts.map(
 function statusSheet(){sheet('메모',`<div class="opthd"><button type="button" class="addopt" data-a="optedit">편집</button></div><div class="chips">${S.opts.map((o,i)=>`<button data-a="opt" data-i="${i}" class="${o===draft.st?'on':''}">${esc(o)}</button>`).join('')}</div>
 <form data-f="status"><label class="f">현재 위치<select name="loc" id="loc">${['',...new Set(['집','회사','카페','헬스장','기타',...(draft.loc?[draft.loc]:[])])].map(o=>`<option value="${esc(o)}" ${o===(draft.loc||'')?'selected':''}>${esc(o)||'표시 안 함'}</option>`).join('')}</select></label>${inp('지금 드는 생각','th',draft.th,'text','maxlength="60" id="th"')}<button class="pri wide">저장</button></form>`)}
 function profSheet(){const p=S.p[0];sheet('프로필 설정',`<div class="row">${av(0)}<input data-name="0" value="${esc(p.n)}" aria-label="내 이름" maxlength="10"><label class="btn" style="flex:none">사진<input type="file" accept="image/*" data-up="face" data-i="0"></label></div>${swatch('col0',p.c,'data-color="0"')}${S.p.slice(1).map((q,i)=>`<div class="row">${av(i+1)}<span>${esc(q.n)}</span></div>`).join('')}`)}
-function setSheet(){sheet('설정',`<button type="button" class="wide" data-a="profile">프로필 설정</button><button type="button" class="wide" data-a="export" data-k="${tab==='기록'?0:2}">기록 저장하기</button><button type="button" class="wide" data-a="guide">사용 안내</button><button type="button" class="wide" data-a="dyset">다이어리 설정</button><button type="button" class="wide" id="acct">계정 · 비밀번호</button><button class="wide" data-a="logout">로그아웃</button><div class="sub">버전 aa9c2e</div>`)}
+function setSheet(){sheet('설정',`<button type="button" class="wide" data-a="profile">프로필 설정</button><button type="button" class="wide" data-a="export" data-k="${tab==='기록'?0:2}">기록 저장하기</button><button type="button" class="wide" data-a="guide">사용 안내</button><button type="button" class="wide" data-a="dyset">다이어리 설정</button><button type="button" class="wide" id="acct">계정 · 비밀번호</button><button class="wide" data-a="logout">로그아웃</button><div class="sub">버전 2f5744</div>`)}
 function catSheet(note=''){sheet('카테고리',`<div class="grp">${S.cats.map((c,i)=>`<button type="button" class="li" data-a="cedit" data-i="${i}" aria-label="${esc(c)} 수정"><span class="grow">${esc(c)}</span><span class="sub">${penI()}</span></button>`).join('')}</div><button type="button" class="grp li" data-a="cedit" data-i="-1">＋ 새 항목 추가</button><div class="sub" aria-live="polite">${note||'삭제해도 남긴 기록은 지워지지 않아요.'}</div>`)}
 let timer;
 const live=()=>S.stories.filter(s=>Date.now()-s.at<864e5),of=i=>live().filter(s=>s.w===i).sort((a,b)=>a.at-b.at);
@@ -2764,7 +2770,7 @@ async function dyKeep(w){if(w.busy)return;w.busy=1;try{while(w.dr&&VK){w.dr=0;if
 /* one day's boxes: today's templates in their order, then anything written there before in the shape it was written */
 function dyDayOpen(d){const id=dId(d);if(dyW?.d===d){dySync(dyW);return dyW}if(dyW)dyCommit(dyW,1);
 const cur=DT[id]?.o,have=cur?.s||[],due=dyDue(d),blank=t=>({t:t.t,n:t.n,f:t.f.map(f=>({...f,x:''}))}),only=have.length&&due.none;
-const s=[...(only&&!have.some(x=>x.t==='free')?[]:due).map(t=>{const h=have.find(x=>x.t===t.t);return h?{...h,f:[...h.f,...t.f.filter(f=>!h.f.some(g=>g.i===f.i)).map(f=>({...f,x:''}))]}:blank(t)}),...have.filter(x=>!due.some(t=>t.t===x.t))];
+const s=[...(only&&!have.some(x=>x.t==='free')?[]:due).map(t=>{const h=have.find(x=>x.t===t.t);return h&&t.t==='mon'?h:h?{...h,f:[...h.f,...t.f.filter(f=>!h.f.some(g=>g.i===f.i)).map(f=>({...f,x:''}))]}:blank(t)}),...have.filter(x=>!due.some(t=>t.t===x.t))];
 return dyW={d,id,seen:dyRow(id),b:cur||null,o:{at:cur?.at,s:JSON.parse(JSON.stringify(s)),l:lkCopy(cur?.l)},v:0,cv:0}}
 const dyBox=(a,b)=>$('m').querySelector(`.dyta[data-s="${a}"][data-f="${b}"]`);
 /* the record changed underneath (another phone): take it in without losing what is being typed here */
@@ -2796,7 +2802,7 @@ if(box&&!DT[id].o)return head+shut_+'<div class="sub">이 일기는 열 수 없�
 if(first&&!box&&!(dyW?.d===d&&dyW.dirty)){if(dyW&&dyW.d!==d)dyCommit(dyW,1);return`<div class="dyt"><h2>일기</h2>${ib('unlock','일기 잠그기','data-a="dylock"','dylk')}</div>${dyPick}`}
 const w=dyDayOpen(d),one=w.o.s.length===1&&w.o.s[0].t==='free';
 if(lkM&&(lkM.d!==d||!w.o.s.some(s=>s.t===lkM.s)))thEnd();const name=s=>DTP.find(t=>t.t===s.t)?.n||s.n,row=(t,a,b)=>`<div class="dyr">${t}${b<0?'':`<span class="lkbs">${thHue(w.o.s[a],a,b)}${lkHead(w.o.s[a],a,b)}${thHead(w.o.s[a],a,b)}</span>`}</div>`;
-return(P?'':lkBacks(d))+head+dyStatus()+shut_+mdInvite()+(first?dyPick:'')+w.o.s.map((s,a)=>(P&&d.length===7?'':row(`<b class="dysn">${esc(name(s))}</b>`,a,s.f.length>1?-1:0))+s.f.map((f,b)=>{const pick=lkOver(s,b),mk=pick?'':thMark(s,b);return`${s.f.length>1?row(`<small class="dyfn">${esc(f.n)}</small>`,a,b):''}${dyIsT(s.t,f)?`<div class="dypb"><input type="time" class="dyta" data-s="${a}" data-f="${b}" value="${esc(f.x)}" aria-label="${esc([name(s),f.n].filter(Boolean).join(' '))}"></div>`:`<div class="dyb ${one?'one':''} ${pick?'pick':''} ${mk?'mk':''}" data-v="${esc(f.x)}"><textarea class="dyta" data-s="${a}" data-f="${b}" rows="1" maxlength="20000" aria-label="${esc(one?'일기':[name(s),f.n].filter(Boolean).join(' '))}" ${pick?'readonly tabindex="-1"':''}>${esc(f.x).replace(/^\n/,'\n\n')}</textarea>${pick}${mk}</div>`}${lkUnder(w.o,a,b)}${thUnder(a,b)}${mdSlot(a,b)}`}).join('')).join('')};
+return(P?'':lkBacks(d))+head+dyStatus()+shut_+mdInvite()+(first?dyPick:'')+w.o.s.map((s,a)=>(P&&d.length===7?'':row(`<b class="dysn">${esc(name(s))}</b>`,a,s.f.length>1?-1:0))+s.f.map((f,b)=>{const pick=lkOver(s,b),mk=pick?'':thMark(s,b);return`${s.f.length>1?row(`<small class="dyfn">${esc(f.n)}</small>`,a,b):''}${dyIsT(s.t,f)?`<div class="dypb"><input type="time" class="dyta" data-s="${a}" data-f="${b}" value="${esc(f.x)}" aria-label="${esc([name(s),f.n].filter(Boolean).join(' '))}"></div>`:`<div class="dyb ${one?'one':''} ${pick?'pick':''} ${mk?'mk':''} ${pHint(s,f)?'hint':''}" data-v="${esc(f.x)}"><textarea class="dyta" data-s="${a}" data-f="${b}" rows="1" maxlength="20000" ${pHint(s,f)?`placeholder="${pHint(s,f)}"`:''} aria-label="${esc(one?'일기':[name(s),f.n].filter(Boolean).join(' '))}" ${pick?'readonly tabindex="-1"':''}>${esc(f.x).replace(/^\n/,'\n\n')}</textarea>${pick}${mk}</div>`}${lkUnder(w.o,a,b)}${thUnder(a,b)}${mdSlot(a,b)}`}).join('')).join('')};
 /* ---- 다이어리 설정 ---- */
 const dySettings=()=>dyGate(async()=>{if(dyE?.dirty)return dySetDraw();const c=dyCfg();dyE={list:JSON.parse(JSON.stringify(c.list)),cus:JSON.parse(JSON.stringify(c.cus)),keep:false,...mdSetIn()};const e_=dyE;try{e_.keep=e_.kept=!!await Vault.trusted(ses.uid)}catch(e){}if(dyE===e_)dySetDraw()});
 const dyCyc=l=>l.c==='days'?[1,2,3,4,5,6,0].filter(w=>l.days.includes(w)).map(w=>WD[w]).join('·')||'요일마다':l.c==='last'?'매월 마지막 날':'매일';
@@ -2878,7 +2884,7 @@ const k_num=(k,x)=>k==='goal'&&['week','total'].includes(x.k);
    ever leaves this phone readable. What was written is never changed, and the linked item knows nothing about the diary.
    {id, s form, f box, x the sentence, k todo|routine|goal|keep, t item id, q sub item id, n its name then, from first day that counts,
     back day to look back, did 1|0, eff 1|0, off 1 = disconnected but still known, mk 1 = made from here, new = the item about to be made, was earlier connections, u last change} ===== */
-const LKF={free:['0'],thx:['0'],vow:['0'],kpt:['2'],'4l':['3'],'5f':['3'],ssc:['0','1','2'],mon:['0','1','2','3'],plan:['0','1','2'],yr:['0','1','2','3','4']},LKN={todo:'할 일',routine:'루틴',goal:'실천',keep:'다짐'};
+const LKF={free:['0'],thx:['0'],vow:['0'],kpt:['2'],'4l':['3'],'5f':['3'],ssc:['0','1','2'],mon:['0','1','2','3','4'],plan:['0','1','2'],yr:['0','1','2','3','4']},LKN={todo:'할 일',routine:'루틴',goal:'실천',keep:'다짐'};
 /* which boxes offer it: every form does. An own form offers it on the items chosen for it, and none when none was; forms saved before that (no lk) keep it on all */
 const lkSpot=(t,i)=>{if(LKF[t])return LKF[t].includes(i);const c=dyCfg().cus.find(c=>c.t===t);return!!c&&(c.f.some(f=>f.a)?!!c.f.find(f=>f.i===i)?.a:!c.lk)};
 const lkShut=t=>!!dyCfg().list.find(l=>l.t===t)?.nl;
@@ -3347,7 +3353,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&skV&&$('sh').hidden
 Object.assign(acts,{sky:()=>skOpen(),skyoff:()=>skShut(),skyfit:()=>{skV.moved=0;skV.sel='';skV.c=skFit(skV);skInfo();skDraw(skV)}});
 
 /* ===== server sync ===== */
-const VER='aa9c2e';
+const VER='2f5744';
 const URL_='https://fake.invalid',PK='test';
 let pulledOnce=false,ses=null,R={},PH={},IDS=[],cursor='',ready=false,pushing=false,again=false,lastFull=0,pushT,pend0={};
 const kv=(mode,k,v)=>new Promise(res=>{if(!db)return res();try{const t=db.transaction('kv',mode==='get'?'readonly':'readwrite',String(k).startsWith('dyd')?{durability:'strict'}:{}),o=t.objectStore('kv'),q=mode==='get'?o.get(k):mode==='del'?o.delete(k):o.put(v,k);t.oncomplete=()=>res(q.result);t.onerror=t.onabort=()=>res()}catch(e){res()}});
