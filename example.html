@@ -360,6 +360,8 @@ body.held{position:fixed;left:0;right:0;width:100%;top:var(--py)}html.kbd body.h
 /* the grey head of a goal, and the grey row of a routine: one height, whatever the name is. What stands in brackets is small beside it */
 .nm2{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nm2 .t1,.nm2 .t2,.nmr .t1,.nmr .t2{display:inline;white-space:inherit}.task.parent{height:46px;box-sizing:border-box}.mdr .dys{display:block}.mdr .ln{align-items:baseline;gap:7px}.mdr .ln-d{min-width:18px}.vow .vh{height:36px}.vh>.lk1,.lvh>.lk1,.dirh>.lk1{flex:none;margin:0 2px}
 .inf>button{display:flex;gap:16px;justify-content:space-between;width:100%;padding:10px 0;border:0;border-radius:0;background:none;font:inherit;font-size:15px;color:inherit;text-align:left}.inf>button+button,.inf>button+div{border-top:1px solid var(--hair)}.inf>button>:last-child{color:var(--sub);text-align:right}.inf>button i{font-style:normal;margin-left:6px;color:var(--mute)}
+/* money on the goal card and over 가계부 */
+.finb{padding:6px 0 10px;border-bottom:1px solid var(--hair)}.finb+.plask,.plask+.plask{border-top:0;margin-top:0;border-bottom:1px solid var(--hair)}.finb .arl,.plask .arl{border-color:var(--hair)}.finr>.plain{text-align:left;min-width:0;white-space:normal;word-break:keep-all}
 #net{text-align:center;padding:6px 12px;background:var(--soft)}nav[hidden]{display:none}body{padding-top:env(safe-area-inset-top)}
 </style></head><body>
 <div id="net" class="sub" role="status" hidden></div><main id="m"></main><nav id="n"></nav><div id="sh" hidden role="dialog" aria-modal="true"></div><div id="pop" hidden role="dialog" aria-modal="true"></div>
@@ -699,7 +701,7 @@ else if(st==='next'||!g.e||g.e>=T){g.e0=g.e||'';g.e=g.log.includes(T)||g.vals?.[
 /* under another goal: what was closed by the old place stays closed */
 const vowMove=(v,to)=>{to=to||'';if((v.up||'')===to)return;const was=!!v.up&&vowPv(v.up);v.up=to;if(!to)delete v.dn;if(was&&!vowPv(v.id))v.pv=1};
 /* a goal that goes away hands what stands under it one place up */
-const vowLoose=id=>{for(const t of S.todos)if(t.w===0&&t.p===id)t.p='';const v=vowBy(id);if(v)for(const k of vowSub(id))if(k.w===0)vowMove(k,v.up)};
+const vowLoose=id=>{finLoose(id);for(const t of S.todos)if(t.w===0&&t.p===id)t.p='';const v=vowBy(id);if(v)for(const k of vowSub(id))if(k.w===0)vowMove(k,v.up)};
 const vowLines=t=>[...new Set(String(t||'').split('\n').map(x=>x.trim()).filter(Boolean))];
 /* the part of the goal window about layers, kept together with the goal */
 function vowPut(id,v){const x=vowBy(id);if(!x||v.layer===undefined)return;
@@ -770,7 +772,7 @@ function vowAsk(id){const v=S.vows.find(q=>q.id===id&&q.w===0),l=S.goals.filter(
 const to=vowPick().filter(q=>q.id!==id);
 pop('목표 삭제',`<div>${esc(v.n)}</div><div class="sub">이 목표에 실천 ${l.length}개가 있어요. 수행 기록과 트로피는 어느 쪽이든 남아요.</div>${`<label class="f">옮길 목표<select id="vmv"><option value="-">${esc(freeNm(0))}</option>${to.map(q=>`<option value="${q.id}">${esc(vowPath(q))}${vowPv(q.id)?' (나만 보기)':''}</option>`).join('')}</select></label>${vowPv(id)?'<div class="sub">옮긴 실천은 나만 보기로 유지돼요.</div>':''}<button type="button" class="wide" data-a="vmove" data-id="${id}">실천은 남기기</button>`}<button type="button" class="wide" data-a="vwipe" data-id="${id}">실천도 함께 삭제</button>`);return true}
 function vowGone(id,to){const v=S.vows.find(q=>q.id===id);if(!v)return;const kept=ordWatch('goal');const l=S.goals.filter(g=>g.w===0&&g.p===id);
-if(to){if(to==='-')to='';else if(!S.vows.some(q=>q.id===to&&q.id!==id))return;for(const t of S.todos)if(t.w===0&&t.p===id){t.p=to;if(vowPv(id)||vowPv(to))t.pv=1}l.forEach(g=>{const pre=chgSnap('goal',g.id);if(vowPv(id))g.pv=1;g.p=to;logChange(pre)})}
+if(to){if(to==='-')to='';else if(!S.vows.some(q=>q.id===to&&q.id!==id))return;for(const x of finAll())if(x.p===id)x.p=to;for(const t of S.todos)if(t.w===0&&t.p===id){t.p=to;if(vowPv(id)||vowPv(to))t.pv=1}l.forEach(g=>{const pre=chgSnap('goal',g.id);if(vowPv(id))g.pv=1;g.p=to;logChange(pre)})}
 else{l.forEach(g=>keepPast('goals',g.id));S.goals=S.goals.filter(g=>!l.includes(g))}
 vowLoose(id);S.vows=S.vows.filter(q=>q.id!==id);kept();const back=!$('sh').hidden&&!$('sh').querySelector('form[data-f]')?akind:'';pclose();close();done();if(back)arcSheet(back)}
 let trStat=[];
@@ -1393,7 +1395,7 @@ ${c.arc||can?'':!my?'<div class="sub">참여하지 않는 챌린지예요</div>'
 목표(){const together=gw<0,vows=vowTree(gw).filter(v=>!vowArch(v.id)&&visible(v)),mine=S.goals.filter(g=>g.w===gw&&!g.arch&&!ended(g)&&!vowArch(g.p)&&visible(g)&&(!g.p||gw===0||vows.some(v=>v.id===g.p))).sort(byOrd),todo=S.goals.filter(g=>g.w===0&&due(g)&&!passed(g,T));
 let h=top_('목표',gw>0?'':(arcBtn(gw<0?'bk':'all')+(gw<0?ib('plus','버킷리스트 추가','data-a="bedit" data-w="-1"'):ib('plus','목표 쓰기','data-a="vow"'))),(together?'':dirLine(gw))+goalPills()+(together?'':people('gw',i=>i===gw).replace('class="people"','class="people mini"')));
 if(!together){const me=gw===0,free=mine.filter(g=>!vows.some(v=>v.id===g.p&&!v.dir));
-const row=g=>me?drag_('goal',g.id,goalRow(g,me)):goalRow(g,me),own=v=>mine.filter(g=>g.p===v.id),put=new Set,under=v=>{const l=todoUnder(gw,v.id);l.forEach(t=>put.add(t.id));return l.map(t=>todoRow(t,me)).join('')},low=v=>{const l=vows.filter(k=>k.up===v.id);if(!v.seq)return l;const n=stepNow(v);return l.filter(k=>k===n)},
+const row=g=>me?drag_('goal',g.id,goalRow(g,me)):goalRow(g,me),own=v=>mine.filter(g=>g.p===v.id),put=new Set,under=v=>{const l=todoUnder(gw,v.id);l.forEach(t=>put.add(t.id));return l.map(t=>todoRow(t,me)).join('')+(me?finUnder(v.id):'')},low=v=>{const l=vows.filter(k=>k.up===v.id);if(!v.seq)return l;const n=stepNow(v);return l.filter(k=>k===n)},
 all_=v=>[...own(v),...low(v).flatMap(all_)],
 /* what stands under a goal is written inside its card: a line with the name, then its practices. No card in a card */
 lows=(v,n=1)=>low(v).map(k=>{const h=`<div class="lv lv${n}"><div class="lvh"><button type="button" class="plain grow nm2 nmb" data-a="vview" data-id="${k.id}">${one(esc(k.n))}</button>${rxView('v:'+k.id,!me)}${k.pv&&!vowPv(k.up)?LOCK:''}${me?(v.seq?ib('tick','단계 끝내기',`data-a="stepdone" data-id="${k.id}"`):'')+ib('pen','하위 목표 수정',`data-a="vow" data-id="${k.id}"`)+ib('plus','실천 추가',`data-a="goal" data-p="${k.id}"`):''}</div>${own(k).map(row).join('')}${under(k)}${lows(k,n+1)}</div>`;return me?drag_('vow',k.id,h):h}).join('')+(v.seq&&!low(v).length&&vows.some(k=>k.up===v.id)?'<div class="sub lvn">모든 단계를 끝냈어요</div>':'');
@@ -1695,7 +1697,7 @@ const goalBase=(v,f)=>f.dataset.f!=='vow'?v:{p:f.dataset.id||'__new',k:'daily',m
 function bpParsed(kind,it){const o={n:it.n};if(it.bx)o.bx=it.bx;if(it.d!==undefined){o.d=it.d;if(kind==='todo')o.dated='on'}if(it.due){o.d=it.due;o.dated=it.dueK}
 if(it.t!==undefined)o[kind==='routine'?'tm':'t']=it.t;
 if(kind==='arc')for(const f of['c','r','price','rs'])if(it[f]!==undefined)o[f]=it[f];if(it.with)o.with=it.with.map(String);if(it.ppl)o.ppl=it.ppl;
-if(kind==='pay')for(const f of['t','k','a'])if(it[f]!==undefined)o[f]=it[f];
+if(kind==='pay')for(const f of['t','k','a','c'])if(it[f]!==undefined)o[f]=it[f];
 if(it.days!==undefined){o.rep=it.days.length?'days':'all';o.day=it.days.map(String)}
 if(it.g){o.k=it.g.k;if(it.g.m)o.m=String(it.g.m);if(it.g.tar){o.tar=String(it.g.tar);o.unit=it.g.unit;o.rm=it.g.rm||''}if(it.g.days)o.day=it.g.days.map(String);if(it.g.link){o.link=it.g.link;o.lp=it.g.lp}}
 return o}
@@ -2093,17 +2095,18 @@ document.addEventListener('change',e=>{const t=e.target,c=t.dataset;if(c.plck){p
    pay {id, n, a:amount, d, t: out 지출 | in 수입 | back 환불 | move 이체 | plan 소비 계획, k: '' | plan 계획 | daily 일상 | imp 충동 (out only), m, pid: the plan it paid, rid: the record it belongs to}
    Only what was paid counts. A plan is never in a sum, not even once paid: then its payment is, one row of its own.
    What is not surely a payment is asked about; a spending without a plan is left without a kind, never called 충동 ===== */
-const PAY_T={out:'지출',plan:'소비 계획',back:'환불',in:'수입',move:'이체'},PAY_K={'':'선택 안 함',plan:'계획 소비',daily:'일상 소비',imp:'충동 소비'};
+const PAY_T={out:'지출',plan:'위시리스트',back:'환불',in:'수입',move:'이체'},PAY_K={'':'선택 안 함',plan:'계획 소비',daily:'일상 소비',imp:'충동 소비'};
 let payM=T.slice(0,7);
 const payAll=()=>S.pay||[],payOf=id=>payAll().find(p=>p.id===id),payPaid=(id,not='')=>payAll().find(p=>p.pid===id&&p.t==='out'&&p.id!==not),payRid=(id,not='')=>payAll().find(p=>p.rid===id&&p.t==='out'&&p.id!==not),payPlans=(also='')=>payAll().filter(p=>p.t==='plan'&&(p.id===also||!payPaid(p.id)));
 const paySum=(l,f)=>l.filter(f).reduce((n,p)=>n+(+p.a||0),0);
 /* a day without a year is the nearest one: 12/31 on new year's day was yesterday, 1/5 is to come */
 function payDate(w,today,plan){if(/^(어제|그제|그저께)$/.test(w))return findDate(w,today);const n=bulkDate(w,today,true);if(!n||/^\d{4}|오늘|내일|모레/.test(w)||plan)return n;const p=findDate(w,today);return p&&dt(today)-dt(p)<dt(n)-dt(today)?p:n}
-function payParse(n,it,today){let m,w='';const label={'지출':['out'],'수입':['in'],'환불':['back'],'이체':['move'],'송금':['move'],'계획':['plan'],'소비계획':['plan'],'살것':['plan'],'계획소비':['out','plan'],'일상소비':['out','daily'],'일상':['out','daily'],'충동소비':['out','imp'],'충동':['out','imp']};
+function payParse(n,it,today){let m,w='';const label={'지출':['out'],'수입':['in'],'환불':['back'],'이체':['move'],'송금':['move'],'계획':['plan'],'소비계획':['plan'],'살것':['plan'],'위시':['plan'],'위시리스트':['plan'],'갖고싶은것':['plan'],'계획소비':['out','plan'],'일상소비':['out','daily'],'일상':['out','daily'],'충동소비':['out','imp'],'충동':['out','imp']};
 const day=()=>{if((m=n.match(new RegExp('^'+FD_DAY+'(?:\\s*[:：]\\s*|\\s+|$)')))){w=m[1];n=n.slice(m[0].length)}},lab=()=>{if((m=n.match(/^([가-힣 ]{2,6}?)\s*[:：]\s*(?=\S)/))&&label[m[1].replace(/\s/g,'')]){[it.t,it.k]=label[m[1].replace(/\s/g,'')];if(it.k===undefined)delete it.k;n=n.slice(m[0].length)}};
 day();lab();if(!w)day();
 const ask=(msg,l)=>it.issues.push({f:'t',msg,chips:[...l.map(t=>[t,PAY_T[t]]),['skip','등록 제외']]});
 if(!it.t){if(/환불/.test(n))it.t='back';else if(/예정|싶|희망|위시|살\s?것|사야/.test(n))it.t='plan';else if(/예산|저축|적금|목표|가격|정가|시세|얼마/.test(n))ask('실제로 쓴 돈인지 확실하지 않아요',['out','plan','move']);else if(/이체|송금/.test(n))it.t='move';else if(/^(월급|급여|상여금|보너스)(\s|$)/.test(n))it.t='in';else if(/입금|용돈|정산|받[음았은]|취소|충전|이자/.test(n))ask('어떤 금전 기록인지 골라주세요',['out','in','back','move'])}
+if((it.t||'out')==='out')it.c=payPlace(n);
 if(w){const d=payDate(w,today,it.t==='plan');if(!d)it.issues.push({f:'d',msg:`'${w}'은 없는 날짜예요`});else{it.d=d;if(d>today&&!it.t&&!it.issues.length)it.t='plan'}}else if(it.t==='plan')it.d='';
 const a=[...n.matchAll(new RegExp('(?:^|(?<=\\s))(?:'+FD_AMT+')','g'))].map(m=>({i:m.index,w:m[0],v:findMoney(m[0])})).filter(x=>x.v>0),cut=x=>n=(n.slice(0,x.i)+' '+n.slice(x.i+x.w.length)).trim(),tot=a.filter(x=>/(총|합계|총액|다\s?해서|합쳐서|모두)\s*$/.test(n.slice(0,x.i)));
 if(!a.length&&(m=n.match(/\s(\d{1,3}(?:,\d{3})+|\d{3,})$/)))a.push({i:m.index+1,w:m[1],v:+m[1].replace(/,/g,'')});
@@ -2114,35 +2117,36 @@ it.total=/^(총|합계|총액|총합|전체|다\s?해서)$/.test(n.trim());retur
 function payTwice(items){for(const it of items)if(it.total&&items.length>1)it.issues.push({f:'x',msg:'다른 항목의 합계 같아요',chips:[['skip','합계라서 제외'],['1','따로 쓴 돈이에요']]})}
 /* same words, day and amount, be it above in this entry or already kept: asked, as the lines stand now (edits included). Really paid twice is fine: ok remembers that it was said */
 const paySame=(a,b)=>(a.t||'out')===(b.t||'out')&&+a.a>0&&+a.a===+b.a&&(a.d||'')===(b.d||'')&&objKey(a.n)===objKey(b.n);
-function payAsk(rows){const before=[];for(const r of rows){if(r.o.x)continue;if(r.o.ok.x)r.x.ok=1;else{const up=before.some(b=>paySame(b,r.x));if(up||payAll().some(p=>paySame(p,r.x)&&!(p.t==='plan'&&payPaid(p.id)))){const q={f:'x',msg:up?'같은 내용이 위에도 있어요':'같은 기록이 이미 있어요',chips:[['skip','등록 제외'],['1',r.x.t==='plan'?'따로 세운 계획이에요':'한 번 더 쓴 돈이에요']]};r.asked.push(q);r.issues.push(q)}}before.push(r.x)}}
+function payAsk(rows){const before=[];for(const r of rows){if(r.o.x)continue;if(r.o.ok.x)r.x.ok=1;else{const up=before.some(b=>paySame(b,r.x));if(up||payAll().some(p=>paySame(p,r.x)&&!(p.t==='plan'&&payPaid(p.id)))){const q={f:'x',msg:up?'같은 내용이 위에도 있어요':'같은 기록이 이미 있어요',chips:[['skip','등록 제외'],['1',r.x.t==='plan'?'따로 적은 항목이에요':'한 번 더 쓴 돈이에요']]};r.asked.push(q);r.issues.push(q)}}before.push(r.x)}}
 /* two phones, or one that was offline, may each have paid the same plan or written the same record's spending. Nothing is thrown away: on every phone the earliest counts,
    the others stay in the list, out of the sum, until looked at. Alike but not tied to one thing: counted, and marked to be looked at */
 const payOrd=(a,b)=>(a.at||0)-(b.at||0)||(a.id<b.id?-1:1);
 /* what a payment is tied by: its plan, its record, and a tie that was taken off while it was a double (was): so neither deleting a plan nor undoing a link brings a left-out one back. Only payown does */
 const payKeys=p=>[p.pid&&'p:'+p.pid,p.rid&&'r:'+p.rid,...(p.was||[])].filter(Boolean);
 function payDup(){const out=new Map,tied=new Set,seen=[];for(const p of payAll().filter(p=>p.t!=='plan').sort(payOrd)){if(p.t==='out'){const k=payKeys(p);if(k.some(x=>tied.has(x))){out.set(p.id,'tie');continue}k.forEach(x=>tied.add(x))}if(p.ok)continue;if(seen.some(q=>paySame(q,p)))out.set(p.id,'same');else seen.push(p)}return out}
-const payBad=x=>{if(x.t!=='plan'&&!(+x.a>0))return'금액을 적어주세요';if(x.t!=='plan'&&!x.d)return'날짜를 골라주세요';if(x.t!=='plan'&&x.d>T)return'아직 오지 않은 날짜예요. 소비 계획으로 바꿔주세요';return''};
-const paySay=x=>[x.t==='out'?'':PAY_T[x.t],+x.a?won(+x.a):'',x.t==='out'&&x.k?PAY_K[x.k]:'',x.d&&x.d!==T?bulkWhen(x.d):'',x.m];
-const payRow=x=>({n:String(x.n).trim(),a:Math.max(0,+x.a||0),d:x.d||'',t:x.t||'out',k:x.t==='out'||!x.t?x.k||'':'',m:x.m||'',pid:x.t==='out'?x.pid||'':'',rid:x.t==='plan'?'':x.rid||'',...(x.ok?{ok:1}:{})});
+const payBad=x=>{if(x.t!=='plan'&&!(+x.a>0))return'금액을 적어주세요';if(x.t!=='plan'&&!x.d)return'날짜를 골라주세요';if(x.t!=='plan'&&x.d>T)return'아직 오지 않은 날짜예요. 위시리스트로 바꿔주세요';return''};
+const paySay=x=>[x.t==='out'?'':PAY_T[x.t],+x.a?won(+x.a):'',x.t==='out'&&x.k?PAY_K[x.k]:'',x.t==='out'?x.c||'':'',x.d&&x.d!==T?bulkWhen(x.d):'',x.m];
+const payRow=x=>({n:String(x.n).trim(),a:Math.max(0,+x.a||0),d:x.d||'',t:x.t||'out',k:x.t==='out'||!x.t?x.k||'':'',...(x.t==='out'||!x.t?x.c===undefined?{}:{c:x.c||''}:{c:''}),m:x.m||'',pid:x.t==='out'?x.pid||'':'',rid:x.t==='plan'?'':x.rid||'',...(x.ok?{ok:1}:{})});
 /* the record of the same day, name and price is the same purchase */
 const payTie=(o,with_=[])=>{if(o.t!=='out'||o.rid)return o;const l=S.arc.filter(a=>a.w===0&&a.d===o.d&&+a.price===o.a&&objKey(a.n)===objKey(o.n)&&![...payAll(),...with_].some(p=>p.rid===a.id));if(l.length===1)o.rid=l[0].id;return o};
 function payBody(d,x){const sel=(l,n,o,v)=>`<label class="f">${l}<select name="${n}">${o.map(([k,t])=>`<option value="${esc(k)}" ${k===(v||'')?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`,pl=d.item?[]:payPlans(x.pid||'-'),t=x.t||'out';
-return(d.id?inp('내용','n',x.n):bulkBox('내용과 금액 (한 줄에 하나씩)','커피 4,500원&#10;어제: 택시 12,000원&#10;계획: 운동화 89,000원&#10;환불: 책 15,000원'))+inp('금액','a',x.a||'','number','min="0" step="1" inputmode="numeric"')+sel('구분','t',Object.entries(PAY_T),t)+`<div data-pay="out" ${t==='out'?'':'hidden'}>${sel('소비 종류 (선택)','k',Object.entries(PAY_K),x.k)}${pl.length||x.pid?sel('소비 계획 (선택)','pid',[['','연결 안 함'],...(x.pid&&!payOf(x.pid)?[[x.pid,'삭제한 계획']]:[]),...pl.map(p=>[p.id,p.n+(+p.a?' · '+won(+p.a):'')])],x.pid):''}</div>`+inp('날짜','d',x.d??T,'date','')+inp2('메모','m',x.m)+(x.rid?`<input type="hidden" name="rid" value="${esc(x.rid)}">`:'')}
+return(d.id?inp('내용','n',x.n):bulkBox('내용과 금액 (한 줄에 하나씩)','커피 4,500원&#10;어제: 택시 12,000원&#10;위시: 운동화 89,000원&#10;환불: 책 15,000원'))+inp('금액','a',x.a||'','number','min="0" step="1" inputmode="numeric"')+sel('구분','t',Object.entries(PAY_T),t)+`<div data-pay="out" ${t==='out'?'':'hidden'}>${sel('소비 종류 (선택)','k',Object.entries(PAY_K),x.k)}${sel('사용처 (선택)','c',[['','선택 안 함'],...PAY_C.map(c=>[c,c])],x.c)}${pl.length||x.pid?sel('위시리스트에서 산 것 (선택)','pid',[['','연결 안 함'],...(x.pid&&!payOf(x.pid)?[[x.pid,'삭제한 항목']]:[]),...pl.map(p=>[p.id,p.n+(+p.a?' · '+won(+p.a):'')])],x.pid):''}</div>`+inp('날짜','d',x.d??T,'date','')+inp2('메모','m',x.m)+(x.rid?`<input type="hidden" name="rid" value="${esc(x.rid)}">`:'')}
 document.addEventListener('change',e=>{if(e.target.name!=='t')return;const q=e.target.closest('form')?.querySelector('[data-pay]');if(q)q.hidden=e.target.value!=='out'});
 BPK.pay=['금전 기록 추가','pay',o=>payBody({},{n:'',d:T,t:'out',...o})];BP_FIELD.pay={t:['t'],a:['a'],d:['d'],x:['x']};
-FORMS.pay=(v,f,err,fd)=>{if(f._base)return bulkSave(f,fd,v,'pay','',err);const id=f.dataset.id,o=payOf(id),x=payRow(v),bad=!x.n?'내용을 적어주세요':o?.t==='plan'&&x.t!=='plan'&&payPaid(id)?'이미 결제와 연결된 계획이에요':x.pid&&payPaid(x.pid,id)?'이미 결제한 계획이에요':x.rid&&x.t==='out'&&payRid(x.rid,id)?'이 기록의 지출이 이미 있어요':payBad(x);if(bad)return err(bad);
+FORMS.pay=(v,f,err,fd)=>{if(f._base)return bulkSave(f,fd,v,'pay','',err);const id=f.dataset.id,o=payOf(id),x=payRow(v),bad=!x.n?'내용을 적어주세요':o?.t==='plan'&&x.t!=='plan'&&payPaid(id)?'이미 산 항목이에요':x.pid&&payPaid(x.pid,id)?'이미 산 항목이에요':x.rid&&x.t==='out'&&payRid(x.rid,id)?'이 기록의 지출이 이미 있어요':payBad(x);if(bad)return err(bad);
 if(x.pid&&!x.k)x.k='plan';S.pay=payAll();if(o){const lost=payKeys(o).filter(k=>!payKeys({...o,...x}).includes(k)&&S.pay.some(p=>p.id!==id&&p.t==='out'&&payKeys(p).includes(k)));Object.assign(o,x);if(lost.length)o.was=[...(o.was||[]),...lost]}else S.pay.push({id:uid(),at:Date.now(),...payTie(x)});if(x.t!=='plan')payM=x.d.slice(0,7);close();done()};
 /* ---- 아카이브 · 지출 ---- */
-const payLine=(p,dup)=>lnRow(`data-a="pay" data-id="${p.id}"`,esc(p.n),[p.t==='out'?p.k?PAY_K[p.k]:'':p.t==='plan'?p.d?dyMd(p.d)+' 예정':'':PAY_T[p.t],dup?.get(p.id)==='tie'?'중복 · 합계 제외':dup?.get(p.id)?'중복인지 확인':'',p.m?'메모':''].filter(Boolean).join(' · '),{right:`<span>${+p.a?(p.t==='in'||p.t==='back'?'+':'')+won(+p.a):''}</span>`});
+const payLine=(p,dup)=>lnRow(`data-a="pay" data-id="${p.id}"`,esc(p.n),[p.t==='out'&&p.c?p.c:'',p.t==='out'?p.k?PAY_K[p.k]:'':p.t==='plan'?p.d?dyMd(p.d)+' 예정':'':PAY_T[p.t],dup?.get(p.id)==='tie'?'중복 · 합계 제외':dup?.get(p.id)?'중복인지 확인':'',p.m?'메모':''].filter(Boolean).join(' · '),{right:`<span>${+p.a?(p.t==='in'||p.t==='back'?'+':'')+won(+p.a):''}</span>`});
 function payView(){const l=payAll().filter(p=>p.t!=='plan'&&p.d.slice(0,7)===payM).sort((a,b)=>b.d.localeCompare(a.d)),dup=payDup(),on=p=>dup.get(p.id)!=='tie',by=t=>paySum(l,p=>p.t===t&&on(p)),out=by('out'),back=by('back'),pl=payPlans().sort((a,b)=>(a.d||'9').localeCompare(b.d||'9')),days=new Map;l.forEach(p=>days.set(p.d,[...(days.get(p.d)||[]),p]));
 const ks=Object.keys(PAY_K).map(k=>[k,paySum(l,p=>p.t==='out'&&on(p)&&(p.k||'')===k)]).filter(([,n])=>n),note=[ks.some(([k])=>k)?ks.map(([k,n])=>`${k?PAY_K[k].slice(0,2):'미분류'} ${won(n)}`).join(' · '):'',[back?`환불 ${won(back)} (빼면 ${won(out-back)})`:'',by('in')?'수입 '+won(by('in')):'',by('move')?'이체 '+won(by('move')):''].filter(Boolean).join(' · ')].filter(Boolean);
-return arStep('paym',colMon(payM),true,payM<T.slice(0,7))+`<div class="paysum"><div class="row"><b class="grow">지출</b><b>${won(out)}</b></div>${note.map(t=>`<div class="sub">${t}</div>`).join('')}</div>${pl.length?`<details class="plask" ${payO?'open':''} ontoggle="payO=this.open"><summary>소비 계획 ${pl.length}개${paySum(pl,()=>1)?' · '+won(paySum(pl,()=>1)):''}</summary>${pl.map(p=>payLine(p)).join('')}</details>`:''}${[...days].map(([d,r])=>lnGroup(colDay(d),r.map(p=>payLine(p,dup)).join(''))).join('')||'<div class="sub ln-no">이 달의 금전 기록이 없어요</div>'}`}
+return arStep('paym',colMon(payM),true,payM<T.slice(0,7))+`<div class="paysum"><div class="row"><b class="grow">지출</b><b>${won(out)}</b></div>${note.map(t=>`<div class="sub">${t}</div>`).join('')}</div>${finView(payM)}<details class="plask" ${payO?'open':''} ontoggle="payO=this.open"><summary>위시리스트${pl.length?` ${pl.length}개`:''}${paySum(pl,()=>1)?' · '+won(paySum(pl,()=>1)):''}</summary>${pl.map(p=>payLine(p)).join('')}${arLine('갖고 싶은 것','추가','data-a="wish"')}</details>${[...days].map(([d,r])=>lnGroup(colDay(d),r.map(p=>payLine(p,dup)).join(''))).join('')||'<div class="sub ln-no">이 달의 금전 기록이 없어요</div>'}`}
 let payO=false;
 const payBtns=a=>{if(a.w!==0)return'';const p=[...payAll()].sort(payOrd).find(p=>p.rid===a.id&&p.t==='out');return p?`<div class="opts">${opt_('pay',`data-id="${p.id}"`,`${PAY_T[p.t]} ${won(+p.a)}`)}</div>`:+a.price?`<div class="opts">${opt_('payrec',`data-id="${a.id}"`,'지출로 기록')}</div>`:''};
 const payActs={
 paym:d=>{const x=new Date(Date.UTC(+payM.slice(0,4),+payM.slice(5)-1+ +d.d,1)).toISOString().slice(0,7);if(x<=T.slice(0,7))payM=x;draw()},
 pay:d=>{pclose();S.pay=payAll();const x=payOf(d.id);if(!x)return bpNew('pay',{});const plan=x.t==='plan',paid=plan&&payPaid(x.id),of=payOf(x.pid),dup=payDup().get(x.id);
-sheet(plan?'소비 계획':'금전 기록',form('pay',x.id,(dup?`<div class="sub">${dup==='tie'?'같은 지출이 이미 있어서 합계에서 뺐어요.':'내용·날짜·금액이 같은 기록이 있어요.'}</div><div class="opts">${opt_('payown',`data-id="${x.id}"`,'따로 쓴 돈이에요')}</div>`:'')+(plan&&!paid?`<div class="opts">${opt_('paydone',`data-id="${x.id}"`,'결제했어요')}</div>`:'')+(of?`<div class="sub">계획 ${+of.a?won(+of.a):esc(of.n)} → 실제 ${won(+x.a)}</div>`:'')+payBody({id:1},x),`<button type="button" class="wide danger" data-a="paydel" data-id="${x.id}">삭제</button>`))},
+sheet(plan?'위시리스트':'금전 기록',form('pay',x.id,(dup?`<div class="sub">${dup==='tie'?'같은 지출이 이미 있어서 합계에서 뺐어요.':'내용·날짜·금액이 같은 기록이 있어요.'}</div><div class="opts">${opt_('payown',`data-id="${x.id}"`,'따로 쓴 돈이에요')}</div>`:'')+(plan&&!paid?`<div class="opts">${opt_('paydone',`data-id="${x.id}"`,'샀어요')}</div>`:'')+(of?`<div class="sub">예상 ${+of.a?won(+of.a):esc(of.n)} → 실제 ${won(+x.a)}</div>`:'')+payBody({id:1},x),`<button type="button" class="wide danger" data-a="paydel" data-id="${x.id}">삭제</button>`))},
+wish:()=>bpNew('pay',{t:'plan',d:''}),
 paydone:d=>{const x=payOf(d.id);if(!x||payPaid(x.id))return;sheet('결제한 금액',form('pay','',payBody({id:1},{n:x.n,a:x.a,t:'out',k:'plan',pid:x.id,d:T,m:x.m})))},
 payown:d=>{const x=payOf(d.id);if(!x)return;if(payDup().get(x.id)==='tie'){x.pid=x.rid='';delete x.was}x.ok=1;close();done()},
 payrec:d=>{const a=S.arc.find(a=>a.id===d.id&&a.w===0);if(!a||payRid(a.id))return;pclose();sheet('지출로 기록',form('pay','',payBody({id:1},{n:a.n,a:a.price,t:'out',d:a.d>T?T:a.d,rid:a.id})))},
@@ -2183,7 +2187,7 @@ for(const e of S.ev)if(!e.mv&&visible(e))add_('일정',e,e.n,e.d,[e.memo,nm(e.wh
 for(const t of S.todos)if(!t.mv&&visible(t))add_(t.r==='daily'?'루틴':'할 일',t,t.n,t.r==='daily'?t.d:t.log[0]||t.d,[(t.subs||[]).map(q=>q.n).join(' ')],me(t)&&`data-a="todo" data-id="${t.id}"`,t.w);
 for(const g of S.goals)if(visible(g))add_('실천',g,g.n,g.s,[],me(g)&&`data-a="goal" data-id="${g.id}"`,g.w);for(const v of S.vows)if(visible(v))add_('목표',v,v.n,'',[],me(v)&&`data-a="vow" data-id="${v.id}"`,v.w);
 for(const b of S.bucket)add_('버킷리스트',b,b.n,b.d,[b.m],`data-a="bview" data-id="${b.id}"`,b.w);for(const c of S.ch)add_('챌린지',c,c.n,c.s,[nm(c.who)],`data-a="arch" data-id="${c.id}"`,0);
-for(const p of payAll())add_(p.t==='plan'?'소비 계획':'지출',p,p.n,p.d,[p.m,String(p.a||''),p.a?won(+p.a):'',p.t==='out'?'':PAY_T[p.t]],`data-a="pay" data-id="${p.id}"`,0);
+for(const p of payAll())add_(p.t==='plan'?'위시리스트':'지출',p,p.n,p.d,[p.m,String(p.a||''),p.a?won(+p.a):'',p.t==='out'?'':PAY_T[p.t]],`data-a="pay" data-id="${p.id}"`,0);
 if(typeof VK!=='undefined'&&VK)for(const id in DT){const d=dOf(id),o=DT[id].o;if(d&&o?.s)add_(isP(d)?'회고':'일기',{id},isP(d)?pName(d):'',isP(d)?dDay(d)>T?T:dDay(d):d,o.s.flatMap(s=>s.f.map(f=>f.x)),`data-a="schday" data-d="${d}"`,0)}
 /* a kept sentence the diary no longer holds: found as a thought */
 if(typeof VK!=='undefined'&&VK)for(const t of thKept())if(!thHere(t))add_('생각',t,t.x,thDay(t),[],`data-a="thview" data-id="${t.id}"`,0);
@@ -2240,6 +2244,70 @@ catch(e){console.warn(e.message);if(on())$('bks').textContent='만들지 못했�
 /* put off on purpose until its design is decided (2027-01-02): works and is tested, only the way in is closed */
 var BOOK_ON=false;
 const bookActs={book:()=>BOOK_ON&&bookSheet(),booksave:async()=>{if(!bkFile)return;try{await sysSave(bkFile.blob,bkFile.name);$('bke').textContent='저장했어요.'}catch(e){if($('bke'))$('bke').textContent=e.name==='AbortError'?'':'저장하지 못했어요. 다시 눌러주세요.'}}};
+/* ===== 예산 · 자산과 부채 · 저축 (27, first part). Feature code only. Always mine alone: every row is its own private record (kind 'fin'), and nothing of it is ever sent to a friend's phone.
+   S.fin  {id:'bud:<me>', t:'bud', p goal, hg 1 = not on the goal screen, l:[{m month it starts from, a total, k:{plan daily imp}, c:{place}}]}  a month keeps the limits it had
+          {id, t:'bal', g:'a' asset | 'd' debt, n, h:[{d, a}]}  a balance is what was counted on a day, never reckoned from the spendings
+          {id, t:'sav', n, tar, base already there, mo each month, e until, p, hg}   {id, t:'dep', s the saving, d, a}
+   The goal card and 가계부 read and change these same rows; nothing is copied. No rate, flower or garden counts them ===== */
+const PAY_C=['식비','카페','교통','주거·통신','생활','쇼핑','의료','문화','경조사비','기타'];
+const PAY_CR=[['경조사비',/축의|부의|조의|장례|돌잔치/],['카페',/커피|카페|스타벅스|라떼|디저트|케이크|빙수/],['주거·통신',/월세|전세|관리비|전기요금|전기세|가스비|도시가스|수도(?:세|요금)|통신비|인터넷|휴대폰|폰\s?요금/],['교통',/버스|지하철|택시|기차|ktx|srt|주유|주차|교통|비행기|항공|톨비|하이패스/i],['의료',/병원|약국|약값|치과|진료|한의원|안과|피부과/],['쇼핑',/옷|신발|운동화|구두|가방|화장품|쇼핑|올리브영|무신사/],['문화',/영화|공연|전시|콘서트|뮤지컬|넷플릭스|구독|게임|(?:^|\s)책(?:\s|$)/],['생활',/다이소|세제|휴지|생필품|미용실|세탁|샴푸/],['식비',/밥|점심|저녁|아침|식당|배달|김밥|라면|치킨|피자|마트|장보기|편의점|고기|브런치|회식|술|빵|간식|떡볶이|국수|햄버거/]];
+const payPlace=n=>PAY_CR.find(([,r])=>r.test(n))?.[0]||'';
+const finAll=()=>S.fin||[],finOf=id=>finAll().find(x=>x.id===id),finPut=x=>{S.fin=finAll();const i=S.fin.findIndex(q=>q.id===x.id);i<0?S.fin.push(x):S.fin[i]=x;return x};
+/* 2,000만원 · 1억 · 1억 2천만 · 35000 · -50만 */
+function finAmt(t){t=String(t??'').replace(/[,\s]/g,'');if(!t)return NaN;const m=t.match(/^(-)?(?:(\d+(?:\.\d+)?)억)?(?:(\d+(?:\.\d+)?)천만)?(?:(\d+(?:\.\d+)?)만)?(?:(\d+(?:\.\d+)?)천)?(\d+)?원?$/);if(!m||!/\d/.test(t))return NaN;
+return Math.round(((+m[2]||0)*1e8+(+m[3]||0)*1e7+(+m[4]||0)*1e4+(+m[5]||0)*1e3+(+m[6]||0))*(m[1]?-1:1))}
+const finIn=(l,n,v,ph='')=>inp(l,n,v===''||v==null?'':(+v).toLocaleString('ko-KR'),'text',`autocomplete="off" placeholder="${ph}"`),finVal=(v,req)=>{if(!String(v||'').trim())return req?NaN:0;return finAmt(v)};
+/* a goal to stand under, and whether it is shown there */
+const finGoal=x=>{const l=vowPick(x.p);return l.length?`<label class="f">목표<select name="p" onchange="this.form.querySelector('[data-hg]').hidden=!this.value"><option value="">연결 안 함</option>${l.map(v=>`<option value="${v.id}" ${x.p===v.id?'selected':''}>${esc(vowPath(v))}</option>`).join('')}</select></label><div data-hg ${x.p?'':'hidden'}><label class="ck"><input type="checkbox" name="sg" value="1" ${x.hg?'':'checked'}><span>목표 탭에 표시</span></label></div>`:''};
+const finTie=(o,v)=>{if(v.p!==undefined){o.p=v.p||'';if(o.p&&!v.sg)o.hg=1;else delete o.hg}return o};
+/* ---- the month's limits ---- */
+const budId=()=>'bud:'+uidOf(0),budAt=m=>{const l=(finOf(budId())?.l||[]).filter(x=>x.m<=m).sort((a,b)=>b.m.localeCompare(a.m))[0];return l&&(l.a||Object.values(l.k||{}).some(Boolean)||Object.values(l.c||{}).some(Boolean))?l:null};
+const payOuts=m=>{const dup=payDup();return payAll().filter(p=>p.t==='out'&&p.d.slice(0,7)===m&&dup.get(p.id)!=='tie')},finPct=(a,b)=>b>0?Math.round(a/b*100):0;
+const budSum=m=>{const b=budAt(m);if(!b)return null;const l=payOuts(m),out=paySum(l,()=>1);return{b,out,a:b.a||0,k:Object.entries(b.k||{}).filter(x=>x[1]).map(([k,n])=>[PAY_K[k],paySum(l,p=>p.k===k),n]),c:Object.entries(b.c||{}).filter(x=>x[1]).map(([c,n])=>[c,paySum(l,p=>p.c===c),n])}};
+const budLine=([n,got,lim])=>arLine(esc(n),`${won(got)} / ${won(lim)} · ${finPct(got,lim)}%`);
+function budSheet(){const m=payM,b=budAt(m)||{k:{},c:{}},r=finOf(budId())||{};sheet(`${+m.slice(5)}월 예산`,form('bud',m,finIn('한 달 총예산','a',b.a,'50만원')+`<div class="sub" id="budd"></div>`+sec('소비 종류별 (선택)')+['plan','daily','imp'].map(k=>finIn(PAY_K[k],'k_'+k,b.k?.[k])).join('')+sec('사용처별 (선택)')+PAY_C.map((c,i)=>finIn(c,'c_'+i,b.c?.[c])).join('')+CUT+finGoal(r))+(budAt(m)?'<button type="button" class="wide danger" data-a="budoff">이 달부터 예산 없애기</button>':''));budSay()}
+/* a total and its parts may differ: only said, never in the way. Kinds and places are two different cuts of the same money and are not added together */
+function budSay(){const f=document.querySelector('#sh form[data-f=bud]'),el=$('budd');if(!f||!el)return;const a=finVal(f.elements.a.value)||0,s=q=>[...f.elements].filter(e=>e.name?.startsWith(q)).reduce((n,e)=>n+(finVal(e.value)||0),0);el.innerHTML=[['종류별','k_'],['사용처별','c_']].map(([n,q])=>[n,s(q)]).filter(x=>x[1]).map(([n,v])=>`${n} 합계 ${won(v)}${a&&a!==v?` · 총예산보다 ${won(Math.abs(a-v))} ${v>a?'많아요':'적어요'}`:''}`).join('<br>')}
+document.addEventListener('input',e=>{if(e.target.closest?.('form[data-f=bud]'))budSay();if(e.target.closest?.('form[data-f=bals]'))balLook()});
+/* not under FORMS.bud(v,f,err): a wrong amount is pointed at, nothing is saved halfway */
+FORMS.bud=(v,f,err)=>{const n={};for(const k in v)if(k==='a'||/^[kc]_/.test(k)){n[k]=finVal(v[k]);if(!(n[k]>=0))return err('금액을 확인해주세요. 예: 50만원, 500,000')}
+const k={},c={};for(const q of['plan','daily','imp'])if(n['k_'+q])k[q]=n['k_'+q];PAY_C.forEach((x,i)=>{if(n['c_'+i])c[x]=n['c_'+i]});if(!n.a&&!Object.keys(k).length&&!Object.keys(c).length)return err('예산을 하나 이상 적어주세요');
+const m=f.dataset.id,o=finOf(budId())||{id:budId(),t:'bud',l:[]};finPut(finTie({...o,l:[...o.l.filter(x=>x.m!==m),{m,a:n.a,k,c}]},v));close();done()};
+/* ---- what there is, and what is owed ---- */
+const balLast=(x,d=T)=>[...(x.h||[])].filter(q=>q.d<=d).sort((a,b)=>b.d.localeCompare(a.d)||(b.u||0)-(a.u||0))[0],bals=g=>finAll().filter(x=>x.t==='bal'&&x.g===g),balSum=(g,d=T)=>bals(g).reduce((n,x)=>n+(balLast(x,d)?.a||0),0);
+const BAL_D=/대출|빚|부채|할부|갚을|론(?:\s|$)|카드\s?값|마이너스/;
+function balRead(t){return String(t||'').split('\n').map(l=>l.trim().replace(/^[-–•*·]\s+/,'')).filter(Boolean).map(l=>{const m=l.match(/^(.*?)\s*[:：]?\s*(-?\s*\d[\d,.\s억천만]*원?)$/),a=m?finAmt(m[2]):NaN,n=(m?m[1]:l).replace(/[:：]\s*$/,'').trim();return{n,a:Math.abs(a),g:a<0||BAL_D.test(n)?'d':'a',bad:!n||!(Math.abs(a)>=0)}})}
+function balLook(){const f=document.querySelector('#sh form[data-f=bals]'),el=$('balv');if(!f||!el)return;const l=balRead(f.elements.t.value);el.innerHTML=l.length?infoRows(l.map(x=>[esc(x.n||'이름 없음'),x.bad?'금액을 확인해주세요':`${x.g==='d'?'부채':'자산'} ${won(x.a)}`])):''}
+const balNew=()=>sheet('자산·부채 적기',form('bals','',`<label class="f">한 줄에 하나<textarea name="t" rows="5" required placeholder="입출금 통장 320만원&#10;청약 500만원&#10;학자금 대출 1,200만원"></textarea></label>`+inp('기준일','d',T,'date'))+'<div id="balv"></div>');
+FORMS.bals=(v,f,err)=>{const l=balRead(v.t),bad=l.find(x=>x.bad);if(!l.length)return err('이름과 금액을 적어주세요');if(bad)return err(`'${bad.n||'이름 없는 줄'}'의 금액을 확인해주세요`);if(v.d>T)return err('기준일은 오늘까지 고를 수 있어요');
+for(const x of l){const had=finAll().find(q=>q.t==='bal'&&q.g===x.g&&objKey(q.n)===objKey(x.n));finPut(had?{...had,h:[...had.h.filter(q=>q.d!==v.d),{d:v.d,a:x.a,u:Date.now()}]}:{id:uid(),t:'bal',g:x.g,n:x.n,h:[{d:v.d,a:x.a,u:Date.now()}]})}close();done()};
+function balSheet(id){const x=finOf(id);if(!x)return;const l=balLast(x);sheet(x.g==='d'?'부채':'자산',form('bal',id,inp('이름','n',x.n)+`<label class="f">구분<select name="g"><option value="a">자산</option><option value="d" ${x.g==='d'?'selected':''}>부채</option></select></label>`+finIn('잔액','a',l?.a)+inp('기준일','d',T,'date'))+(x.h.length>1?sec('지난 잔액')+infoRows([...x.h].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,24).map(q=>[dyMd(q.d),won(q.a)])):'')+`<button type="button" class="wide danger" data-a="findel" data-id="${id}">삭제</button>`)}
+FORMS.bal=(v,f,err)=>{const x=finOf(f.dataset.id),a=finVal(v.a,1);if(!x)return close();if(!v.n.trim())return err('이름을 적어주세요');if(!(a>=0))return err('금액을 확인해주세요. 예: 320만원');if(v.d>T)return err('기준일은 오늘까지 고를 수 있어요');finPut({...x,n:v.n.trim(),g:v.g,h:[...x.h.filter(q=>q.d!==v.d),{d:v.d,a,u:Date.now()}]});close();done()};
+/* ---- what is being saved for ---- */
+const savs=()=>finAll().filter(x=>x.t==='sav'),savDeps=(id,m='')=>finAll().filter(x=>x.t==='dep'&&x.s===id&&x.d.startsWith(m)).sort((a,b)=>b.d.localeCompare(a.d)),savHave=x=>(x.base||0)+savDeps(x.id).reduce((n,d)=>n+d.a,0),savIn=(x,m)=>savDeps(x.id,m).reduce((n,d)=>n+d.a,0);
+const savMonths=e=>{const[a,b]=[T,e].map(d=>+d.slice(0,4)*12+ +d.slice(5,7));return Math.max(1,b-a+1)};
+function savSheet(id,d={}){const x=finOf(id)||{p:d.p||''},left=x.tar?Math.max(0,x.tar-savHave(x)):0;sheet(id?'저축 수정':'저축 목표',form('sav',id,inp('이름','n',x.n||'')+finIn('목표 금액','tar',x.tar,'1억')+finIn('이미 모은 돈','base',x.base,'2,000만원')+finIn('한 달 저축','mo',x.mo,'50만원')+inp('언제까지 (선택)','e',x.e||'','date','')+(x.e&&left&&x.e>=T?`<div class="sub">남은 ${won(left)}을 ${savMonths(x.e)}달로 나누면 한 달 약 ${won(Math.ceil(left/savMonths(x.e)/1e3)*1e3)}이에요.</div>`:'')+finGoal(x))+(id?sec('넣은 돈')+(savDeps(id).map(q=>lnRow(`data-a="depedit" data-id="${q.id}"`,won(q.a),dyMd(q.d))).join('')||'<div class="sub">아직 없어요</div>')+`<button type="button" class="wide danger" data-a="findel" data-id="${id}">삭제</button>`:''))}
+FORMS.sav=(v,f,err)=>{const n={};for(const k of['tar','base','mo']){n[k]=finVal(v[k]);if(!(n[k]>=0))return err('금액을 확인해주세요. 예: 2,000만원')}if(!v.n.trim())return err('이름을 적어주세요');if(!n.tar&&!n.mo)return err('목표 금액이나 한 달 저축을 적어주세요');const id=f.dataset.id;finPut(finTie({...(finOf(id)||{id:uid(),t:'sav'}),n:v.n.trim(),...n,e:v.e||''},v));close();done()};
+const depSheet=(s,id='')=>{const x=finOf(id);sheet(esc(finOf(s)?.n||'저축'),form('dep',id,`<input type="hidden" name="s" value="${s}">`+finIn('넣은 돈','a',x?.a,'50만원')+inp('날짜','d',x?.d||T,'date'))+(id?`<button type="button" class="wide danger" data-a="findel" data-id="${id}">삭제</button>`:''))};
+FORMS.dep=(v,f,err)=>{const a=finVal(v.a,1);if(!(a>0))return err('금액을 확인해주세요. 예: 50만원');if(v.d>T)return err('아직 오지 않은 날짜예요');finPut({id:f.dataset.id||uid(),t:'dep',s:v.s,d:v.d,a});close();done()};
+/* ---- on the goal card: the name, the figures beside it, 123 to write, the per cent to look ---- */
+const finRow=(id,n,say,pc)=>`<div class="task finr"><button type="button" class="box" data-a="finnum" data-id="${id}" aria-label="${esc(n)} 금액 기록">${N123}</button><button type="button" class="plain grow" data-a="finedit" data-id="${id}"><span class="nm">${esc(n)}</span> <span class="sub">${say}</span></button>${pc===''?'':`<button type="button" class="pct" data-a="finsee" data-id="${id}">${pc}%</button>`}</div>`;
+const finUnder=id=>finAll().filter(x=>x.p===id&&!x.hg).flatMap(x=>{const m=T.slice(0,7);if(x.t==='bud'){const b=budSum(m);return b?[finRow(x.id,`${+m.slice(5)}월 예산`,b.a?`${won(b.out)} / ${won(b.a)}`:won(b.out),b.a?finPct(b.out,b.a):'')]:[]}
+if(x.t!=='sav')return[];const have=savHave(x),l=[];if(x.tar)l.push(finRow(x.id,x.n,`${won(have)} / ${won(x.tar)}`,finPct(have,x.tar)));if(x.mo)l.push(finRow(x.id,x.tar?`${+m.slice(5)}월 저축`:x.n,`${won(savIn(x,m))} / ${won(x.mo)}`,finPct(savIn(x,m),x.mo)));return l}).join('');
+/* a goal that is gone lets go of them; they stay in 가계부 */
+const finLoose=id=>{for(const x of finAll())if(x.p===id)x.p=''};
+/* ---- in 가계부, over the list of the month ---- */
+const finO={};
+const finBox=(k,head,body)=>`<details class="plask" ${finO[k]?'open':''} ontoggle="finO.${k}=this.open"><summary>${head}</summary>${body}</details>`;
+function finView(m){const now=m===T.slice(0,7),d=now?T:monthEnd(m),b=budSum(m),a=balSum('a',d),o=balSum('d',d),has=bals('a').length+bals('d').length,left=b?.a?b.a-b.out:0;
+const bud=b?`${b.a?arLine('예산',`${won(b.a)} 중 ${finPct(b.out,b.a)}%`,'data-a="bud"')+arLine(left<0?'넘은 돈':'남은 돈',won(Math.abs(left))):arLine('예산','종류별로 정했어요','data-a="bud"')}${[...b.k,...b.c].map(budLine).join('')}`:arLine('예산','정하기','data-a="bud"');
+const row=x=>{const l=balLast(x,d);return lnRow(`data-a="bal" data-id="${x.id}"`,esc(x.n),l?dyMd(l.d)+' 기준':'이 달에는 기록이 없어요',{right:`<span>${l?(x.g==='d'?'−':'')+won(l.a):''}</span>`})};
+return`<div class="finb">${bud}</div>${finBox('b',has?`순자산 ${a-o<0?'−':''}${won(Math.abs(a-o))}`:'자산 · 부채',(has?arLine('자산',won(a))+arLine('부채',won(o)):'')+[...bals('a'),...bals('d')].map(row).join('')+arLine('자산·부채 적기','추가','data-a="baladd"'))}${finBox('s',savs().length?`저축 ${savs().length}개 · 이 달 ${won(savs().reduce((n,x)=>n+savIn(x,m),0))}`:'저축',savs().map(x=>lnRow(`data-a="finedit" data-id="${x.id}"`,esc(x.n),x.tar?`남은 금액 ${won(Math.max(0,x.tar-savHave(x)))}`:'',{right:`<span>${won(savHave(x))}${x.tar?` · ${finPct(savHave(x),x.tar)}%`:''}</span>`})).join('')+arLine('저축 목표','추가','data-a="savadd"'))}`}
+const finActs={bud:()=>budSheet(),budoff:(d,b)=>{if(armed!=='budoff'){armed='budoff';b.textContent='지난달 예산은 남아요 · 한 번 더';return}armed='';const o=finOf(budId());if(o)finPut({...o,l:[...o.l.filter(x=>x.m<payM),{m:payM,a:0,k:{},c:{}}]});close();done()},
+baladd:()=>{balNew()},bal:d=>balSheet(d.id),savadd:()=>savSheet(''),depedit:d=>{const x=finOf(d.id);if(x)depSheet(x.s,x.id)},
+findel:(d,b)=>{if(armed!=='fin'+d.id){armed='fin'+d.id;b.textContent=finOf(d.id)?.t==='sav'&&savDeps(d.id).length?'넣은 돈 기록도 지워져요 · 한 번 더':'한 번 더 누르면 삭제';return}armed='';S.fin=finAll().filter(x=>x.id!==d.id&&!(x.t==='dep'&&x.s===d.id));close();done()},
+finnum:d=>{const x=finOf(d.id);if(x?.t==='sav')depSheet(x.id);else bpNew('pay',{})},finedit:d=>{const x=finOf(d.id);if(x?.t==='bud'){payM=T.slice(0,7);budSheet()}else if(x)savSheet(x.id)},
+finsee:d=>{const x=finOf(d.id);payM=T.slice(0,7);if(x?.t==='sav')finO.s=true;tab='기록';acts.arv({v:'p'})}};
 let draft={};
 const keepDraft=()=>{if($('th')){draft.th=$('th').value;draft.loc=$('loc').value}};
 /* renaming or removing a choice never touches what was already recorded: records keep their own text */
@@ -2248,7 +2316,7 @@ function optSheet(note=''){sheet('상태 편집',`<div class="grp">${S.opts.map(
 function statusSheet(){sheet('메모',`<div class="opthd"><button type="button" class="addopt" data-a="optedit">편집</button></div><div class="chips">${S.opts.map((o,i)=>`<button data-a="opt" data-i="${i}" class="${o===draft.st?'on':''}">${esc(o)}</button>`).join('')}</div>
 <form data-f="status"><label class="f">현재 위치<select name="loc" id="loc">${['',...new Set(['집','회사','카페','헬스장','기타',...(draft.loc?[draft.loc]:[])])].map(o=>`<option value="${esc(o)}" ${o===(draft.loc||'')?'selected':''}>${esc(o)||'표시 안 함'}</option>`).join('')}</select></label>${inp('지금 드는 생각','th',draft.th,'text','maxlength="60" id="th"')}<button class="pri wide">저장</button></form>`)}
 function profSheet(){const p=S.p[0];sheet('프로필 설정',`<div class="row">${av(0)}<input data-name="0" value="${esc(p.n)}" aria-label="내 이름" maxlength="10"><label class="btn" style="flex:none">사진<input type="file" accept="image/*" data-up="face" data-i="0"></label></div>${swatch('col0',p.c,'data-color="0"')}${S.p.slice(1).map((q,i)=>`<div class="row">${av(i+1)}<span>${esc(q.n)}</span></div>`).join('')}`)}
-function setSheet(){sheet('설정',`<button type="button" class="wide" data-a="profile">프로필 설정</button><button type="button" class="wide" data-a="export" data-k="${tab==='기록'?0:2}">기록 저장하기</button><button type="button" class="wide" data-a="guide">사용 안내</button><button type="button" class="wide" data-a="dyset">다이어리 설정</button><button type="button" class="wide" id="acct">계정 · 비밀번호</button><button class="wide" data-a="logout">로그아웃</button><div class="sub">버전 c75ec9</div>`)}
+function setSheet(){sheet('설정',`<button type="button" class="wide" data-a="profile">프로필 설정</button><button type="button" class="wide" data-a="export" data-k="${tab==='기록'?0:2}">기록 저장하기</button><button type="button" class="wide" data-a="guide">사용 안내</button><button type="button" class="wide" data-a="dyset">다이어리 설정</button><button type="button" class="wide" id="acct">계정 · 비밀번호</button><button class="wide" data-a="logout">로그아웃</button><div class="sub">버전 b21c32</div>`)}
 function catSheet(note=''){sheet('카테고리',`<div class="grp">${S.cats.map((c,i)=>`<button type="button" class="li" data-a="cedit" data-i="${i}" aria-label="${esc(c)} 수정"><span class="grow">${esc(c)}</span><span class="sub">${penI()}</span></button>`).join('')}</div><button type="button" class="grp li" data-a="cedit" data-i="-1">＋ 새 항목 추가</button><div class="sub" aria-live="polite">${note||'삭제해도 남긴 기록은 지워지지 않아요.'}</div>`)}
 let timer;
 const live=()=>S.stories.filter(s=>Date.now()-s.at<864e5),of=i=>live().filter(s=>s.w===i).sort((a,b)=>a.at-b.at);
@@ -2324,7 +2392,7 @@ const guideDay=()=>[['홈','아침 · 홈','오늘 하루를 시작해요.','일
 function guidePop(p=1){const last=+p===2;pop('',last?`<div class="gbody">${NAV.map(([k,n])=>`<div class="gtab">${navIc(k)}<div><b>${n}</b><div>${GUIDE[n]||''}</div></div></div>`).join('')}<div class="gmore">아래 메뉴를 누르면 화면이 바뀌어요. +로 추가하고, 항목을 누르면 자세히 보거나 고칠 수 있어요.</div><div class="gtab gbox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC.arch}"/></svg><div><b>보관함</b><div>완료하거나 지난 항목, 보관한 항목을 다시 볼 수 있어요.</div></div></div></div>`
 :`<div class="gbody"><ol class="gline">${guideDay().map(([k,w,t,s,x],i)=>`<li><i>${i+1}</i><div><span class="gw">${navIc(k)}${w}</span><b>${t}</b><div>${s}</div>${x||''}</div></li>`).join('')}</ol></div>`);
 const d=$('pop').firstElementChild,go=(t,a,p)=>`<button type="button" class="pill" data-a="${a}"${p?` data-p="${p}"`:''}>${t}</button>`;d.className='gpop';d.querySelector('.sh-h').innerHTML=`${last?go('이전','guide',1):go('닫기','pclose')}<b>${last?'화면 안내':'우리의 하루'}</b><span class="sh-a">${last?go('닫기','pclose'):go('다음','guide',2)}</span>`;d.insertAdjacentHTML('beforeend',`<div class="gdots" role="img" aria-label="2쪽 중 ${last?2:1}쪽"><i class="${last?'':'on'}"></i><i class="${last?'on':''}"></i></div>`)}
-const acts={...objActs,...pplActs,...payActs,...rvActs,...schActs,...bookActs,
+const acts={...objActs,...pplActs,...payActs,...finActs,...rvActs,...schActs,...bookActs,
 ...stepActs,vow:d=>vowSheet(d),
 brand:()=>sheet('앱 이름 바꾸기',form('brand','',inp('이름','title',S.title??'our days','text','required maxlength="20"')+inp('이모티콘 (키보드에서 선택, 비워도 돼요)','icon',S.icon??'☁️','text','maxlength="8"'))),
 export:d=>{pclose();xk=+d.k;xm=xk>=2?T.slice(0,7):rm;exportSheet()},xkind:d=>{xk=+d.i;exportSheet()},xopt:()=>savePop(xk>=2),xwho:async d=>{xw=d.v;await exportSheet();savePop(true)},pclose,
@@ -3212,7 +3280,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&skV&&$('sh').hidden
 Object.assign(acts,{sky:()=>skOpen(),skyoff:()=>skShut(),skyfit:()=>{skV.moved=0;skV.sel='';skV.c=skFit(skV);skInfo();skDraw(skV)}});
 
 /* ===== server sync ===== */
-const VER='c75ec9';
+const VER='b21c32';
 const URL_='https://fake.invalid',PK='test';
 let pulledOnce=false,ses=null,R={},PH={},IDS=[],cursor='',ready=false,pushing=false,again=false,lastFull=0,pushT,pend0={};
 const kv=(mode,k,v)=>new Promise(res=>{if(!db)return res();try{const t=db.transaction('kv',mode==='get'?'readonly':'readwrite',String(k).startsWith('dyd')?{durability:'strict'}:{}),o=t.objectStore('kv'),q=mode==='get'?o.get(k):mode==='del'?o.delete(k):o.put(v,k);t.oncomplete=()=>res(q.result);t.onerror=t.onabort=()=>res()}catch(e){res()}});
@@ -3242,7 +3310,7 @@ S.bucket.forEach(({id,w,...b})=>put(id,'bucket',w>=0?{...b,u:u(w)}:b));
 const hid=(k,x)=>!!(x?.pv||(k==='goal'||k==='todo')&&vowPv(x?.p,S.vows)||k==='vow'&&vowPv(x?.up,S.vows));
 S.todos.filter(t=>t.w===0).forEach(({id,w,...t})=>put(id,'todo',t,{private:hid('todo',t)}));
 S.arc.filter(a=>a.w===0).forEach(({id,w,...a})=>put(id,'arc',{...a,...(a.pics?{pics:a.pics.map(ref)}:{}),with:a.with.map(u).filter(Boolean)},{private:a.pv}));
-(S.pay||[]).forEach(({id,...p})=>put(id,'pay',p,{private:true}));
+(S.pay||[]).forEach(({id,...p})=>put(id,'pay',p,{private:true}));(S.fin||[]).forEach(({id,...p})=>put(id,'fin',p,{private:true}));
 if(S.fname||R['fname:'+me])put('fname:'+me,'fname',{n:S.fname||''},{private:true});
 if(S.off?.[0]?.length||R['off:'+me])put('off:'+me,'off',{l:S.off?.[0]||[]});
 (S.ppl||[]).forEach(({id,...p})=>put(id,'person',p,{private:true}));for(const[t,x]of Object.entries(S.pl||{}))if(x.l.length||x.no.length)put(`pl:${me}:${t}`,'pl',{t,...x},{private:true});
@@ -3266,7 +3334,7 @@ const S={v:2,joined:1,title:conf.title??'our days',icon:conf.icon??'☁️',cats
 join:IDS.map(id=>String(recs['p:'+id]?.created_at||'~')),p:IDS.map((id,i)=>{const d=recs['p:'+id]?.data||{};return{n:d.n||'친구',c:d.c||COL[i],img:unref(d.img),emo:[...(d.emo||[])],st:d.st||'🏠 집',loc:d.loc||'',th:d.th||'',at:d.at||0}}),
 ev:of('ev').map(r=>({...r.data,...(r.data.src?{src:unref(r.data.src)}:{}),id:r.id,who:known(r.data.who),o:Math.max(0,idx(r.owner))})).filter(e=>e.who.length),
 ch:of('ch').map(r=>({...r.data,id:r.id,who:known(r.data.who),log:{}})),
-vows:[],goals:[],bucket:of('bucket').map(({data:{u:o,...d},id})=>({...d,id,w:o?idx(o):-1})),todos:[],arc:[],obj:[],ppl:[],pl:{},pay:[],stories:[],faces:[],hist:[],cm:[],rx:{},al:[],alr:[],past:[],keep:[],chg:[],q3:{},qa:{},gd:{},gp:{},off:{},born:Object.fromEntries(l.filter(r=>(r.kind==='goal'||r.kind==='todo')&&r.created_at).map(r=>[r.id,day(new Date(r.created_at))])),...(recs['seen:'+ses?.uid]&&!recs['seen:'+ses.uid].deleted?{seen:JSON.parse(JSON.stringify(recs['seen:'+ses.uid].data))}:{})};
+vows:[],goals:[],bucket:of('bucket').map(({data:{u:o,...d},id})=>({...d,id,w:o?idx(o):-1})),todos:[],arc:[],obj:[],ppl:[],pl:{},pay:[],fin:[],stories:[],faces:[],hist:[],cm:[],rx:{},al:[],alr:[],past:[],keep:[],chg:[],q3:{},qa:{},gd:{},gp:{},off:{},born:Object.fromEntries(l.filter(r=>(r.kind==='goal'||r.kind==='todo')&&r.created_at).map(r=>[r.id,day(new Date(r.created_at))])),...(recs['seen:'+ses?.uid]&&!recs['seen:'+ses.uid].deleted?{seen:JSON.parse(JSON.stringify(recs['seen:'+ses.uid].data))}:{})};
 for(const r of l){const w=idx(r.owner),d=r.data;if(w<0)continue;
 if(r.kind==='vow')S.vows.push({...d,id:r.id,w});
 if(r.kind==='todo')S.todos.push({...JSON.parse(JSON.stringify(d)),id:r.id,w,log:[...(d.log||[])]});
@@ -3275,6 +3343,7 @@ if(r.kind==='goal')S.goals.push({...JSON.parse(JSON.stringify(d)),id:r.id,w,log:
 if(r.kind==='fname'&&w===0)S.fname=d.n||'';
 if(r.kind==='off')S.off[w]=[...(d.l||[])];
 if(r.kind==='pay'&&w===0)S.pay.push({...JSON.parse(JSON.stringify(d)),id:r.id});
+if(r.kind==='fin'&&w===0)S.fin.push({...JSON.parse(JSON.stringify(d)),id:r.id});
 if(r.kind==='person'&&w===0)S.ppl.push({...JSON.parse(JSON.stringify(d)),id:r.id});
 if(r.kind==='pl'&&w===0)S.pl[d.t]={l:[...(d.l||[])],no:[...(d.no||[])]};
 if(r.kind==='obj')S.obj.push({...JSON.parse(JSON.stringify(d)),id:r.id,w});
