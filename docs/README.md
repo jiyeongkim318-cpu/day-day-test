@@ -3,23 +3,24 @@
 친구 4명이 쓰는 비공개 생활 기록 웹앱 **day day**의 개발 문서입니다.
 ChatGPT, Claude, 사람이 모두 이 폴더를 기준으로 삼습니다.
 
-- 마지막 갱신: 2027-01-01
-- 현재 단계: 9-3·9-4 시험판, 실기 문제 수정 및 검증 대기 ([STATUS.md](STATUS.md))
+- 마지막 갱신: 2027-01-03 00:46
+- 현재 상태: [STATUS.md](STATUS.md)
 
 ## 읽는 순서
 
-1. [STATUS.md](STATUS.md): 지금 어디까지 왔는지, 앱 버전
-2. [PRINCIPLES.md](PRINCIPLES.md): 바꾸면 안 되는 핵심 원칙
-3. [ROADMAP.md](ROADMAP.md): 전체 단계와 다음 순서
-4. [FEATURES.md](FEATURES.md): 작업할 기능의 명세
+1. [DECISIONS.md](DECISIONS.md): **지금 유효한 결정과 구현 상태. 가장 먼저 봅니다**
+2. [STATUS.md](STATUS.md): 앱 버전과 지금 하는 작업
+3. [PRINCIPLES.md](PRINCIPLES.md): 바꾸면 안 되는 핵심 원칙
+4. [FEATURES.md](FEATURES.md): 기능의 자세한 동작
 5. [DESIGN_GUIDE.md](DESIGN_GUIDE.md): 화면을 만들 때
-6. [DEVELOPMENT_GUIDE.md](DEVELOPMENT_GUIDE.md): 코드를 만들 때
-7. [TESTING.md](TESTING.md): 시험하고 보고할 때
-8. [DECISIONS.md](DECISIONS.md): 왜 이렇게 정했는지 확인할 때
-9. [BACKLOG.md](BACKLOG.md): 아직 정하지 않은 것
-10. [BULK_FORM.md](BULK_FORM.md): 친구에게 줄 일괄 입력 양식 (실제 등록 시험을 거친 문법만)
-12. [DATA_SAFETY.md](DATA_SAFETY.md): 데이터 보존, 백업, 복구, 오프라인의 현재 상태와 계획
-11. [RECOVERY_AUDIT.md](RECOVERY_AUDIT.md): 기존 대화·원문·공동 대화방 대조 기록과 미확인 범위
+6. [DEVELOPMENT_GUIDE.md](DEVELOPMENT_GUIDE.md): 코드를 만들 때. 작업 전 확인과 업로드 차단은 11번
+7. [TESTING.md](TESTING.md): 시험 결과와 미검증 목록
+8. [ROADMAP.md](ROADMAP.md): 전체 단계와 순서
+9. [BACKLOG.md](BACKLOG.md): 정하지 않은 것의 배경과 의견
+10. [BULK_FORM.md](BULK_FORM.md): 친구에게 줄 일괄 입력 양식
+11. [DATA_SAFETY.md](DATA_SAFETY.md): 데이터 보존, 백업, 복구, 오프라인
+12. [RECOVERY_AUDIT.md](RECOVERY_AUDIT.md): 기록 대조 결과와 확인하지 못한 범위
+13. [archive/](archive/): 시간순 원본. 고치지 않습니다
 
 교차검증을 할 때는 STATUS, TESTING, 해당 기능의 FEATURES 순서로 읽으면 됩니다.
 
@@ -53,10 +54,11 @@ AI끼리 실시간 실행을 자동 호출하지는 않습니다. 사용자 요�
 
 ## 문서 사이의 우선순위
 
-- 내용이 충돌하면 [DECISIONS.md](DECISIONS.md)에서 **날짜가 가장 늦은 합의**를 따릅니다.
-- FEATURES와 DESIGN_GUIDE에는 현재 유효한 내용만 씁니다. 바뀐 내용의 이전 모습은 DECISIONS에 남깁니다.
-- BACKLOG에 있는 것은 합의가 아닙니다. 사용자가 확정하기 전에는 구현하지 않습니다.
-- [archive/2026-12-31-full-plan.md](archive/2026-12-31-full-plan.md)는 정리 전 원문 보관본입니다. 수정하지 않고 근거를 찾을 때만 씁니다.
+- **지금 유효한 결정은 [DECISIONS.md](DECISIONS.md)가 단일 기준입니다.** 다른 문서와 다르면 결정표를 따르고 그 문서를 고칩니다.
+- 구글 공동문서와 archive는 시간순 원본입니다. 고치거나 지우지 않습니다.
+- 다른 문서는 결정 내용을 다시 적지 않고 번호로 가리킵니다. 같은 글을 여러 문서에 붙여 넣지 않습니다.
+- 공동문서에서 결정표보다 늦은 사용자 결정을 찾으면, 먼저 결정표를 고친 뒤 작업합니다.
+- 상태가 합의 대기·확인 필요인 것과 BACKLOG의 의견은 구현하지 않습니다.
 
 ## 갱신 규칙 (필수 절차)
 
@@ -64,14 +66,14 @@ AI끼리 실시간 실행을 자동 호출하지는 않습니다. 사용자 요�
 
 | 일어난 일 | 고칠 문서 |
 |---|---|
-| 새 합의나 변경 | DECISIONS에 날짜·작성 주체·승인 상태와 함께 추가하고, FEATURES·DESIGN_GUIDE·PRINCIPLES 등 해당 기준 문서 수정 |
-| 기능 구현·수정 | STATUS, FEATURES, 필요하면 DEVELOPMENT_GUIDE |
+| 새 합의나 변경 | 공동문서에 바로 적고 DECISIONS의 해당 줄을 고침. 옛 내용은 X 번호로 옮김. 자세한 동작이 바뀌면 FEATURES 한 곳만 |
+| 기능 구현·수정 | DECISIONS의 상태·코드·검증 칸, STATUS, 필요하면 FEATURES |
 | 시험 실행 | TESTING (통과·실패·시간 초과·미실행 구분) |
 | 단계 완료·순서 변경 | ROADMAP, STATUS |
 | 새 아이디어, 보류 | BACKLOG |
-| BACKLOG 항목 확정 | BACKLOG에서 빼고 DECISIONS와 FEATURES로 이동 |
+| BACKLOG 항목 확정 | BACKLOG에서 빼고 DECISIONS에 번호를 만듦 |
 
-- DECISIONS의 지난 항목은 지우거나 고쳐 쓰지 않습니다. 대체된 항목에는 `→ 대체됨`을 표시합니다.
+- 대체된 결정은 지우지 않습니다. DECISIONS 2번에 X 번호로 남기고 지금 번호와 잇습니다.
 - 실행하지 않은 시험을 통과로 적지 않습니다.
 - 앱 버전은 앱 설정 맨 아래의 번호(6자리)를 씁니다. 파일 검증용 해시와 구분합니다.
 
