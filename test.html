@@ -323,7 +323,7 @@ body.held{position:fixed;left:0;right:0;width:100%;top:var(--py)}html.kbd body.h
 #sh .pills.fit{flex-wrap:nowrap;gap:2px}.pills.fit button{flex:1 1 auto;padding:0 6px!important;font-size:13px;white-space:nowrap}
 .barn{min-width:0}.bar_ .offl{margin:0;min-height:0;height:13px;font-size:11.5px;line-height:13px;gap:2px}.bar_ .offl>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.off1 h1{line-height:23px}#m .off1 h1 button{min-height:0;height:23px;line-height:23px;display:block}
 #m .lkb{color:var(--mute)}#m .lkb[aria-pressed=true]{color:var(--ink);background:none}
-.dym u.near{text-decoration-color:#cdbcf3;text-decoration-thickness:3px;text-decoration-skip-ink:none}
+
 .mdr{position:relative}.mdr [aria-expanded=true] .mdx{background:#e9e9ed;box-shadow:0 0 0 2px #e9e9ed}.mdr .mdf{position:absolute;left:0;top:calc(100% - 4px);z-index:1;margin:0;padding:0 14px;background:var(--card);border:1px solid var(--hair);border-radius:10px}.mdr .mdf .txt{color:var(--ink)}
 .mdo mark{background:#e9e9ed;color:inherit}.thx.mdo{font-size:15px}
 .offs{position:relative}#m .offi{width:30px;height:30px;min-height:0;margin:-8px 0 -8px -6px;flex:none;padding:0;border:0;background:none;color:var(--mute);display:grid;place-items:center}.offi svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round}
@@ -353,7 +353,7 @@ body.held{position:fixed;left:0;right:0;width:100%;top:var(--py)}html.kbd body.h
 .tag.yay{border-color:transparent;background:#dff3e3;color:#2f6b45}
 .dyoff{display:flex;align-items:center;gap:8px;width:100%;text-align:left;min-height:40px;font-size:14px;color:var(--sub)}.dyoff i{font-style:normal;font-size:12px;width:20px;text-align:center}
 /* one look for both, in the page and while choosing */
-.dym u{text-decoration:none}.dym .act,.lksel .act{text-decoration:underline;text-decoration-color:var(--ink);text-decoration-thickness:1px;text-underline-offset:3px}.dym .near{text-decoration:underline;text-decoration-color:#cdbcf3;text-decoration-thickness:3px;text-underline-offset:3px;text-decoration-skip-ink:none}.dym .tht,.lksel .tht{background:#e9e9ed!important;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.dym u{text-decoration:none}.dym .act,.lksel .act{text-decoration:underline;text-decoration-color:var(--ink);text-decoration-thickness:1px;text-underline-offset:3px}.dym .tht,.lksel .tht{background:#e9e9ed!important;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 #net{text-align:center;padding:6px 12px;background:var(--soft)}nav[hidden]{display:none}body{padding-top:env(safe-area-inset-top)}
 </style></head><body>
 <div id="net" class="sub" role="status" hidden></div><main id="m"></main><nav id="n"></nav><div id="sh" hidden role="dialog" aria-modal="true"></div><div id="pop" hidden role="dialog" aria-modal="true"></div>
@@ -568,10 +568,12 @@ setInterval(()=>{try{routineAlert()}catch(e){}},30000);
 const todoOpen=(w,t)=>!t.arch&&t.w===w&&(w===0||!t.pv)&&!(t.r==='daily'?ended(t):t.r==='once'&&(t.log.length&&t.log[0]<T||t.mv&&(t.mvOn<T||t.mv<=T)));
 /* what belongs to a goal, as rows of its card: routines first, then to-dos, in their own order */
 const todoUnder=(w,id)=>S.todos.filter(t=>t.p===id&&todoOpen(w,t)).sort((a,b)=>(a.d||a.due||'9999').localeCompare(b.d||b.due||'9999')).sort(byOrd).sort(byUrg).sort((a,b)=>(a.r!=='daily')-(b.r!=='daily'));
-function todoBoxes(w,put=new Set){const me=w===0,l=S.todos.filter(t=>!put.has(t.id)&&!t.arch&&!(t.r==='daily'&&ended(t))&&t.w===w&&(me||!t.pv)),box=(title,list,r,foot)=>hd(title,me?arcBtn(r)+ib('plus',title+' 추가',`data-a="todo" data-r="${r}"`):'')+(list.length?`<section class="vow">${list.map(t=>todoRow(t,me)).join('')}${foot}</section>`:'<div class="sub">아직 없어요</div>');
+/* what stands under no goal: one group with one name, which its owner can change (private, its own small row) */
+const freeNm=w=>w===0&&S.fname||'목표 미지정';
+function todoBoxes(w,put=new Set,free=''){const me=w===0,l=S.todos.filter(t=>!put.has(t.id)&&!t.arch&&!(t.r==='daily'&&ended(t))&&t.w===w&&(me||!t.pv)),box=(title,list,r,foot)=>hd(title,me?arcBtn(r)+ib('plus',title+' 추가',`data-a="todo" data-r="${r}"`):'')+(list.length?`<section class="vow">${list.map(t=>todoRow(t,me)).join('')}${foot}</section>`:'<div class="sub">아직 없어요</div>');
 const daily=l.filter(t=>t.r==='daily').sort((a,b)=>(tmOf(a)||'99').localeCompare(tmOf(b)||'99')).sort(byOrd),due=daily.filter(t=>tdue(t,T)&&t.skip?.[T]!==1&&(!resting(w,T,t.id)||t.log.includes(T))),all_=due.reduce((a,t)=>a+(t.subs?.length||1),0),n=due.reduce((a,t)=>{const k=t.subs?.length||1;return a+(t.log.includes(T)?k:t.subs?.length?(t.slog?.[T]||[]).filter(i=>t.subs.some(q=>q.id===i)).length:0)},0);
 const rest=l.filter(t=>t.r!=='daily'&&!(t.r==='once'&&(t.log.length&&t.log[0]<T||t.mv&&(t.mvOn<T||t.mv<=T)))).sort((a,b)=>(a.d||a.due||'9999').localeCompare(b.d||b.due||'9999')).sort(byOrd).sort(byUrg);
-/* the heading is only needed where something else stands above it: a direction, or to-dos under a goal */return(put.size||S.vows.some(v=>v.w===w&&v.dir&&!v.arch&&visible(v))?'<div class="dirh"><b class="grow">일상</b></div>':'')+box('루틴',daily,'daily',due.length?`<div class="stars"><span>${MOON.repeat(n)}${'✶'.repeat(all_-n)}</span><b>${Math.round(n/all_*100)}%</b></div>`:'')+box('할 일',rest,'once','')}
+/* the heading is only needed where something else stands above it: a direction, or to-dos under a goal */return(free||put.size||S.vows.some(v=>v.w===w&&v.dir&&!v.arch&&visible(v))?`<div class="dirh"><b class="grow">${esc(freeNm(w))}</b>${me?ib('pen','이름 수정','data-a="fname"'):''}</div>`:'')+free+box('루틴',daily,'daily',due.length?`<div class="stars"><span>${MOON.repeat(n)}${'✶'.repeat(all_-n)}</span><b>${Math.round(n/all_*100)}%</b></div>`:'')+box('할 일',rest,'once','')}
 let trm=T.slice(0,7);
 /* how many checklist items there were on day d, if the list was edited later; null = the current list */
 /* after the checklist changed: today is judged by the new list, earlier days keep their result */
@@ -754,7 +756,7 @@ function chgFix(c){if(!('subs'in c.from))return;const t=S.todos.find(t=>t.id===c
 /* deleting a goal moves its practices, leaves them without one, or deletes them with it, and private never turns public by itself */
 function vowAsk(id){const v=S.vows.find(q=>q.id===id&&q.w===0),l=S.goals.filter(g=>g.w===0&&g.p===id);if(!v||!l.length)return false;
 const to=vowPick().filter(q=>q.id!==id);
-pop('목표 삭제',`<div>${esc(v.n)}</div><div class="sub">이 목표에 실천 ${l.length}개가 있어요. 수행 기록과 트로피는 어느 쪽이든 남아요.</div>${`<label class="f">옮길 목표<select id="vmv"><option value="-">목표 미지정</option>${to.map(q=>`<option value="${q.id}">${esc(vowPath(q))}${vowPv(q.id)?' (나만 보기)':''}</option>`).join('')}</select></label>${vowPv(id)?'<div class="sub">옮긴 실천은 나만 보기로 유지돼요.</div>':''}<button type="button" class="wide" data-a="vmove" data-id="${id}">실천은 남기기</button>`}<button type="button" class="wide" data-a="vwipe" data-id="${id}">실천도 함께 삭제</button>`);return true}
+pop('목표 삭제',`<div>${esc(v.n)}</div><div class="sub">이 목표에 실천 ${l.length}개가 있어요. 수행 기록과 트로피는 어느 쪽이든 남아요.</div>${`<label class="f">옮길 목표<select id="vmv"><option value="-">${esc(freeNm(0))}</option>${to.map(q=>`<option value="${q.id}">${esc(vowPath(q))}${vowPv(q.id)?' (나만 보기)':''}</option>`).join('')}</select></label>${vowPv(id)?'<div class="sub">옮긴 실천은 나만 보기로 유지돼요.</div>':''}<button type="button" class="wide" data-a="vmove" data-id="${id}">실천은 남기기</button>`}<button type="button" class="wide" data-a="vwipe" data-id="${id}">실천도 함께 삭제</button>`);return true}
 function vowGone(id,to){const v=S.vows.find(q=>q.id===id);if(!v)return;const kept=ordWatch('goal');const l=S.goals.filter(g=>g.w===0&&g.p===id);
 if(to){if(to==='-')to='';else if(!S.vows.some(q=>q.id===to&&q.id!==id))return;for(const t of S.todos)if(t.w===0&&t.p===id){t.p=to;if(vowPv(id)||vowPv(to))t.pv=1}l.forEach(g=>{const pre=chgSnap('goal',g.id);if(vowPv(id))g.pv=1;g.p=to;logChange(pre)})}
 else{l.forEach(g=>keepPast('goals',g.id));S.goals=S.goals.filter(g=>!l.includes(g))}
@@ -1247,7 +1249,7 @@ try{localStorage.setItem('odv-trat',JSON.stringify(next))}catch(e){}return l}
 const infoRows=l=>'<div class="inf">'+l.filter(r=>r&&r[1]!==''&&r[1]!=null&&r[1]!==false).map(([k,v])=>`<div><span>${k}</span><span>${v}</span></div>`).join('')+'</div>';
 const viewSheet=(title,rows,edit='',more='')=>sheet(title,infoRows(rows)+more,edit?`<button type="button" class="ttx" ${edit}>수정</button>`:'');
 const pvSay=(x,w=0)=>w?'':x?'나만 보기':'친구들과 공유',spanSay=(a,b)=>a&&a<FAR?`${md_(a)} ~ ${b?md_(b):''}`:'',nmAll=l=>l.map(i=>esc(S.p[i].n)).join(', ');
-const goalInfo=g=>infoRows([['목표',g.p?esc(vowBy(g.p)&&visible(vowBy(g.p))?vowPath(vowBy(g.p)):''):'미지정'],['방식',kind(g)],isNum(g)||g.k!=='num'?0:['기록 방식','완료 여부만 체크'],['기간',g.hold?'이 단계가 시작되는 날부터':spanSay(g.s,g.e)],g.k==='total'?0:['달성률 계산',g.mode==='y'?'연간':'월간'],['공개 범위',pvSay(g.pv||vowPv(g.p),g.w)]]);
+const goalInfo=g=>infoRows([['목표',g.p?esc(vowBy(g.p)&&visible(vowBy(g.p))?vowPath(vowBy(g.p)):''):esc(g.w===0&&S.fname||'미지정')],['방식',kind(g)],isNum(g)||g.k!=='num'?0:['기록 방식','완료 여부만 체크'],['기간',g.hold?'이 단계가 시작되는 날부터':spanSay(g.s,g.e)],g.k==='total'?0:['달성률 계산',g.mode==='y'?'연간':'월간'],['공개 범위',pvSay(g.pv||vowPv(g.p),g.w)]]);
 const todoOf=t=>{const v=t.p&&vowBy(t.p);return v&&visible(v)?['목표',esc(vowPath(v))]:0},todoInfo=t=>infoRows(t.r==='daily'?[todoOf(t),['반복',t.days?.length?t.days.map(d=>WD[d]).join('·'):'매일'],['시간',tmOf(t)],['알림',alOn(t)&&tmOf(t)?'켜짐':''],['기간',spanSay(t.d,t.e)],['하위 항목',(t.subs||[]).map(x=>esc(x.n)).join(', ')],['공개 범위',pvSay(t.pv,t.w)]]
 :[todoOf(t),['날짜',t.d?md_(t.d):t.due?dueSay(t.due):'미지정'],['시간',tmOf(t)],['미룬 날',t.mv?md_(t.mv):''],['중요',t.urg?'예':''],['공개 범위',pvSay(t.pv,t.w)]]);
 function vowView(id){const v=vowBy(id);if(!v||!visible(v))return;const me=v.w===0,u=vowBy(v.up),kids=vowSub(id).filter(k=>!k.arch&&visible(k)),gs=S.goals.filter(g=>g.p===id&&!g.arch&&!ended(g)&&visible(g)).sort(byOrd),now=v.seq&&stepNow(v);
@@ -1331,7 +1333,7 @@ const finds=S.arc.filter(a=>a.w===0&&a.d===d).map(a=>{const flat=v=>String(v||''
 return dyLine('',a.n,[name.includes(flat(a.c))?'':esc(a.c),objOf(a)&&isText(a.c)?esc(objOf(a).n):'',a.with?.length?(n=>esc(n)+wa(n)+' 함께')(a.with.map(i=>S.p[i].n).join(', ')):'',a.r?Number.isInteger(+a.r)?'★'.repeat(a.r)+'☆'.repeat(Math.max(0,5-a.r)):colStar(a.r):'',cost&&!name.includes(cost)&&!memo.includes(cost)?won(+a.price):'',memo&&!name.includes(memo)?esc(a.m):''].filter(Boolean).join(' · '),`data-a="dyfind" data-id="${a.id}"`)});
 return{ev,acts,todos,finds:[...finds,...objDay(d)]}}
 /* the day's practices under the goal they belonged to that day, then the routines, then the challenges; a single group needs no name */
-function dyGroups(l,d){const vs=vowTree(0),of=x=>{if(x.k!=='goal')return x.k==='todo'?[1e6+1,'루틴']:[1e6+2,'챌린지'];const g=S.goals.find(q=>q.id===x.id)||(h=>h&&{...h.item,id:h.t})((S.past||[]).find(q=>q.t===x.id)),i=vs.findIndex(v=>v.id===(g&&asOf(g,d).p));return i<0?[1e6,'목표 미지정']:[i,asOf(vs[i],d).n]},m=new Map;
+function dyGroups(l,d){const vs=vowTree(0),of=x=>{if(x.k!=='goal')return x.k==='todo'?[1e6+1,'루틴']:[1e6+2,'챌린지'];const g=S.goals.find(q=>q.id===x.id)||(h=>h&&{...h.item,id:h.t})((S.past||[]).find(q=>q.t===x.id)),i=vs.findIndex(v=>v.id===(g&&asOf(g,d).p));return i<0?[1e6,freeNm(0)]:[i,asOf(vs[i],d).n]},m=new Map;
 for(const x of l){const[i,n]=of(x);if(!m.has(i))m.set(i,{n,l:[]});m.get(i).l.push(dyLine(x.st,x.n,x.extra,x.attr))}
 const gs=[...m].sort((a,b)=>a[0]-b[0]).map(q=>q[1]);return gs.flatMap(g=>gs.length>1?[`<div class="dygl">${esc(g.n)}</div>`,...g.l]:g.l)}
 const dyAny=x=>{const r=dyRows(x);return Object.values(r).some(l=>l.length)};
@@ -1385,8 +1387,7 @@ lows=(v,n=1)=>low(v).map(k=>{const h=`<div class="lv lv${n}"><div class="lvh"><b
 const boxed=(head,list,foot,addBtn,key)=>{const open=!folded.has(key);return`<section class="vow"><div class="vh"><button class="tri" data-a="fold" data-id="${key}" aria-expanded="${open}" aria-label="${open?'접기':'펼치기'}">${open?'▼':'▶'}</button>${head}</div>${open?list.map(row).join('')+addBtn:''}${foot}</section>`};
 
 h+=`${hd(gw?esc(S.p[gw].n)+'의 목표':'나의 목표',me?arcBtn('vow')+ib('plus','목표 쓰기','data-a="vow"'):'')}${(()=>{const card_=v=>{
-const card=boxed(`<button type="button" class="plain grow nm2 nmb" data-a="vview" data-id="${v.id}">${two(esc(v.n))}${v.pv&&!vowPv(v.up)?LOCK:''}</button>${rxView('v:'+v.id,!me)}${me?ib('pen','목표 수정',`data-a="vow" data-id="${v.id}"`)+ib('plus','실천 추가',`data-a="goal" data-p="${v.id}"`):''}`,own(v),dayBar(all_(v)),under(v)+lows(v),'v:'+v.id);return me?drag_('vow',v.id,card):card},top=vows.filter(v=>!vows.some(u=>u.id===v.up));const rest=top.filter(v=>!v.dir),any=rest.length<top.length;return top.filter(v=>v.dir).map(v=>`<div class="dirh"><button type="button" class="plain grow nmb" data-a="vview" data-id="${v.id}">${esc(v.n)}${v.pv?LOCK:''}</button>${me?ib('pen','삶의 방향 수정',`data-a="vow" data-id="${v.id}"`)+ib('plus','목표 추가',`data-a="vow" data-up="${v.id}"`):''}</div><div>${vows.filter(k=>k.up===v.id).map(card_).join('')}</div>`).join('')+(any&&rest.length?'<div class="dirh"><b class="grow">방향 미지정</b></div>':'')+'<div>'+rest.map(card_).join('')+'</div>'})()}
-${free.length?boxed('<b class="grow">목표 미지정</b>'+(me?ib('plus','실천 추가','data-a="goal"'):''),free,dayBar(free),'','v:free'):''}`;h+=todoBoxes(gw,put);h+=bucketBox(gw)}
+const card=boxed(`<button type="button" class="plain grow nm2 nmb" data-a="vview" data-id="${v.id}">${two(esc(v.n))}${v.pv&&!vowPv(v.up)?LOCK:''}</button>${rxView('v:'+v.id,!me)}${me?ib('pen','목표 수정',`data-a="vow" data-id="${v.id}"`)+ib('plus','실천 추가',`data-a="goal" data-p="${v.id}"`):''}`,own(v),dayBar(all_(v)),under(v)+lows(v),'v:'+v.id);return me?drag_('vow',v.id,card):card},top=vows.filter(v=>!vows.some(u=>u.id===v.up));const rest=top.filter(v=>!v.dir),any=rest.length<top.length;return top.filter(v=>v.dir).map(v=>`<div class="dirh"><button type="button" class="plain grow nmb" data-a="vview" data-id="${v.id}">${esc(v.n)}${v.pv?LOCK:''}</button>${me?ib('pen','삶의 방향 수정',`data-a="vow" data-id="${v.id}"`)+ib('plus','목표 추가',`data-a="vow" data-up="${v.id}"`):''}</div><div>${vows.filter(k=>k.up===v.id).map(card_).join('')}</div>`).join('')+(any&&rest.length?'<div class="dirh"><b class="grow">방향 미지정</b></div>':'')+'<div>'+rest.map(card_).join('')+'</div>'})()}`;h+=todoBoxes(gw,put,free.length?boxed('<b class="grow">실천</b>'+(me?ib('plus','실천 추가','data-a="goal"'):''),free,dayBar(free),'','v:free'):'');h+=bucketBox(gw)}
 else{const past=S.bucket.filter(b=>b.v&&joint(b)).map(b=>({d:b.d,h:`<div class="card row"><button class="plain grow" data-a="bview" data-id="${b.id}">${esc(b.n)}<br><span class="sub">버킷리스트 · ${b.d||'날짜 없음'}</span></button></div>`}))
 .sort((a,b)=>b.d.localeCompare(a.d));
 h+=`${bucketBox(-1)}<h2>📦 우리가 함께한 것 ${past.length}</h2>${past.map(x=>x.h).join('')||'<div class="sub">완료한 버킷리스트가 쌓여요. 함께한 일정은 일정 탭에 있어요</div>'}`}
@@ -1596,6 +1597,8 @@ const del=(k,id)=>id?`<button type="button" class="wide" data-a="del" data-k="${
 const form=(f,id,body,extra='')=>`<form data-f="${f}" data-id="${id||''}">${body}<div class="sub" id="err" aria-live="polite"></div><button class="pri wide">저장</button>${extra}</form>`;
 /* forms of a single feature register here; the shared submit hands them over */
 const FORMS={};
+/* left empty: the name it had at first */
+FORMS.fname=v=>{const n=v.n.trim();S.fname=n==='목표 미지정'?'':n;close();done()};
 FORMS.rest=(v,f,err)=>{const r=offNow(0),a=r&&r.a<=T?r.a:v.a;/* no last day chosen: that one day */if(!v.be)v.b=a>T?a:r&&r.a<=T&&r.a<T?T:a;if(a<T&&!(r&&r.a<=T))return err('오늘부터 고를 수 있어요');if(v.b<a||v.b<T)return err('마지막 날을 확인해주세요');if(total(a,v.b)>366)return err('한 번에 1년까지 쉴 수 있어요');const y=(v.y==='__own'?v.yt||'':v.y||'').trim();const was=offWill(0,T);offPut([...offs(0).filter(x=>x!==r),{a,b:v.b,...(y?{y}:{}),...offPicked(v,r&&r.a<=T?r:null,a)}]);if(!was&&offWill(0,T))restFall();close();done();return true};
 /* ===== bulk entry: one line, one item. Shared by every "new item" sheet; nothing uncertain is decided for the person ===== */
 const BK_D='(오늘|내일|모레|\\d{4}[-./]\\d{1,2}[-./]\\d{1,2}|\\d{1,2}\\/\\d{1,2}|\\d{1,2}월\\s*\\d{1,2}일)',BK_T='(?:(오전|오후)\\s*)?(\\d{1,2})(?::(\\d{2})|시(?:\\s*(\\d{1,2})분|\\s*(반))?)';
@@ -1661,11 +1664,11 @@ it.hit=it.c!==undefined||it.d!==undefined||it.t!==undefined||it.days!==undefined
 if(kind==='pay')payTwice(items);
 return{items}}
 /* a to-do or a routine may stand under one of my goals. The very same item, only said where it belongs: no rate and no flower counts it there */
-const todoVow=p=>{const l=vowPick(p);return l.length?`<label class="f">목표<select name="p"><option value="">연결 안 함</option>${l.map(v=>`<option value="${v.id}" ${p===v.id?'selected':''}>${esc(vowPath(v))}</option>`).join('')}</select></label>`:''};
+const todoVow=p=>{const l=vowPick(p);return l.length?`<label class="f">목표<select name="p"><option value="">${esc(freeNm(0))}</option>${l.map(v=>`<option value="${v.id}" ${p===v.id?'selected':''}>${esc(vowPath(v))}</option>`).join('')}</select></label>`:''};
 const todoBody=(d,t,rt)=>`<input type="hidden" name="r" value="${rt?'daily':'once'}">`+(d.id?inp('내용','n',t.n):bulkBox('내용 (한 줄에 하나씩)',rt?'매일 물 마시기&#10;월수금 07:00 스트레칭':'빨래하기&#10;내일: 택배 보내기&#10;이번 주 안에: 방 정리'))+(rt?sec('반복·기간')+inp('시작일','d',t.d||T,'date')+inp('종료일 (선택)','e',t.e||'','date','')+`<label class="f">반복<select name="rep"><option value="all">매일</option><option value="days" ${t.days?.length?'selected':''}>요일 선택</option></select></label><div id="rdays" class="days" ${t.days?.length?'':'hidden'}>${[1,2,3,4,5,6,0].map(w=>`<label><input type="checkbox" name="day" value="${w}" ${t.days?.includes(w)?'checked':''}><span>${WD[w]}</span></label>`).join('')}</div>`+sec('시간·알람')+inp('시작 시간 (선택)','tm',tmOf(t),'time','')+`<label class="ck"><input type="checkbox" name="al" ${alOn(t)?'checked':''}> 알람 (앱을 열 때)</label><label class="ck"><input type="checkbox" name="showdt" ${t.showdt?'checked':''}> 완료한 시간 표시</label>${sec('하위 항목')}<label class="f">한 줄에 하나 (선택)<textarea name="subs" rows="4" placeholder="스트레칭&#10;물 마시기">${esc((t.subs||[]).map(x=>x.n).join('\n'))}</textarea></label>${CUT}`:`<label class="f">급한 정도<select name="urg"><option value="0">여유</option><option value="1" ${t.urg?'selected':''}>급해</option></select></label><label class="f">언제<select name="dated">${[['','날짜 미지정'],['on','날짜 지정'],['w','이번 주 안에'],['m','이번 달 안에'],['by','날짜까지']].map(([k,l])=>`<option value="${k}" ${k===(t.d?'on':dueKey(t.due))?'selected':''}>${l}</option>`).join('')}</select></label><div id="datebox" ${t.d||dueKey(t.due)==='by'?'':'hidden'}>${inp('날짜','d',t.d||t.due||T,'date','')}</div>`)+todoVow(t.p)+vis(t.pv);
 const evBody=(d,e)=>(d.id?inp('제목','n',e.n):bulkBox('제목 (한 줄에 하나씩)','저녁 약속&#10;1/5 14:00 치과'))+inp('날짜','d',e.d,'date')+inp('시간 (비우면 종일)','t',e.t,'time','')+inp2('메모 (선택)','memo',e.memo)+pick(e.who)+CUT+vis(e.pv);
 const bucketBody=(d,b)=>(d.id?inp('내용','n',b.n):bulkBox('내용 (한 줄에 하나씩)','제주도 여행 가기&#10;다 같이 수영 배우기'))+inp2('메모','m',b.m)+(b.v?inp('완료한 날짜','d',b.d,'date',''):'')+`<input type="hidden" name="w" value="${b.w>=0?b.w:-1}">`;
-const goalBody=(d,g)=>(d.id?inp('실천','n',g.n):bulkBox('실천 (한 줄에 하나씩)','매일 영어 공부하기&#10;주 3회 운동하기&#10;월수금 수영하기'))+`<label class="f">목표<select name="p">${d.nv?`<option value="__new" ${g.p==='__new'?'selected':''}>새 목표: ${esc(d.nv)}</option>`:''}<option value="">목표 미지정</option>${vowPick(g.p).map(v=>`<option value="${v.id}" ${g.p===v.id?'selected':''}>${esc(vowPath(v))}</option>`).join('')}${d.nv?'':`<option value="__add" ${g.p==='__add'?'selected':''}>새 목표 추가</option>`}</select></label>${d.nv?'':`<label class="f" data-pn ${g.p==='__add'?'':'hidden'}>새 목표 이름<input name="pn" type="text" value="${esc(g.pn||'')}"></label>`}`+`<label class="f">방식<select name="k">${[['daily','매일'],['week','주 N회 이상'],['days','특정 요일'],['total','총 횟수 채우기'],['num','수치 채우기 (매일)'],['rec','기록으로 채우기']].map(([v,t])=>`<option value="${v}" ${(g.k==='total'&&g.link?'rec':g.k)===v?'selected':''}>${t}</option>`).join('')}</select></label>`
+const goalBody=(d,g)=>(d.id?inp('실천','n',g.n):bulkBox('실천 (한 줄에 하나씩)','매일 영어 공부하기&#10;주 3회 운동하기&#10;월수금 수영하기'))+`<label class="f">목표<select name="p">${d.nv?`<option value="__new" ${g.p==='__new'?'selected':''}>새 목표: ${esc(d.nv)}</option>`:''}<option value="">${esc(freeNm(0))}</option>${vowPick(g.p).map(v=>`<option value="${v.id}" ${g.p===v.id?'selected':''}>${esc(vowPath(v))}</option>`).join('')}${d.nv?'':`<option value="__add" ${g.p==='__add'?'selected':''}>새 목표 추가</option>`}</select></label>${d.nv?'':`<label class="f" data-pn ${g.p==='__add'?'':'hidden'}>새 목표 이름<input name="pn" type="text" value="${esc(g.pn||'')}"></label>`}`+`<label class="f">방식<select name="k">${[['daily','매일'],['week','주 N회 이상'],['days','특정 요일'],['total','총 횟수 채우기'],['num','수치 채우기 (매일)'],['rec','기록으로 채우기']].map(([v,t])=>`<option value="${v}" ${(g.k==='total'&&g.link?'rec':g.k)===v?'selected':''}>${t}</option>`).join('')}</select></label>`
 +`<div data-for="week total rec">${inp('횟수','m',g.m||3,'number','min="1"')}</div><div data-for="days"><label class="f">요일</label><div class="days">${[1,2,3,4,5,6,0].map(w=>`<label><input type="checkbox" name="day" value="${w}" ${(g.days?.length?g.days:[1,3,5]).includes(w)?'checked':''}><span>${WD[w]}</span></label>`).join('')}</div></div>`+`<div data-for="num">${inp('하루 목표 수치','tar',g.tar||8,'number','min="0.1" step="any" inputmode="decimal"')}${inp('단위 (시간, km, L …)','unit',g.unit||'시간','text','maxlength="8"')}<label class="f">기록 방식<select name="rm"><option value="">실제 수치 기록</option><option value="c" ${g.rm==='c'?'selected':''}>완료 여부만 체크</option></select></label></div>`+recFields(g)+sec('기간')+(g.hold?'<input type="hidden" name="s" value="'+FAR+'"><div class="sub">이 단계가 시작되는 날부터 기록해요</div>':inp('시작일','s',g.s,'date'))+inp('종료일 (선택)','e',g.e,'date','')+`<div data-for="daily week days num">${seg(g.mode)}</div>`+CUT+vis(g.pv);
 /* ----- preview: a plain list. Tapping a line opens the same edit window that saved records use, but on a temporary copy.
    Every entry screen is described by its form values, so "common settings, then what the line said, then what was edited" is one merge. ----- */
@@ -1733,7 +1736,7 @@ const asked=it.issues.filter(i=>!(BP_FIELD[k][i.f]||[i.f]).some(n=>o.ok[n])),iss
 return{k,it,o,x,asked,issues}});const pays=rows.filter(r=>r.k==='pay');if(pays.length)payAsk(pays);
 return{kind,v,rows,parsed:items}}
 /* the goal a practice belongs to; belonging to none is fine, and no goal is ever made up for it */
-const vowTitle=(p,n)=>p==='__add'?String(n||'').trim():S.vows.find(v=>v.w===0&&v.id===p)?.n||'목표 미지정';
+const vowTitle=(p,n)=>p==='__add'?String(n||'').trim():S.vows.find(v=>v.w===0&&v.id===p)?.n||freeNm(0);
 /* a goal written in the practice's own window: made when the practice is kept, once for the same name */
 const vowAdd=(n,pv)=>{n=String(n||'').trim();let v=S.vows.find(v=>v.w===0&&!v.arch&&!v.dir&&v.n===n);if(!v){v={id:uid(),n,pv:+pv||0,w:0};S.vows.push(v)}return v.id},vowTake=o=>{if(o.p==='__add')o.p=vowAdd(o.pn,o.pv);delete o.pn;if(vowPv(o.p))o.pv=1;return o};
 document.addEventListener('change',e=>{if(e.target.name!=='p')return;const r=e.target.form?.querySelector('[data-pn]');if(r){r.hidden=e.target.value!=='__add';if(!r.hidden)r.querySelector('input').focus()}const s=e.target.form?.elements.pv;if(s&&vowPv(e.target.value))s.value='1';});
@@ -2232,7 +2235,7 @@ function optSheet(note=''){sheet('상태 편집',`<div class="grp">${S.opts.map(
 function statusSheet(){sheet('메모',`<div class="opthd"><button type="button" class="addopt" data-a="optedit">편집</button></div><div class="chips">${S.opts.map((o,i)=>`<button data-a="opt" data-i="${i}" class="${o===draft.st?'on':''}">${esc(o)}</button>`).join('')}</div>
 <form data-f="status"><label class="f">현재 위치<select name="loc" id="loc">${['',...new Set(['집','회사','카페','헬스장','기타',...(draft.loc?[draft.loc]:[])])].map(o=>`<option value="${esc(o)}" ${o===(draft.loc||'')?'selected':''}>${esc(o)||'표시 안 함'}</option>`).join('')}</select></label>${inp('지금 드는 생각','th',draft.th,'text','maxlength="60" id="th"')}<button class="pri wide">저장</button></form>`)}
 function profSheet(){const p=S.p[0];sheet('프로필 설정',`<div class="row">${av(0)}<input data-name="0" value="${esc(p.n)}" aria-label="내 이름" maxlength="10"><label class="btn" style="flex:none">사진<input type="file" accept="image/*" data-up="face" data-i="0"></label></div>${swatch('col0',p.c,'data-color="0"')}${S.p.slice(1).map((q,i)=>`<div class="row">${av(i+1)}<span>${esc(q.n)}</span></div>`).join('')}`)}
-function setSheet(){sheet('설정',`<button type="button" class="wide" data-a="profile">프로필 설정</button><button type="button" class="wide" data-a="export" data-k="${tab==='기록'?0:2}">기록 저장하기</button><button type="button" class="wide" data-a="guide">사용 안내</button><button type="button" class="wide" data-a="dyset">다이어리 설정</button><button type="button" class="wide" id="acct">계정 · 비밀번호</button><button class="wide" data-a="logout">로그아웃</button><div class="sub">버전 8709bd</div>`)}
+function setSheet(){sheet('설정',`<button type="button" class="wide" data-a="profile">프로필 설정</button><button type="button" class="wide" data-a="export" data-k="${tab==='기록'?0:2}">기록 저장하기</button><button type="button" class="wide" data-a="guide">사용 안내</button><button type="button" class="wide" data-a="dyset">다이어리 설정</button><button type="button" class="wide" id="acct">계정 · 비밀번호</button><button class="wide" data-a="logout">로그아웃</button><div class="sub">버전 ac522b</div>`)}
 function catSheet(note=''){sheet('카테고리',`<div class="grp">${S.cats.map((c,i)=>`<button type="button" class="li" data-a="cedit" data-i="${i}" aria-label="${esc(c)} 수정"><span class="grow">${esc(c)}</span><span class="sub">${penI()}</span></button>`).join('')}</div><button type="button" class="grp li" data-a="cedit" data-i="-1">＋ 새 항목 추가</button><div class="sub" aria-live="polite">${note||'삭제해도 남긴 기록은 지워지지 않아요.'}</div>`)}
 let timer;
 const live=()=>S.stories.filter(s=>Date.now()-s.at<864e5),of=i=>live().filter(s=>s.w===i).sort((a,b)=>a.at-b.at);
@@ -2263,7 +2266,7 @@ if(xk===3){const who=xw==='all'?S.p.map((_,i)=>i):[0],l=S.hist.filter(x=>who.inc
 else if(!xk){const a_=xm+'-01',b_=lastDay(xm),g_=t=>out.push({t,g:1}),it=t=>out.push({t,ind:1}),alive=x=>x.s<=b_&&(!x.e||x.e>=a_);
 h('기록');if(!recs.length)li([]);[...new Set([...S.cats,...recs.map(a=>a.c)])].forEach(c=>{const l=recs.filter(a=>a.c===c).sort((a,b)=>a.d.localeCompare(b.d));if(!l.length)return;g_(c);l.forEach(a=>it(`${md(a.d)}  ${a.n}${a.r?'  ★'+a.r:''}`))});
 h('목표');const goals=S.goals.filter(g=>g.w===0&&alive(g)),pc=g=>{if(g.k==='total')return rate(g);const x=stat(g,{a:a_>g.s?a_:g.s,b:g.e&&g.e<b_?g.e:b_});return pct(x.got,x.need)},row=g=>{const inm=d=>d.startsWith(xm)&&d>=g.s&&(!g.e||d<=g.e),n=g.log.filter(inm).length+(g.link?recList(g,xm+'-01',monthEnd(xm)).length:0);it(`${g.n} · ${n}회 · ${pc(g)}%`)};
-if(!goals.length)li([]);vowTree(0).forEach(v=>{const l=goals.filter(g=>g.p===v.id).sort(byOrd);if(l.length){g_(v.n);l.forEach(row)}});const free=goals.filter(g=>!S.vows.some(v=>v.id===g.p&&v.w===0));if(free.length){g_('목표 미지정');free.forEach(row)}
+if(!goals.length)li([]);vowTree(0).forEach(v=>{const l=goals.filter(g=>g.p===v.id).sort(byOrd);if(l.length){g_(v.n);l.forEach(row)}});const free=goals.filter(g=>!S.vows.some(v=>v.id===g.p&&v.w===0));if(free.length){g_(freeNm(0));free.forEach(row)}
 h('챌린지');li(S.ch.filter(c=>c.who.includes(0)&&alive(c)).map(c=>{const x=cstat(c,0,{a:a_>c.s?a_:c.s,b:b_<c.e?b_:c.e});return`${c.n} · ${Object.entries(c.log[0]||{}).filter(([d,v])=>d.startsWith(xm)&&d>=c.s&&d<=c.e&&okOf(c,d,v)).length}일 성공${ck(c)==='total'?'':` · ${pct(x.got,x.need)}%`}`}))}
 else{h('함께한 일정');li(sortEv(S.ev.filter(e=>!e.pv&&!e.mv&&e.d.startsWith(xm)&&e.d<=T&&e.who.length>1&&e.who.includes(0))).map(e=>`${md(e.d)}  ${e.n} (${names(e.who)})`));h('이룬 버킷리스트');li(S.bucket.filter(b=>b.v&&b.d.startsWith(xm)).map(b=>b.n));h('같이한 기록');li(recs.filter(a=>!a.pv&&a.with.length).map(a=>`${rec(a)} (${names([a.w,...a.with])})`))}return out}
 const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
@@ -2374,6 +2377,7 @@ tday:d=>{const x=(d.k==='goal'?S.goals:S.todos).find(x=>x.id===d.id),day_=d.d;if
 const on=x.log.includes(day_);x.log=on?x.log.filter(q=>q!==day_):[...x.log,day_];if(d.k==='goal')numTick(x,day_,!on);if(d.k==='goal'&&x.pass)x.pass=x.pass.filter(q=>q!==day_);stamp(x,day_,on);trd=day_;done();trackSheet(d.k,d.id)},
 tsub:d=>{const t=S.todos.find(t=>t.id===d.id),q=d.d,had=t.log.includes(q);t.slog=t.slog||{};const cur_=t.slog[q]?.length?t.slog[q]:t.log.includes(q)?subsOn(t,q).map(x=>x.id):[],off=cur_.includes(d.s),n=off?cur_.filter(x=>x!==d.s):[...cur_,d.s],then_=subsOn(t,q);t.slog[q]=n;t.log=t.log.filter(x=>x!==q);if(!off&&then_.every(x=>n.includes(x.id)))t.log.push(q);stamp(t,q,had);done();trackSheet('todo',d.id)},
 track:d=>{trRO=false;trd='';trm=T.slice(0,7);trackSheet(d.k,d.id)},trm:d=>{const x=dt(trm+'-15');x.setMonth(x.getMonth()+ +d.i);trm=day(x).slice(0,7);trackSheet(d.k,d.id)},
+fname:()=>sheet('이름 수정',form('fname','',inp('이름','n',freeNm(0)))),
 num:d=>{const g=S.goals.find(g=>g.id===d.id);sheet(esc(g.n),`<form data-f="num" data-id="${g.id}">${inp(`오늘 얼마나 했어요? (목표 ${g.tar}${esc(g.unit||'')})`,'v',g.vals?.[T]??'','number','min="0" step="any" inputmode="decimal"')}<button class="pri wide">저장</button></form>`)},
 yr:d=>{yr+=+d.i;arcSheet('ev')},
 memo:d=>{const e=S.ev.find(e=>e.id===d.id);pop(esc(e.n),`<div class="sub">${md_(e.d)} · ${e.who.map(i=>esc(S.p[i].n)).join(', ')}</div>${e.memo?`<div class="memo">${esc(e.memo)}</div>`:''}${e.src?`<img class="full" src="${e.src}" alt="${esc(e.n)} 사진">`:''}${photoBtn(e.id,e.src?'사진 바꾸기':'사진 추가')}<button class="wide" data-a="memedit" data-id="${e.id}">일정 수정</button>`)},
@@ -2810,23 +2814,25 @@ return tail(gone,x.log[0]?{st:'done',n:x.n,big:1,say:`${dyMd(x.log[0])} 완료`}
 if(!x)return tail(1,{st:'',n:l.n,say:''});
 const on=d=>d>=l.from&&d<=T,sub=l.q&&x.subs?.find(q=>q.id===l.q),days=(l.q?lkSubDays({...x,id:l.t},l.q):x.k==='total'?(x.link?recList({...x,w:0},'','9999').map(r=>r.d):x.log):[...new Set(x.log)]).filter(on),at=l.k==='goal'?x.s:x.d;
 return tail(gone||l.q&&!sub,{st:days.length?'done':'open',n:sub?`${x.n} · ${sub.n}`:l.q?l.n:x.n,say:days.length?`${days.length}회 실천`:`${LKN[l.k]}${at>T?` · ${lkDay(at)}부터`:''}`})}
-const lkDay=d=>d===T?'오늘':d===add(T,1)?'내일':dyMd(d),lkEff=l=>l.eff===1?'효과 있었어요':l.eff===0?'효과 없었어요':'';
+const lkDay=d=>d===T?'오늘':d===add(T,1)?'내일':dyMd(d);
 const LKI={on:'M10 14l4-4M8.500 11.500L6 14a3.500 3.500 0 005 5l2.500-2.500M15.500 12.500L18 10a3.500 3.500 0 00-5-5l-2.500 2.500',off:'M8 12l-2 2a3.500 3.500 0 005 5l2-2M16 12l2-2a3.500 3.500 0 00-5-5l-2 2M7.500 4v2.500M4 7.500h2.500M16.500 20v-2.500M20 16.500h-2.500'},lkI=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${LKI[k]}"/></svg>`;
 function lkRow(l,d,more=''){const r=lkState(l),at=`data-a="lkview" data-d="${d}" data-id="${l.id}"`;
 if(l.off)return`<div class="dyl lkoff"><i class="dys">${lkI('off')}</i><button type="button" class="plain" ${at}><span class="dyn">${esc(r.n)}</span> <small>연결 해제</small></button></div>`;
-const h=dyLine(r.st,r.n,[l.k==='keep'?more:'',r.say,lkEff(l)].filter(Boolean).map(esc).join(' · '),at);return r.big&&!r.gone?h.replace('class="dyl"','class="dyl lkdone"'):h}
+const h=dyLine(r.st,r.n,[l.k==='keep'?more:'',r.say].filter(Boolean).map(esc).join(' · '),at);return r.big&&!r.gone?h.replace('class="dyl"','class="dyl lkdone"'):h}
 /* ---- on the page: the way in beside the title, choosing inside the frame, the result right under it ---- */
 let lkM=null;/* choosing: {d day, s form, f box, c:[what each chosen sentence becomes], msg} */
 const lkHere=(s,f)=>lkM&&lkM.d===dyW?.d&&lkM.s===s.t&&lkM.f===f.i;
 const lkHead=(s,a,b)=>{const f=s.f[b];if(!lkSpot(s.t,f.i)||dyIsT(s.t,f))return'';const off=lkShut(s.t);return`<button type="button" class="lkb ${off?'off':''}" data-a="${off?'lkturn':'lkadd'}" data-t="${s.t}" data-s="${a}" data-f="${b}" ${off?'':`aria-pressed="${!!(lkHere(s,f)&&!lkM.th)}"`}>${lkI(off?'off':'on')}${off?'행동 연결 안 함':'행동 연결'}</button>`};
 /* how a sentence looks, while choosing and on the page alike: underlined = it leads to an action, light grey behind it = it is kept as a thought */
-const lkLook_=(s,b)=>{const f=s.f[b],here=lkHere(s,f),all=mdMemAt(dyW.d)==='all',on=new Set(lkOf(dyW.o,s.t,f.i).filter(l=>!l.off).map(l=>l.x)),th=new Set(all?[]:thAt(dyW.d,s.t,f.i).map(t=>t.x)),near=new Set(all?mdNearAt(`${dyW.d}|${s.t}|${f.i}`):[]);if(here)for(const c of lkM.c)(lkM.th?th:on).add(c.x);
-return x=>[on.has(x)?'act':near.has(x)?'near':'',th.has(x)?'tht':''].filter(Boolean).join(' ')};
+const lkLook_=(s,b)=>{const f=s.f[b],here=lkHere(s,f),all=mdMemAt(dyW.d)==='all',on=new Set(lkOf(dyW.o,s.t,f.i).filter(l=>!l.off).map(l=>l.x)),th=new Set(thAt(dyW.d,s.t,f.i).map(t=>t.x)),near=new Set(all&&!(here&&lkM.th)?mdNearAt(`${dyW.d}|${s.t}|${f.i}`):[]);if(here){const q=lkM.th?th:on;for(const x of lkM.x)q.delete(x);for(const c of lkM.c)q.add(c.x)}
+return x=>[on.has(x)?'act':'',th.has(x)||near.has(x)?'tht':''].filter(Boolean).join(' ')};
+/* connected before this choosing began; a touch lets it go (kept in M.x until the button is pressed again), another takes it back */
+const lkHeld=(M,x)=>M.th?thAt(M.d,M.s,M.f).some(t=>t.x===x):lkOf(dyW?.o,M.s,M.f).some(l=>!l.off&&l.x===x),lkIs=(M,x)=>M.c.some(c=>c.x===x)||lkHeld(M,x)&&!M.x.includes(x);
 /* the same text in the same place: the frame does not move by a pixel */
-const lkOver=(s,b)=>{const f=s.f[b];if(!lkHere(s,f))return'';const cls=lkLook_(s,b);return`<div class="lksel" role="group" aria-label="연결할 문장 선택">${lkParts(f.x).map(q=>q.x?`<span role="button" tabindex="0" data-a="lkpick" data-x="${esc(q.x)}" class="${cls(q.x)}" aria-pressed="${lkM.c.some(c=>c.x===q.x)}">${esc(q.x)}</span>`:esc(q)).join('')} </div>`};
-function lkUnder(o,a,b){const s=o.s[a],f=s.f[b],rows=lkOf(o,s.t,f.i).filter(l=>!l.off||f.x.includes(l.x)).map(l=>lkRow(l,dyW.d)).join('');
+const lkOver=(s,b)=>{const f=s.f[b];if(!lkHere(s,f))return'';const cls=lkLook_(s,b);return`<div class="lksel" role="group" aria-label="연결할 문장 선택">${lkParts(f.x).map(q=>q.x?`<span role="button" tabindex="0" data-a="lkpick" data-x="${esc(q.x)}" class="${cls(q.x)}" aria-pressed="${lkIs(lkM,q.x)}">${esc(q.x)}</span>`:esc(q)).join('')} </div>`};
+function lkUnder(o,a,b){const s=o.s[a],f=s.f[b],free=lkHere(s,f)&&!lkM.th?lkM.x:[],all=lkOf(o,s.t,f.i),rows=all.filter(l=>l.off?f.x.includes(l.x)&&!all.some(z=>!z.off&&z.x===l.x):!free.includes(l.x)).map(l=>lkRow(l,dyW.d)).join('');
 if(!lkHere(s,f)||lkM.th)return rows&&`<div class="lks">${rows}</div>`;
-return`<div class="lks"><div class="sub">할 일이나 루틴, 실천으로 연결할 문장을 고르고 행동 연결을 다시 눌러 저장하세요.</div>${lkM.c.map((c,i)=>{const v=lkLook(c);return`<button type="button" class="lkc" data-a="lkopen" data-i="${i}"><span><span class="dyn">${esc(v.n)}</span> <small>${esc(v.say)}</small></span>${v.bad?`<span class="bp-w">⚠️ ${esc(v.bad)}</span>`:''}</button>`}).join('')}${lkM.msg?`<span class="bp-m" role="alert">${esc(lkM.msg)}</span>`:''}${rows}</div>`}
+return`<div class="lks"><div class="sub">행동으로 연결할 문장을 고르고 행동 연결을 다시 눌러 저장하세요.</div>${lkM.c.map((c,i)=>{const v=lkLook(c);return`<button type="button" class="lkc" data-a="lkopen" data-i="${i}"><span><span class="dyn">${esc(v.n)}</span> <small>${esc(v.say)}</small></span>${v.bad?`<span class="bp-w">⚠️ ${esc(v.bad)}</span>`:''}</button>`}).join('')}${lkM.msg?`<span class="bp-m" role="alert">${esc(lkM.msg)}</span>`:''}${rows}</div>`}
 /* 돌아보기: only promises, on the day chosen for them. A sentence that was never connected stays just a sentence */
 function lkBacks(d){if(!VK||d>T)return'';const out=[];
 for(const id in DT){const from=dOf(id),o=DT[id].o;if(!o?.s||!from)continue;for(const l of o.l||[])if(l.k==='keep'&&!l.off&&l.back===d)out.push([from,lkRow(l,from,`${dNm(from)} 다짐`)])}
@@ -2855,9 +2861,9 @@ made.forEach(lkMake);done();bulkStatus(made.map(l=>l.t));await lkPut(d,all=>all.
 let lkMend=false;
 async function lkHeal(){if(!VK||lkMend||lkM?.busy)return;lkMend=true;try{for(const id of Object.keys(DT)){const d=dOf(id),l=(DT[id].o?.l||[]).filter(l=>l.new);if(!l.length||!d)continue;
 const late=l.filter(l=>lkItem(l)||Date.now()-(l.u||0)>60000);if(!late.length)continue;const n=late.filter(l=>!lkItem(l));n.forEach(lkMake);if(n.length)done();const ids=late.map(l=>l.id);await lkPut(d,all=>all.forEach(q=>{if(ids.includes(q.id))delete q.new}))}}finally{lkMend=false}}
-async function lkSave(){const M=lkM;if(!M||M.th||M.busy||!M.c.length)return;const bad=M.c.map(lkLook).find(v=>v.bad);if(bad){M.msg='표시된 줄을 확인해 주세요';return draw()}
+async function lkSave(){const M=lkM;if(!M||M.th||M.busy||!M.c.length&&!M.x.length)return;const bad=M.c.map(lkLook).find(v=>v.bad);if(bad){M.msg='표시된 줄을 확인해 주세요';return draw()}
 M.busy=1;M.msg='';const l=M.c.map(c=>{const o=LKN[c.k]&&c.k!=='keep'?lkRec(c):null;return{id:c.id,s:M.s,f:M.f,x:c.x,...lkTo(o?{...c,t:o.id,n:o.n}:c,M.d),...(o?{new:o}:{}),u:Date.now()}});
-const ok=await lkBegin(M.d,all=>{for(const q of l)if(!all.some(z=>z.id===q.id))all.push(q)},l.map(q=>q.id));
+const ok=await lkBegin(M.d,all=>{for(const z of all)if(!z.off&&z.s===M.s&&z.f===M.f&&M.x.includes(z.x)){z.off=1;z.u=Date.now()}for(const q of l){if(all.some(z=>z.id===q.id))continue;const z=all.find(z=>z.off&&z.s===q.s&&z.f===q.f&&z.x===q.x&&z.t===q.t&&z.q===q.q);if(z){delete z.off;z.u=Date.now()}else all.push(q)}},l.map(q=>q.id));
 M.busy=0;if(ok){if(lkM===M)lkM=null}else if(lkM===M)M.msg='저장하지 못했어요. 다시 눌러주세요';else thFail();draw()}
 const lkTo=(c,d)=>c.k==='keep'?{k:'keep',n:c.n,back:c.back}:c.k==='old'?{k:c.ik,t:c.t,n:c.n,...(c.q?{q:c.q}:{}),from:add(dDay(d),1)}:{k:c.k,t:c.t,n:c.n,mk:1,from:dDay(d)};
 /* ---- windows ---- */
@@ -2867,14 +2873,13 @@ const lkEdit=async(f,V=lkV)=>{const ok=await lkPut(V.d,all=>{const l=all.find(q=
 const lkKinds=k=>`<label class="f">카테고리<select data-lkk>${k?'':'<option value="" selected>고르기</option>'}${Object.entries(LKN).slice(0,3).map(([v,t])=>`<option value="${v}" ${v===k?'selected':''}>${t}</option>`).join('')}</select></label>`;
 /* the three it can become are the same window in three forms; the two other ways are ways out of it */
 const lkTop=(p,k)=>{const b=p.querySelector('form .in');if(b&&k)b.insertAdjacentHTML('afterbegin',lkKinds(k));else p.querySelector('.sh-h').insertAdjacentHTML('afterend',`<div class="gc lkp"><div class="in">${lkKinds(k)}</div></div>`)},LKFIRST={todo:['n','dated','d'],routine:['n','rep','day','tm'],goal:['n','k','m','day','tar','unit','rm','link','lp','lw','p','pn']},
-lkMore=(p,but)=>(p.querySelector('.bp-out')||p).insertAdjacentHTML(p.querySelector('.bp-out')?'beforebegin':'beforeend',`<div class="opts lkways">${[['old','기존 항목에 연결'],['keep','다짐으로 남기기']].filter(x=>x[0]!==but).map(([v,t])=>`<button type="button" data-a="lkkind" data-v="${v}">${t}</button>`).join('')}</div>`),
 lkSay=k=>v=>{const s=k==='goal'?v.s:v.d;return[k==='todo'?(+v.urg?'급해':''):s?lkDay(s)+'부터':'',v.e?bulkWhen(v.e)+'까지':'',v.al==='on'?'알람':'',+v.pv?'나만 보기':'친구들과 공유']};
 /* one window for a chosen sentence, whatever it is to become. c = the candidate, end = what to do when it closes (saved or not) */
 let lkE=null;
 function lkWin(c,end){lkE={c,end};const shut=ok=>{close();lkE=null;end(ok)};
-if(c.k==='old'){sheet('기존 항목에 연결',(lkMine().map(([k,l])=>l.length?sec(LKN[k])+`<div class="grp">${l.map(x=>[[x],...(k==='routine'?(x.subs||[]).map(q=>[x,q]):[])].map(([x,q])=>`<button type="button" class="li" data-a="lkto" data-k="${k}" data-t="${x.id}" ${q?`data-q="${q.id}"`:''}><span class="grow">${q?'└ '+esc(q.n):esc(x.n)}</span></button>`).join('')).join('')}</div>`:'').join('')||'<div class="sub">연결할 수 있는 항목이 아직 없어요.</div>'));const p=$('sh').firstElementChild;lkTop(p,'');lkMore(p,'old');p.querySelector('.lkp').after(p.querySelector('.lkways'));lkE.shut=shut;return}
-if(c.k==='keep'){sheet('다짐으로 남기기',form('lkkeep','',inp('돌아볼 날짜','back',c.back,'date')));lkTop($('sh').firstElementChild,'');lkMore($('sh').firstElementChild,c.k);lkE.shut=shut;return}
-sheet('항목 수정','');const o=lkOne(c).o;delete o.done;bpOpen(c.form,0,()=>shut(o.x?'out':o.done));const p=$('sh').firstElementChild,f=p.querySelector('form');lkMore(p);foldForm(f,LKFIRST[c.k],lkSay(c.k));lkTop(p,c.k);fitSheet()}
+if(c.k==='old'){sheet('기존 항목에 연결',(lkMine().map(([k,l])=>l.length?sec(LKN[k])+`<div class="grp">${l.map(x=>[[x],...(k==='routine'?(x.subs||[]).map(q=>[x,q]):[])].map(([x,q])=>`<button type="button" class="li" data-a="lkto" data-k="${k}" data-t="${x.id}" ${q?`data-q="${q.id}"`:''}><span class="grow">${q?'└ '+esc(q.n):esc(x.n)}</span></button>`).join('')).join('')}</div>`:'').join('')||'<div class="sub">연결할 수 있는 항목이 아직 없어요.</div>'));lkTop($('sh').firstElementChild,'');lkE.shut=shut;return}
+if(c.k==='keep'){sheet('다짐으로 남기기',form('lkkeep','',inp('돌아볼 날짜','back',c.back,'date')));lkTop($('sh').firstElementChild,'');lkE.shut=shut;return}
+sheet('행동 수정','');const o=lkOne(c).o;delete o.done;bpOpen(c.form,0,()=>shut(o.x?'out':o.done));const p=$('sh').firstElementChild,f=p.querySelector('form'),hd_=p.querySelector('.sh-h b');if(hd_)hd_.textContent='행동 수정';foldForm(f,LKFIRST[c.k],lkSay(c.k));lkTop(p,c.k);fitSheet()}
 /* another kind: the words go along, and what was set for each kind waits there in case one comes back to it */
 document.addEventListener('change',e=>{if(e.target.matches?.('[data-lkk]')&&e.target.value)lkTurnTo(e.target.value)});
 function lkTurnTo(k){if(!lkE||k===lkE.c.k&&k!=='old')return;const{c,end,home}=lkE,f=$('sh').querySelector('#bpf'),now=f?bpVals(f):null,n=(now||{n:$('sh').querySelector('form[data-f=todo],form[data-f=goal]')?.elements.n?.value}).n?.trim();if(n)c.n=n;
@@ -2883,26 +2888,25 @@ if(LKN[k]&&k!=='keep'){delete c.t;c.form=lkForm(k,n||c.n,lkM?.d||lkV.d);const wa
 dyForms.lkkeep=async v=>{const d=lkM?.d||lkV.d;if(v.back<=dDay(d))return'일기를 쓴 날보다 뒤로 골라주세요.';lkE.c.back=v.back;lkE.shut(1)};
 /* a promise, or something deleted: a small window. Everything else opens the item's own edit window with the connection under it */
 function lkShow(){const l=lkFind();if(!l)return pclose();const r=lkState(l);
-pop(esc(r.n),`<div class="sub">${[isP(lkV.d)?pName(lkV.d):dyMd(lkV.d)+' 일기',r.say,r.gone?lkEff(l):''].filter(Boolean).join(' · ')}</div>${r.n!==l.x?`<div class="memo">${esc(l.x)}</div>`:''}${r.gone?'':`<div class="f"><span>실천했나요?</span>${lkPills('did',l.did,[[1,'했어요'],[0,'못 했어요']])}</div>${lkAsk(l)}<div class="opts">${opt_('lkmove','','수정')}${opt_('lkoff','','연결 해제')}</div>`}`)}
-const lkPills=(f,v,l)=>`<div class="pills">${l.map(([k,t])=>`<button type="button" class="${v===k?'on':''}" data-a="lkset" data-f="${f}" data-v="${k}" aria-pressed="${v===k}">${t}</button>`).join('')}</div>`,lkAsk=l=>`<div class="f"><span>효과가 있었나요?</span>${lkPills('eff',l.eff,[[1,'있었어요'],[0,'없었어요']])}</div>`;
-function lkSheet(l){const k=l.k==='goal'?'goal':'todo',x=lkItem(l);acts[k]({id:x.id});const p=$('sh').firstElementChild;
+pop(esc(r.n),`<div class="sub">${[isP(lkV.d)?pName(lkV.d):dyMd(lkV.d)+' 일기',r.say].filter(Boolean).join(' · ')}</div>${r.n!==l.x?`<div class="memo">${esc(l.x)}</div>`:''}${r.gone?'':`<div class="f"><span>실천했나요?</span>${lkPills('did',l.did,[[1,'했어요'],[0,'못 했어요']])}</div><div class="opts">${opt_('lkmove','','수정')}${opt_('lkoff','','연결 해제')}</div>`}`)}
+const lkPills=(f,v,l)=>`<div class="pills">${l.map(([k,t])=>`<button type="button" class="${v===k?'on':''}" data-a="lkset" data-f="${f}" data-v="${k}" aria-pressed="${v===k}">${t}</button>`).join('')}</div>`;
+function lkSheet(l){const k=l.k==='goal'?'goal':'todo',x=lkItem(l);acts[k]({id:x.id});const p=$('sh').firstElementChild,hd_=p.querySelector('.sh-h b');if(hd_)hd_.textContent='행동 수정';
 lkTop(p,l.k);const c={id:l.id,x:l.x,n:x.n,k:l.k,back:lkStart(lkV.d)>T?lkStart(lkV.d):add(T,1)};
-const more=document.createElement('div');more.className='lkx';more.innerHTML=`<div class="sub">${isP(lkV.d)?pName(lkV.d):dyMd(lkV.d)+' 일기'} · ${esc(l.x)}</div><div id="lkq">${lkAsk(l)}</div><div class="opts">${doneBtn(k,x,x.r==='once'?x.log[0]:T)}${l.k==='todo'?'':opt_('gopen',`data-to="track" data-k="${k}" data-id="${x.id}"`,l.k==='goal'?'실천 트래커':'루틴 트래커')}${opt_('lkoff','','연결 해제')}</div>`;p.append(more);lkMore(p);
+const more=document.createElement('div');more.className='lkx';more.innerHTML=`<div class="sub">${isP(lkV.d)?pName(lkV.d):dyMd(lkV.d)+' 일기'} · ${esc(l.x)}</div><div class="opts">${doneBtn(k,x,x.r==='once'?x.log[0]:T)}</div>`;p.append(more);
 lkE={c,home:[l.k,()=>lkSheet(l)],end:ok=>ok&&ok!=='out'&&lkSwap(c)}}
 /* the connection now leads somewhere else; what it was, and what was answered, is remembered. The item it led to is left exactly as it is */
 async function lkSwap(c){const V=lkV,was=lkFind();if(!was)return;let o=null;
 if(LKN[c.k]&&c.k!=='keep'&&!c.t){const r=lkOne(c);if(r.issues.length){pop('확인이 필요해요',`<div>${esc(r.issues[0].msg)}</div>`);return}o=lkRec(c)}
 const to=lkTo(o?{...c,t:o.id,n:o.n}:c,V.d);if(!await lkBegin(V.d,all=>{const l=all.find(q=>q.id===V.id);if(!l)return;const{id,s,f,x,u,was:w,new:_,...old}=l;for(const k in old)delete l[k];Object.assign(l,to,{was:[...(w||[]),{...old,u}],u:Date.now()},o?{new:o}:{})},[V.id]))pop('저장하지 못했어요','<div>잠시 후 다시 해주세요. 바뀐 것은 없어요.</div>')}
 Object.assign(acts,{
-lkadd:d=>{const s=dyW.o.s[+d.s],f=s.f[+d.f];/* the same button ends it and keeps what was chosen */if(lkHere(s,f)&&!lkM.th){if(lkM.busy)return;if(lkM.c.length)return lkSave();lkM=null;return draw()}if(!lkLines(f.x).length)return dyBox(+d.s,+d.f)?.focus();thEnd();lkM={d:dyW.d,s:s.t,f:f.i,c:[]};draw()},
-lkpick:d=>{const M=lkM;if(!M||M.busy)return;if(M.th){const t=thAt(M.d,M.s,M.f).find(t=>t.x===d.x)||thAuto().find(t=>t.d===M.d&&t.s===M.s&&t.f===M.f&&t.x===d.x);if(t)return thSheet(t.id);const i=M.c.findIndex(c=>c.x===d.x);M.msg='';i>=0?M.c.splice(i,1):M.c.push({id:uid(),x:d.x});return draw()}const l=lkOf(dyW.o,M.s,M.f).find(l=>l.x===d.x);if(l)return acts.lkview({d:M.d,id:l.id});const i=M.c.findIndex(c=>c.x===d.x);M.msg='';if(i>=0)M.c.splice(i,1);else M.c.push(lkGuess(d.x,M.d));draw()},
-lkkind:d=>lkTurnTo(d.v),
+lkadd:d=>{const s=dyW.o.s[+d.s],f=s.f[+d.f];/* the same button ends it and keeps what was chosen */if(lkHere(s,f)&&!lkM.th){if(lkM.busy)return;if(lkM.c.length||lkM.x.length)return lkSave();lkM=null;return draw()}if(!lkLines(f.x).length)return dyBox(+d.s,+d.f)?.focus();thEnd();lkM={d:dyW.d,s:s.t,f:f.i,c:[],x:[]};draw()},
+lkpick:d=>{const M=lkM,x=d.x;if(!M||M.busy)return;M.msg='';const i=M.c.findIndex(c=>c.x===x),j=M.x.indexOf(x);if(i>=0)M.c.splice(i,1);else if(j>=0)M.x.splice(j,1);else if(lkHeld(M,x))M.x.push(x);else M.c.push(M.th?{id:uid(),x}:lkGuess(x,M.d));draw()},
 lkopen:d=>{const M=lkM,c=M.c[+d.i];if(M.busy)return;const n={...c,had:{...c.had}};/* a copy: closing without saving leaves the line as it was */lkWin(n,ok=>{if(ok==='out')M.c=M.c.filter(q=>q!==c);else if(ok)M.c=M.c.map(q=>q===c?n:q);M.msg='';draw()})},
 lkto:d=>{const x=(d.k==='goal'?S.goals:S.todos).find(q=>q.id===d.t);if(!x||!lkE)return;Object.assign(lkE.c,{k:'old',ik:d.k,t:x.id,q:d.q||'',n:d.q?`${x.n} · ${x.subs.find(q=>q.id===d.q)?.n}`:x.n});lkE.shut(1)},
 
 lkview:d=>{lkV={d:d.d,id:d.id};const l=lkFind();if(!l)return;if(l.off)return lkEdit(l=>{delete l.off});if(l.k!=='keep'&&l.new&&!lkItem(l))return;l.k==='keep'||lkState(l).gone?lkShow():lkSheet(l)},
 lkmove:()=>{const l=lkFind();pclose();const c={id:l.id,x:l.x,n:l.n||l.x,k:'keep',back:l.back};lkWin(c,ok=>{if(!ok||ok==='out')return;if(c.k==='keep')lkEdit(l=>l.back=c.back);else lkSwap(c)})},
-lkset:async d=>{const v=+d.v,f=d.f,V=lkV;if(!await lkEdit(x=>{x[f]===v?delete x[f]:x[f]=v})||lkV!==V)return;const q=$('lkq');if(q)q.innerHTML=lkAsk(lkFind());else if(!$('pop').hidden)lkShow()},
+lkset:async d=>{const v=+d.v,f=d.f,V=lkV;if(!await lkEdit(x=>{x[f]===v?delete x[f]:x[f]=v})||lkV!==V)return;if(!$('pop').hidden)lkShow()},
 lkoff:()=>{pclose();close();lkEdit(l=>l.off=1)},
 /* the switch of a whole form. Links already made stay as they are */
 lkturn:async d=>{if(dyE){const l=dyE.list.find(l=>l.t===d.t);l.nl?delete l.nl:l.nl=1;pclose();return dyPut()}
@@ -2941,16 +2945,16 @@ const thFrom=t=>t.arc?t.c:isP(t.d)?pName(t.d):'일기',thDay=t=>isP(t.d)?dDay(t.
 const thHere=t=>t.arc||!!DT[dId(t.d)]?.o?.s?.some(s=>s.f.some(f=>f.x.includes(t.x)));
 const thAt=(d,s,f)=>thKept().filter(t=>t.d===d&&t.s===s&&t.f===f);
 /* a kept sentence stays underlined on the page. Shown by a copy that lies over the box while nobody writes in it, so line and words can never part */
-/* an action: underlined. A thought chosen by hand: light grey behind it. With every sentence remembered, only the one that called up something near in meaning, in a pale colour */
+/* an action: underlined. A thought chosen by hand: light grey behind it. With every sentence remembered, also the one that called up something near in meaning, in a pale colour */
 const thMark=(s,b)=>{const f=s.f[b],cls=lkLook_(s,b),l=lkParts(f.x);return l.some(q=>q.x&&cls(q.x))?`<div class="dym" aria-hidden="true">${l.map(q=>{const c=q.x&&cls(q.x);return c?`<u class="${c}">${esc(q.x)}</u>`:esc(q.x||q)}).join('')} </div>`:''};
 function thRemark(t){const b=t.parentElement,s=dyW?.o.s[+t.dataset.s];if(!s||t.type==='time'||b.matches('.pick'))return;const h=thMark(s,+t.dataset.f),o=b.querySelector('.dym');if(o)o.outerHTML=h;else if(h)t.insertAdjacentHTML('afterend',h);b.classList.toggle('mk',!!h)}
 document.addEventListener('focusout',e=>{if(e.target.matches?.('.dyta'))thRemark(e.target)},true);
 /* ---- in the diary: a second way in beside 행동 연결, on every box of every form ---- */
 const thHead=(s,a,b)=>{const f=s.f[b];if(dyIsT(s.t,f))return'';return`<button type="button" class="lkb" data-a="thadd" data-s="${a}" data-f="${b}" aria-pressed="${!!(lkHere(s,f)&&lkM.th)}">${lkI('th')}생각 연결</button>`};
-function thUnder(a,b){const s=dyW.o.s[a],f=s.f[b],l=thAt(dyW.d,s.t,f.i),n=new Map(l.map(t=>[t.id,thOf(t.id).length]));
-if(lkHere(s,f)&&lkM.th)return`<div class="lks"><div class="sub">${mdMemAt(dyW.d)==='all'?'다른 생각과 연결할 문장을 고르고 생각 연결을 다시 눌러 저장하세요.':'기억하고 싶은 문장을 고르고 생각 연결을 다시 눌러 저장하세요.'}</div>${lkM.msg?`<span class="bp-m" role="alert">${esc(lkM.msg)}</span>`:''}</div>`;
-const gone=l.filter(t=>!lkLines(f.x).includes(t.x));/* those still written here are underlined, or remembered anyway: no second list of them */
-return gone.length?`<details class="plask th"><summary>일기에서 지운 생각 ${gone.length}개</summary>${gone.map(t=>lnRow(`data-a="thview" data-id="${t.id}"`,esc(t.x),n.get(t.id)?`연결 ${n.get(t.id)}`:'')).join('')}</details>`:''}
+/* those written here show in grey on the page; one the diary no longer holds is in 기록집 alone */
+function thUnder(a,b){const s=dyW.o.s[a],f=s.f[b];
+if(lkHere(s,f)&&lkM.th)return`<div class="lks"><div class="sub">기억하고 싶은 문장을 고르고 생각 연결을 다시 눌러 저장하세요.</div>${lkM.msg?`<span class="bp-m" role="alert">${esc(lkM.msg)}</span>`:''}</div>`;
+return''}
 /* said a little differently, or something else? Only what is surely the first changes a kept sentence: spacing, marks, a particle or an ending, on the same words in the same order.
    A word exchanged, added or left out, a number, a not: the sentence stays as it was collected */
 const TH_END=new Set('은는이가을를의와과도만에서로으랑나요다었았였했한하할해함됐된될고며면네지게기음니까죠습입답더라께부터처럼씩던어아야군구든');
@@ -2963,9 +2967,11 @@ function thFollow(w){const ch=[];for(const t of thKept().filter(t=>t.d===w.d)){c
 for(const[id,x]of ch)thEach('t',thAs(id),(l,i)=>{if(!l[i].off)l[i]={...l[i],x,u:Date.now()}})}
 /* could not be kept after the page was left: waits here for the same box to be opened again */
 let thWait=null;
-async function thSave(){const M=lkM;if(!M?.th||M.busy||!M.c.length)return;M.busy=1;M.msg='';const ok=await thPut(thMon(M.d),o=>{for(const c of M.c){const n={d:M.d,s:M.s,f:M.f,x:c.x,u:Date.now()},k=thId(n);if(o.t.some(t=>!t.off&&thId(t)===k))continue;const i=o.t.findIndex(t=>t.id===k);if(i<0)o.t.push({id:k,...n});else if(o.t[i].off)o.t[i]={id:k,...n};else o.t.push({id:k+'-'+uid(),...n})}});M.busy=0;if(ok){if(lkM===M)lkM=null}else if(lkM===M)M.msg='저장하지 못했어요. 다시 눌러주세요';else{thWait=M;thFail()}draw();if(ok){mdFind();mdKick(200)}}
+/* no longer a thought, and no longer tied to another; the diary itself is left as it is */
+async function thOut(id){const ties=thTies().filter(c=>c.a===id||c.b===id).map(c=>c.id),off=(l,i)=>l[i]={...l[i],off:1,u:Date.now()};return await thEach('t',thAs(id),(l,i)=>l[i]={id:l[i].id,off:1,u:Date.now()})&&await thEach('c',ties,off)}
+async function thSave(){const M=lkM;if(!M?.th||M.busy||!M.c.length&&!M.x.length)return;M.busy=1;M.msg='';let ok=true;for(const t of thAt(M.d,M.s,M.f).filter(t=>M.x.includes(t.x)))ok=ok&&await thOut(t.id);ok=ok&&(!M.c.length||await thPut(thMon(M.d),o=>{for(const c of M.c){const n={d:M.d,s:M.s,f:M.f,x:c.x,u:Date.now()},k=thId(n);if(o.t.some(t=>!t.off&&thId(t)===k))continue;const i=o.t.findIndex(t=>t.id===k);if(i<0)o.t.push({id:k,...n});else if(o.t[i].off)o.t[i]={id:k,...n};else o.t.push({id:k+'-'+uid(),...n})}}));M.busy=0;if(ok){if(lkM===M)lkM=null}else if(lkM===M)M.msg='저장하지 못했어요. 다시 눌러주세요';else{thWait=M;thFail()}draw();if(ok){mdFind();mdKick(200)}}
 /* choosing ends by the same button, by the other way in, or by leaving the page: what was chosen is kept */
-const thEnd=()=>{const M=lkM;if(M?.c.length&&!M.busy)M.th?thSave():lkSave();lkM=null};
+const thEnd=()=>{const M=lkM;if((M?.c.length||M?.x.length)&&!M.busy)M.th?thSave():lkSave();lkM=null};
 /* ---- 아카이브 · 생각 ---- */
 let thK='';
 function thView(){const lock=!VK&&R[vkId()],l=thAll(),ks=[...new Set(l.map(t=>t.arc?t.c:'일기와 회고'))];if(thK&&!ks.includes(thK))thK='';const on=l.filter(t=>!thK||(t.arc?t.c:'일기와 회고')===thK).sort((a,b)=>thDay(b).localeCompare(thDay(a))),m=new Map;on.forEach(t=>{const k=thDay(t).slice(0,7);m.set(k,[...(m.get(k)||[]),t])});const n=new Map;thTies().forEach(c=>[c.a,c.b].forEach(x=>n.set(x,(n.get(x)||0)+1)));
@@ -2980,20 +2986,20 @@ document.addEventListener('input',e=>{if(e.target.matches?.('.thq')&&thP){thP.q=
 document.addEventListener('change',e=>{const d=e.target.dataset;if(d?.thon&&thP)thP.on[e.target.checked?'add':'delete'](d.thon);if(d?.thk!==undefined){thK=e.target.value;draw()}});
 const thFail=()=>pop('저장하지 못했어요','<div>잠시 후 다시 해주세요. 바뀐 것은 없어요.</div>');
 Object.assign(acts,{
-thadd:d=>{const s=dyW.o.s[+d.s],f=s.f[+d.f];if(lkHere(s,f)&&lkM.th){if(lkM.busy)return;if(lkM.c.length)return thSave();lkM=null;return draw()}if(!lkLines(f.x).length)return dyBox(+d.s,+d.f)?.focus();thEnd();const W=thWait;thWait=null;lkM={d:dyW.d,s:s.t,f:f.i,c:W&&W.d===dyW.d&&W.s===s.t&&W.f===f.i?W.c.filter(c=>lkLines(f.x).includes(c.x)):[],th:1};draw()},
+thadd:d=>{const s=dyW.o.s[+d.s],f=s.f[+d.f];if(lkHere(s,f)&&lkM.th){if(lkM.busy)return;if(lkM.c.length||lkM.x.length)return thSave();lkM=null;return draw()}if(!lkLines(f.x).length)return dyBox(+d.s,+d.f)?.focus();thEnd();const W=thWait;thWait=null;lkM={d:dyW.d,s:s.t,f:f.i,c:W&&W.d===dyW.d&&W.s===s.t&&W.f===f.i?W.c.filter(c=>lkLines(f.x).includes(c.x)):[],x:[],th:1};draw()},
 thlock:()=>dyGate(()=>{close();draw()}),thview:d=>thSheet(d.id),thopen:d=>{pclose();dyGate(()=>thSheet(d.id))},thpick:d=>thPick(d.id),
 thtie:async(d,b)=>{const P=thP;if(!P||b.disabled)return;if(!P.on.size)return thSheet(P.id);b.disabled=true;let ok=true;for(const id of[P.id,...P.on]){const t=thGet(id);if(t?.auto&&!await mdKeep(t))ok=false}/* tied: now it is one of the chosen */
 ok=ok&&await thPut(T.slice(0,7),o=>P.on.forEach(to=>o.c.push({id:uid(),a:P.id,b:to,u:Date.now()})));b.disabled=false;if(thP!==P)return;if(!ok)return thFail();draw();thSheet(P.id)},
 thcut:async d=>{const l=thTies().filter(c=>c.a===d.id&&c.b===d.to||c.a===d.to&&c.b===d.id).map(c=>c.id);if(!await thEach('c',l,(c,i)=>c[i]={...c[i],off:1,u:Date.now()}))return thFail();draw();thSheet(d.id)},
 thsrc:d=>{const t=thGet(d.id);if(!t)return;if(t.arc)return acts.rview({id:t.arc});skShut();acts.schday({d:t.d})},
-thdrop:async(d,b)=>{if(armed!=='th'+d.id){armed='th'+d.id;b.textContent='일기는 그대로예요 · 한 번 더';return}armed='';const ties=thTies().filter(c=>c.a===d.id||c.b===d.id).map(c=>c.id);if(!thGet(d.id)||!await thEach('t',thAs(d.id),(l,i)=>l[i]={id:l[i].id,off:1,u:Date.now()})||!await thEach('c',ties,(c,i)=>c[i]={...c[i],off:1,u:Date.now()}))return thFail();close();draw()},
+thdrop:async(d,b)=>{if(armed!=='th'+d.id){armed='th'+d.id;b.textContent='일기는 그대로예요 · 한 번 더';return}armed='';if(!thGet(d.id)||!await thOut(d.id))return thFail();close();draw()},
 thnew:()=>{if(!S.cats.includes('문장'))S.cats.push('문장');bpOf({c:'문장',pv:1,d:T})}});
 
 /* ===== 다시 만난 기억 (9-3). Under a box of the diary: up to three sentences from before - two near in meaning at most, the rest to stumble upon.
    The model works in a worker on this phone (ddm-worker.js); only its own files are ever fetched, nothing is sent. Without it - not wanted, not loaded, broken - the diary is exactly what it was.
    vectors: in memory while the diary is open, sealed in this phone's store (md:<me>:<month>), never on the server.
    answers: one sealed row di:<me>:md = {k:'md', s first day, p:[{id,a,b,v,u,r}]}; r 1 = it was shown by chance; v -1 = these two do not belong together, 0 = not now (on that page only, counts for nothing).
-   What was tied in 생각 is the yes; nothing is tied or named by itself ===== */
+   What was tied in 생각 is the yes; nothing is tied or named by itself. A yes given here ({..,m:1} in the tie) stays in the list; a no makes room for another ===== */
 const MD_NEAR=.52,MD_MIN=8,mdFlag=()=>'odv-md:'+ses.uid,mdWant=()=>{try{return localStorage.getItem(mdFlag())}catch(e){return'0'}},mdSetWant=v=>{try{localStorage.setItem(mdFlag(),v)}catch(e){}};
 let mdW=null,mdCalls={},mdNo_=0,mdV=new Map,mdDirty=new Set,mdRead=false,mdP=new Map,mdOpen_=new Map,mdShown=new Set,mdEp=0,mdBusy=false,mdAgain=false,mdT,mdRestT,mdSay='',mdFailAt=0,mdPoolMemo={},mdTry=0,mdWhy='',mdDone=false,mdNew=false;
 const mdNorm=x=>x.normalize('NFC').toLowerCase().replace(/[^0-9a-z가-힣ㄱ-ㅎㅏ-ㅣ]/g,''),mdKey=x=>hash(mdNorm(x)),mdPair=(a,b)=>a<b?a+'~'+b:b+'~'+a,mdDay=d=>isP(d)?dDay(d)>T?T:dDay(d):d;
@@ -3042,19 +3048,20 @@ function mdFind(rnd=Math.random){const w=dyW;if(!w||!VK||!mdDone||mdWant()!=='1'
 const shut=new Set(mdRow().p.filter(p=>p.v<0||p.d===w.d).map(p=>mdPair(p.a,p.b))),used=new Set,here=new Set(w.o.s.flatMap(s=>s.f.flatMap(f=>lkLines(f.x).map(mdKey)))),n_=past.length+'/'+seen_n;
 /* every sentence speaks where all are remembered, only the chosen ones where they are picked by hand */
 const whole=mdMemAt(w.d)==='all';w.o.s.forEach(s=>s.f.forEach(f=>{const at=`${w.d}|${s.t}|${f.i}`,mine=whole?null:new Set(thAt(w.d,s.t,f.i).map(t=>t.x)),all=lkLines(f.x).filter(x=>mdNorm(x).length>1&&(whole||mine.has(x))),lines=all.filter(mdFit),sig=all.join('\n'),had=mdP.get(at);/* chosen again when more has been read - not once it was answered, nor while it is open, unless what is written had not been read yet */
-if(had?.sig===sig&&(had.done||had.l.length&&(had.n===n_||mdOpen_.get(at)?.on&&had.rd))){had.l.forEach(c=>used.add(c.k));return}if(!all.length){mdP.set(at,{sig,n:n_,l:[]});return}if(lines.some(x=>!mdV.has(mdKey(x)))){(had?.l||[]).forEach(c=>used.add(c.k));return}/* what is being written is read first */
+if(had?.sig===sig&&!had.fill&&(had.done||had.l.length&&(had.n===n_||mdOpen_.get(at)?.on&&had.rd))){had.l.forEach(c=>used.add(c.k));return}if(!all.length){mdP.set(at,{sig,n:n_,l:[]});return}if(lines.some(x=>!mdV.has(mdKey(x)))){(had?.l||[]).forEach(c=>used.add(c.k));return}/* what is being written is read first */
+const hold=had?.fill&&had.sig===sig?had:null,link=[];if(hold)hold.l.forEach(c=>used.add(c.k));else for(const t of thAt(w.d,s.t,f.i))if(all.includes(t.x))for(const{c,t:o}of thOf(t.id))if(c.m&&mdDay(o.d)<day_&&!link.some(p=>p.k===mdKey(o.x)))link.push({x:o.x,k:mdKey(o.x),d:o.d,s:o.s,f:o.f,th:o.id,...(o.c?{c:o.c}:{}),q:mdKey(t.x),on:1});link.forEach(c=>used.add(c.k));
 const free=(p,ks)=>!used.has(p.k)&&!here.has(p.k)&&!ks.some(k=>{const q=mdPair(k,p.k);return tied.has(q)||shut.has(q)});let best=null;
-for(const x of lines.slice(-30)){const k=mdKey(x),q=mdV.get(k);if(!q)continue;const seen_=new Set,l=[];for(const p of past){const v=mdV.get(p.k);if(!v||seen_.has(p.k)||!free(p,[k]))continue;seen_.add(p.k);const c=mdDot(q,v),r=c+taste(q,v);l.push({...p,v,c,r,o:r-(mdShown.has(p.k)?.03:0)})}/* seen a moment ago: a little later in the order, no less fit */
+const want=hold?hold.l.length+1:Math.max(3,link.length);for(const x of hold&&lines.includes(hold.x)?[hold.x]:lines.slice(-30)){const k=mdKey(x),q=mdV.get(k);if(!q)continue;const seen_=new Set,l=[];for(const p of past){const v=mdV.get(p.k);if(!v||seen_.has(p.k)||!free(p,[k]))continue;seen_.add(p.k);const c=mdDot(q,v),r=c+taste(q,v);l.push({...p,v,c,r,o:r-(mdShown.has(p.k)?.03:0)})}/* seen a moment ago: a little later in the order, no less fit */
 l.sort((a,b)=>b.o-a.o);const near=[];for(const p of l){if(near.length===2)break;if(p.r>=MD_NEAR&&p.c>=MD_NEAR-.05&&!near.some(n=>mdDot(n.v,p.v)>.92))near.push(p)}if(near.length&&(!best||near[0].r>best.near[0].r))best={x,k,near,l}}
-const pick=best?best.near.slice():[],x=best?.x||all.at(-1),k=best?.k||mdKey(x),ks=[...new Set([k,...all.map(mdKey)])],rest=new Map;for(const p of past)if(free(p,ks)&&!pick.some(q=>q.k===p.k))rest.set(p.k,p);
+const held=hold?hold.l:link,pick=[...held];for(const p of best?.near||[])if(pick.length<want&&pick.filter(q=>!q.r&&!q.on).length<2)pick.push(p);const x=hold?.x||best?.x||all.at(-1),k=mdKey(x),ks=[...new Set([k,...all.map(mdKey)])],rest=new Map;for(const p of past)if(free(p,ks)&&!pick.some(q=>q.k===p.k))rest.set(p.k,p);
 /* by chance, but what stood here a moment ago stays while the sentence is being written */
-for(const p of had?.l||[])if(p.r&&pick.length<3&&rest.has(p.k)){pick.push({...rest.get(p.k),r:1});rest.delete(p.k)}
-while(pick.length<3&&rest.size){const fresh=[...rest.values()].filter(p=>!mdShown.has(p.k)),l=fresh.length?fresh:[...rest.values()],r=rnd(),q=mdV.get(k),old=[...l].sort((a,b)=>mdDay(a.d).localeCompare(mdDay(b.d))).slice(0,Math.ceil(l.length/3)),faint=q?l.filter(p=>{const v=mdV.get(p.k),c=v?mdDot(q,v):0;return c<MD_NEAR&&c>=.2}):[],from=r<.2||!faint.length&&r>=.6?l:r<.6?old:faint,p=from[Math.min(from.length-1,Math.floor(rnd()*from.length))];pick.push({...p,r:1});rest.delete(p.k)}
-pick.forEach(p=>used.add(p.k));mdP.set(at,{sig,n:n_,rd:lines.some(x=>mdV.has(mdKey(x))),x,q:k,s:s.t,f:f.i,near:best?.x||'',l:pick.map(({v,c,o,r,...p})=>({...p,...(r===1&&!v?{r:1}:{})}))})}));mdPaint()}
+for(const p of had?.l||[])if(p.r&&pick.length<want&&rest.has(p.k)){pick.push({...rest.get(p.k),r:1});rest.delete(p.k)}
+while(pick.length<want&&rest.size){const fresh=[...rest.values()].filter(p=>!mdShown.has(p.k)),l=fresh.length?fresh:[...rest.values()],r=rnd(),q=mdV.get(k),old=[...l].sort((a,b)=>mdDay(a.d).localeCompare(mdDay(b.d))).slice(0,Math.ceil(l.length/3)),faint=q?l.filter(p=>{const v=mdV.get(p.k),c=v?mdDot(q,v):0;return c<MD_NEAR&&c>=.2}):[],from=r<.2||!faint.length&&r>=.6?l:r<.6?old:faint,p=from[Math.min(from.length-1,Math.floor(rnd()*from.length))];pick.push({...p,r:1});rest.delete(p.k)}
+if(hold&&pick.length===want)pick.splice(hold.ix,0,pick.pop());/* the new one stands where the refused one stood */pick.forEach(p=>used.add(p.k));mdP.set(at,{sig,n:n_,...(hold?{done:1}:{}),rd:lines.some(x=>mdV.has(mdKey(x))),x,q:k,s:s.t,f:f.i,near:hold?.near||best?.x||'',l:pick.map(p=>{if(!p.v)return p;const{v,c,o,r,...q}=p;return q})})}));mdPaint()}
 /* ---- on the page: closed, under the box it speaks of ---- */
 const mdFrom=p=>p.c||(isP(p.d)?pName(p.d):'일기');
 function mdHtml(at){const g=mdP.get(at);if(!g?.l.length)return'';const o=mdOpen_.get(at)||{},k=o.k||'';
-return`<details class="plask th md" data-at="${esc(at)}" ${o.on?'open':''}><summary>다시 만난 기억 ${g.l.length}개</summary>${g.l.map(p=>'<div class="mdr">'+lnRow(`data-a="mdmore" data-at="${esc(at)}" data-k="${p.k}" aria-expanded="${k===p.k}"`,`<span class="mdx">${esc(p.x)}</span>`,`${mdFrom(p)}${isP(p.d)?'':' · '+bulkWhen(p.d)}`)+(k===p.k?`<div class="mdf">${[['mdyes','생각 연결'],['mdno','관련 없어요'],['mdskip','건너뛰기']].map(([a,t])=>`<button type="button" class="txt" data-a="${a}" data-at="${esc(at)}" data-k="${p.k}">${t}</button>`).join('')}<button type="button" class="txt" data-a="mdsrc" data-at="${esc(at)}" data-k="${p.k}">원문</button></div>`:'')+'</div>').join('')}</details>`}
+return`<details class="plask th md" data-at="${esc(at)}" ${o.on?'open':''}><summary>다시 만난 기억 ${g.l.length}개</summary>${g.l.map(p=>'<div class="mdr">'+lnRow(`data-a="mdmore" data-at="${esc(at)}" data-k="${p.k}" aria-expanded="${k===p.k}"`,`<span class="mdx">${esc(p.x)}</span>`,`${mdFrom(p)}${isP(p.d)?'':' · '+bulkWhen(p.d)}${p.on?' · 연결됨':''}`)+(k===p.k?`<div class="mdf">${[...(p.on?[]:[['mdyes','관련 있어요']]),['mdno','관련 없어요'],...(p.on?[]:[['mdskip','패스']])].map(([a,t])=>`<button type="button" class="txt" data-a="${a}" data-at="${esc(at)}" data-k="${p.k}">${t}</button>`).join('')}<button type="button" class="txt" data-a="mdsrc" data-at="${esc(at)}" data-k="${p.k}">원문 보기</button></div>`:'')+'</div>').join('')}</details>`}
 /* the sentences written here that something near in meaning was found for; chance underlines nothing */
 const mdNearAt=at=>{const g=mdWant()==='1'&&mdP.get(at);return g&&g.near&&g.l.some(p=>!p.r)?[g.near]:[]};
 document.addEventListener('click',e=>{if(e.target.closest?.('.mdr,#sh,#pop'))return;let was=false;for(const o of mdOpen_.values())if(o.k){o.k='';was=true}if(was)mdPaint()});
@@ -3066,7 +3073,7 @@ const mdNow=()=>mdFailAt&&Date.now()-mdFailAt<6e5?'비슷한 기억을 지금은
 /* not chosen on this phone yet: the same window as the forms, no switch of its own */
 const mdInvite=()=>mdWant()==='1'?`<div class="sub" id="mdnow" role="status">${mdNow()}</div>`:mdWant()===null&&VK?'<button type="button" class="wide mdpick" data-a="dyset">일기를 어떻게 기록할지 고르기!</button>':'';
 const mdSet=()=>{const m=dyE.mem,row=(v,t,x)=>`<div class="task"><button type="button" class="box ${m===v?'on':''}" data-a="mdmem" data-m="${v}" aria-pressed="${m===v}" aria-label="${t}">${m===v?'✓':''}</button><button type="button" class="plain grow" data-a="mdmem" data-m="${v}"><span class="nm">${t}</span><br><span class="sub">${x}</span></button></div>`;
-return`${sec('다시 만난 기억')}<div class="sub dynote">일기를 쓰면 지난 일기와 회고에서 떠오르는 문장을 찾아드려요. 이 기기 안에서만 하고, 일기는 밖으로 보내지 않아요.</div><section class="vow dyv">${row('all','모든 문장 기억하기','쓴 문장이 모두 생각 우주의 별이 돼요')}${row('pick','고른 문장만 기억하기','고른 문장만 별이 되고, 일기에 밑줄로 보여요')}</section><div class="sub dynote">회고와 따로 모은 문장은 늘 기억해요. 바꾸면 오늘 일기부터 적용되고, 전에 기억한 것은 그대로예요.</div>
+return`${sec('다시 만난 기억')}<div class="sub dynote">일기를 쓰면 지난 일기와 회고에서 떠오르는 문장을 찾아드려요. 이 기기 안에서만 하고, 일기는 밖으로 보내지 않아요.</div><section class="vow dyv">${row('all','모든 문장 기억하기','쓴 문장이 모두 생각 우주의 별이 돼요')}${row('pick','고른 문장만 기억하기','고른 문장만 별이 되고, 일기에 연회색으로 보여요')}</section><div class="sub dynote">회고와 따로 모은 문장은 늘 기억해요. 바꾸면 오늘 일기부터 적용되고, 전에 기억한 것은 그대로예요.</div>
 <section class="vow dyv"><label class="ck dykeep"><input type="checkbox" data-mdon ${dyE.md?'checked':''}><span>지난 기억 찾아주기</span></label></section><div class="sub dynote">${mdWant()==='1'?`<span id="mdst">${mdStatus()}</span><br>읽은 문장 ${mdPool().filter(p=>mdV.has(p.k)).length}/${mdPool().length}${mdWhy?' · 마지막 오류: '+esc(mdWhy):''}<br>의미 분석 모델: ko-sroberta-multitask-mrl (jhgan), CC BY-SA 4.0`:'저장하면 처음 한 번 127MB를 내려받아요. 와이파이에서 해주세요.'}</div>`};
 /* with 저장 of that window */
 const mdSetIn=()=>({mem:mdMems().at(-1)?.m||'pick',md:mdWant()!=='0'});
@@ -3083,8 +3090,9 @@ const mdTake=d=>{const g=mdP.get(d.at);return[g,g?.l.find(p=>p.k===d.k)]},mdGone
 async function mdKeep(p){if(p.th)return p.th;const n={d:p.d,s:p.s,f:p.f,x:p.x,u:Date.now()},k=thId(n),have=thKept().find(t=>thId(t)===k);if(have)return have.id;let id=k;const ok=await thPut(thMon(p.d),o=>{const i=o.t.findIndex(t=>t.id===k);if(i<0)o.t.push({id:k,...n});else if(o.t[i].off)o.t[i]={id:k,...n};else if(thId(o.t[i])!==k)o.t.push({id:id=k+'-'+uid(),...n})});return ok?id:''}
 Object.assign(acts,{mdagain:()=>{mdFailAt=mdTry=0;mdTell('준비하는 중');mdKick(0)},mdmem:d=>{if(!dyE)return;dyE.mem=d.m;dyE.dirty=1;dySetDraw()},
 mdmore:d=>{const o=mdOpen_.get(d.at)||{},g=mdP.get(d.at);if(!g)return;const now=o.k||'';mdOpen_.set(d.at,{...o,on:true,k:now===d.k?'':d.k});mdPaint()},
-mdyes:async(d,b)=>{const[g,p]=mdTake(d),ep=mdEp;if(!p||b?.disabled)return;if(b)b.disabled=true;const a=await mdKeep({d:dyW.d,s:g.s,f:g.f,x:g.x}),c=a&&await mdKeep(p),ok=c&&(a===c||thOf(a).some(x=>x.t.id===c)||await thPut(T.slice(0,7),o=>o.c.push({id:uid(),a,b:c,u:Date.now()})));if(ep!==mdEp)return;if(!ok){if(b)b.disabled=false;return thFail()}mdGone(d,g);draw()},
-mdno:async d=>{const[g,p]=mdTake(d),ep=mdEp,by=p?.r?{r:1}:{};if(!p)return;const id=mdPair(g.q,p.k),q=g.q;mdGone(d,g);if(!await mdPut(o=>{o.p=o.p.filter(x=>x.id!==id);o.p.push({id,a:q,b:p.k,v:-1,...by,u:Date.now()})})&&ep===mdEp)thFail()},
+mdyes:async(d,b)=>{const[g,p]=mdTake(d),ep=mdEp;if(!p||b?.disabled)return;if(b)b.disabled=true;const a=await mdKeep({d:dyW.d,s:g.s,f:g.f,x:g.x}),c=a&&await mdKeep(p),ok=c&&(a===c||thOf(a).some(x=>x.t.id===c)||await thPut(T.slice(0,7),o=>o.c.push({id:uid(),a,b:c,m:1,u:Date.now()})));if(ep!==mdEp)return;if(!ok){if(b)b.disabled=false;return thFail()}p.on=1;p.q=mdKey(g.x);p.th=c;g.done=1;mdOpen_.set(d.at,{on:true});draw();mdPaint()},
+mdno:async d=>{const[g,p]=mdTake(d),ep=mdEp,by=p?.r?{r:1}:{};if(!p)return;const q=p.q||g.q,id=mdPair(q,p.k),ix=g.l.indexOf(p);/* tied here before: no longer */if(p.on){const kept=thKept(),l=thTies().filter(c=>{const a=thGet(c.a,kept),b=thGet(c.b,kept);return a&&b&&mdPair(mdKey(a.x),mdKey(b.x))===id}).map(c=>c.id);if(l.length&&!await thEach('c',l,(c,i)=>c[i]={...c[i],off:1,u:Date.now()}))return ep===mdEp&&thFail();if(ep!==mdEp)return}
+mdGone(d,g);const ok=await mdPut(o=>{o.p=o.p.filter(x=>x.id!==id);o.p.push({id,a:q,b:p.k,v:-1,...by,u:Date.now()})});if(ep!==mdEp)return;if(!ok)return thFail();g.fill=1;g.ix=ix;mdFind()},
 mdskip:d=>{const[g,p]=mdTake(d);if(!p)return;const id=`${dyW.d}:${mdPair(g.q,p.k)}`,q=g.q,day_=dyW.d;mdGone(d,g);mdPut(o=>{o.p=o.p.filter(x=>x.id!==id);o.p.push({id,a:q,b:p.k,v:0,d:day_,u:Date.now()})})},
 mdsrc:d=>{const[,p]=mdTake(d);if(p)mdSrc(p)}});
 /* where it was written, over the page being written: when, what kind, the words, the sentence marked. Closing leaves everything as it was */
@@ -3169,7 +3177,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&skV&&$('sh').hidden
 Object.assign(acts,{sky:()=>skOpen(),skyoff:()=>skShut(),skyfit:()=>{skV.moved=0;skV.sel='';skV.c=skFit(skV);skInfo();skDraw(skV)}});
 
 /* ===== server sync ===== */
-const VER='8709bd';
+const VER='ac522b';
 const URL_='https://fake.invalid',PK='test';
 let pulledOnce=false,ses=null,R={},PH={},IDS=[],cursor='',ready=false,pushing=false,again=false,lastFull=0,pushT,pend0={};
 const kv=(mode,k,v)=>new Promise(res=>{if(!db)return res();try{const t=db.transaction('kv',mode==='get'?'readonly':'readwrite',String(k).startsWith('dyd')?{durability:'strict'}:{}),o=t.objectStore('kv'),q=mode==='get'?o.get(k):mode==='del'?o.delete(k):o.put(v,k);t.oncomplete=()=>res(q.result);t.onerror=t.onabort=()=>res()}catch(e){res()}});
@@ -3200,6 +3208,7 @@ const hid=(k,x)=>!!(x?.pv||(k==='goal'||k==='todo')&&vowPv(x?.p,S.vows)||k==='vo
 S.todos.filter(t=>t.w===0).forEach(({id,w,...t})=>put(id,'todo',t,{private:hid('todo',t)}));
 S.arc.filter(a=>a.w===0).forEach(({id,w,...a})=>put(id,'arc',{...a,...(a.pics?{pics:a.pics.map(ref)}:{}),with:a.with.map(u).filter(Boolean)},{private:a.pv}));
 (S.pay||[]).forEach(({id,...p})=>put(id,'pay',p,{private:true}));
+if(S.fname||R['fname:'+me])put('fname:'+me,'fname',{n:S.fname||''},{private:true});
 if(S.off?.[0]?.length||R['off:'+me])put('off:'+me,'off',{l:S.off?.[0]||[]});
 (S.ppl||[]).forEach(({id,...p})=>put(id,'person',p,{private:true}));for(const[t,x]of Object.entries(S.pl||{}))if(x.l.length||x.no.length)put(`pl:${me}:${t}`,'pl',{t,...x},{private:true});
 (S.obj||[]).filter(o=>o.w===0).forEach(({id,w,...o})=>{const l=S.arc.filter(a=>a.w===0&&a.o===id);put(id,'obj',o,{private:o.pv||l.length>0&&l.every(a=>a.pv)})});
@@ -3228,6 +3237,7 @@ if(r.kind==='vow')S.vows.push({...d,id:r.id,w});
 if(r.kind==='todo')S.todos.push({...JSON.parse(JSON.stringify(d)),id:r.id,w,log:[...(d.log||[])]});
 if(r.kind==='cm'){const[o,at]=d.k.split(':');S.cm.push({...d,id:r.id,w,k:`${idx(o)}:${at}`})}
 if(r.kind==='goal')S.goals.push({...JSON.parse(JSON.stringify(d)),id:r.id,w,log:[...(d.log||[])]});
+if(r.kind==='fname'&&w===0)S.fname=d.n||'';
 if(r.kind==='off')S.off[w]=[...(d.l||[])];
 if(r.kind==='pay'&&w===0)S.pay.push({...JSON.parse(JSON.stringify(d)),id:r.id});
 if(r.kind==='person'&&w===0)S.ppl.push({...JSON.parse(JSON.stringify(d)),id:r.id});
@@ -3294,7 +3304,7 @@ return ops}
 const qaSaved=(i,q)=>R[`qa:${IDS[i]}:${q}`]?.data.r;
 const note=m=>{const e=document.getElementById('net');e.textContent=m;e.hidden=!m};
 let lastStore=Promise.resolve(false);
-const store=()=>lastStore=kv('put','live',{uid:ses.uid,IDS,R,pend:ready?diff():{},open:OPEN,dq:DQ}).then(ok=>kv('put','ph',PH).then(()=>ok!==undefined));
+const store=()=>!ses?Promise.resolve(false):/* signed out while a write was on its way: nothing to keep here */lastStore=kv('put','live',{uid:ses.uid,IDS,R,pend:ready?diff():{},open:OPEN,dq:DQ}).then(ok=>kv('put','ph',PH).then(()=>ok!==undefined));
 /* the only thing other screens may ask of sync: is it on this device, what is still waiting, try again */
 const odSync={stored:()=>lastStore,pending:ids=>{const d=diff();return ids.filter(i=>d[i]||!R[i]).length},retry:()=>push()};
 const persist=()=>{store();clearTimeout(pushT);pushT=setTimeout(push,400)};
